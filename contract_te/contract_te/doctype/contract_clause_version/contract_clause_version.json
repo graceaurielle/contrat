@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "clause",
+  "version",
+  "texte",
+  "date_figee",
+  "figee_par"
+ ],
+ "fields": [
+  {
+   "fieldname": "clause",
+   "fieldtype": "Link",
+   "label": "Clause",
+   "options": "Contract Clause",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Data",
+   "label": "Version figée",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "texte",
+   "fieldtype": "Text Editor",
+   "label": "Texte figé",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_figee",
+   "fieldtype": "Datetime",
+   "label": "Date de figeage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "figee_par",
+   "fieldtype": "Link",
+   "label": "Figée par",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Clause Version",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "is_submittable": 1,
+ "title_field": "clause"
+}

@@ -1,0 +1,354 @@
+{
+ "app": "contract_te",
+ "charts": [],
+ "content": "[]",
+ "creation": "2026-08-13 10:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "file-text",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Contract Te",
+ "links": [
+  {
+   "hidden": 0,
+   "label": "Cycle contractuel",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "description": "Point d'entrée : toute demande passe par ici avant de devenir un contrat",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Demandes contractuelles",
+   "link_count": 0,
+   "link_to": "Contract Request",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Contract Request",
+   "description": "Contrat signé, rattaché à une demande validée",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Contrats",
+   "link_count": 0,
+   "link_to": "Contract",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Contract",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Avenants",
+   "link_count": 0,
+   "link_to": "Contract Amendment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "description": "Clients et cocontractants",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tiers",
+   "link_count": 0,
+   "link_to": "Tiers",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "label": "Validation et suivi",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "description": "Étapes du circuit d'approbation",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Validations",
+   "link_count": 0,
+   "link_to": "Contract Approval",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Obligations",
+   "link_count": 0,
+   "link_to": "Contract Obligation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Échéances",
+   "link_count": 0,
+   "link_to": "Contract Deadline",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Incidents",
+   "link_count": 0,
+   "link_to": "Contract Incident",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "label": "Risques et dérogations",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "description": "Évaluations produites par le moteur de risque",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Évaluations de risque",
+   "link_count": 0,
+   "link_to": "Contract Risk Assessment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "description": "Levée temporaire d'un blocage (dont blocage due diligence)",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dérogations",
+   "link_count": 0,
+   "link_to": "Contract Derogation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "label": "Bibliothèque contractuelle",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Modèles de contrat",
+   "link_count": 0,
+   "link_to": "Contract Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "description": "Clauses réutilisables, dont les clauses imposées par les règles",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Clauses",
+   "link_count": 0,
+   "link_to": "Contract Clause",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Contract Clause",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Versions de clause",
+   "link_count": 0,
+   "link_to": "Contract Clause Version",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "label": "Référentiels",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Catégories de contrat",
+   "link_count": 0,
+   "link_to": "Contract Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Catégories de données",
+   "link_count": 0,
+   "link_to": "Contract Data Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Réglementations",
+   "link_count": 0,
+   "link_to": "Contract Regulation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Types d'incident",
+   "link_count": 0,
+   "link_to": "Contract Incident Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "description": "Champs de qualification ajoutés au formulaire de demande",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Champs de qualification",
+   "link_count": 0,
+   "link_to": "Contract Qualification Field",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "label": "Paramétrage des moteurs",
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "description": "Seuils et pondérations du calcul de criticité",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Paramètres de criticité",
+   "link_count": 0,
+   "link_to": "Contract Criticality Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Règles de criticité",
+   "link_count": 0,
+   "link_to": "Contract Criticality Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "description": "Pondération des 9 dimensions de risque",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Configuration des risques",
+   "link_count": 0,
+   "link_to": "Contract Risk Config",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "description": "Règles conditions/actions appliquées aux demandes",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Règles contractuelles",
+   "link_count": 0,
+   "link_to": "Contract Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "description": "Correspondance catégorie de contrat / type de due diligence",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Correspondance Due Diligence",
+   "link_count": 0,
+   "link_to": "Contract DD Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-08-13 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Te",
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "roles": [],
+ "sequence_id": 100,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "label": "Demandes contractuelles",
+   "link_to": "Contract Request",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "label": "Contrats",
+   "link_to": "Contract",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "label": "Échéances",
+   "link_to": "Contract Deadline",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "label": "Incidents",
+   "link_to": "Contract Incident",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "label": "Tiers",
+   "link_to": "Tiers",
+   "type": "DocType"
+  }
+ ],
+ "title": "Contract Te"
+}

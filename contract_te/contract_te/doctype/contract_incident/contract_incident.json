@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "workflow_state",
+  "sb_inc_ident",
+  "objet",
+  "contrat",
+  "obligation",
+  "cb_inc_ident",
+  "type_incident",
+  "gravite",
+  "declarant",
+  "date_incident",
+  "sb_inc_analyse",
+  "impacts",
+  "actions_correctives",
+  "preuves"
+ ],
+ "fields": [
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "label": "État",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "sb_inc_ident",
+   "fieldtype": "Section Break",
+   "label": "Identification"
+  },
+  {
+   "fieldname": "objet",
+   "fieldtype": "Data",
+   "label": "Objet de l'incident",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Résumé court — ajout par rapport à la maquette pour disposer d'un intitulé lisible"
+  },
+  {
+   "fieldname": "contrat",
+   "fieldtype": "Link",
+   "label": "Contrat",
+   "options": "Contract",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "obligation",
+   "fieldtype": "Link",
+   "label": "Obligation liée",
+   "options": "Contract Obligation"
+  },
+  {
+   "fieldname": "cb_inc_ident",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "type_incident",
+   "fieldtype": "Link",
+   "label": "Type d'incident",
+   "options": "Contract Incident Type",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "gravite",
+   "fieldtype": "Select",
+   "label": "Gravité",
+   "options": "\nFaible\nModérée\nÉlevée\nCritique",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "declarant",
+   "fieldtype": "Link",
+   "label": "Déclarant",
+   "options": "User"
+  },
+  {
+   "fieldname": "date_incident",
+   "fieldtype": "Datetime",
+   "label": "Date de l'incident"
+  },
+  {
+   "fieldname": "sb_inc_analyse",
+   "fieldtype": "Section Break",
+   "label": "Analyse et traitement"
+  },
+  {
+   "fieldname": "impacts",
+   "fieldtype": "Text",
+   "label": "Impacts"
+  },
+  {
+   "fieldname": "actions_correctives",
+   "fieldtype": "Text",
+   "label": "Actions correctives"
+  },
+  {
+   "fieldname": "preuves",
+   "fieldtype": "Attach",
+   "label": "Preuves"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Incident",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "CT Contract Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Juriste Senior",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Demandeur Métier",
+   "read": 1,
+   "doctype": "DocPerm"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "INC-.YYYY.-.#####",
+ "title_field": "objet",
+ "search_fields": "objet,contrat"
+}

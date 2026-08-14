@@ -1,0 +1,79 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "categorie_contrat",
+  "dd_type",
+  "niveau"
+ ],
+ "fields": [
+  {
+   "fieldname": "categorie_contrat",
+   "fieldtype": "Link",
+   "label": "Catégorie de contrat",
+   "options": "Contract Category",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "dd_type",
+   "fieldtype": "Link",
+   "label": "Type de Due Diligence par défaut",
+   "options": "DD Type",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "niveau",
+   "fieldtype": "Select",
+   "label": "Niveau par défaut",
+   "options": "Standard\nRenforcée",
+   "default": "Standard",
+   "in_list_view": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract DD Mapping",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Manager Juridique"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:categorie_contrat",
+ "title_field": "categorie_contrat",
+ "description": "Résolution par défaut du DD Type à déclencher pour une catégorie de contrat, lorsqu'aucune Contract Rule ne cible explicitement un DD Type (cf. contract_te.integrations.due_diligence._map_dd_type)."
+}

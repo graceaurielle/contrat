@@ -1,0 +1,211 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 12:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "contract_request",
+  "contrat",
+  "cb_appr_ref",
+  "ordre",
+  "etape",
+  "obligatoire",
+  "sb_appr_role",
+  "role",
+  "valideur",
+  "cb_appr_role",
+  "statut",
+  "sb_appr_decision",
+  "avis",
+  "argumentaire",
+  "cb_appr_decision",
+  "decideur",
+  "date_decision"
+ ],
+ "fields": [
+  {
+   "fieldname": "contract_request",
+   "fieldtype": "Link",
+   "label": "Demande contractuelle",
+   "options": "Contract Request",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "contrat",
+   "fieldtype": "Link",
+   "label": "Contrat",
+   "options": "Contract",
+   "read_only": 1,
+   "description": "Renseigné une fois le contrat signé créé (le circuit s'exécute sur la demande, avant signature)."
+  },
+  {
+   "fieldname": "cb_appr_ref",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ordre",
+   "fieldtype": "Int",
+   "label": "Ordre",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "etape",
+   "fieldtype": "Data",
+   "label": "Étape de validation",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "obligatoire",
+   "fieldtype": "Check",
+   "label": "Obligatoire",
+   "default": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_appr_role",
+   "fieldtype": "Section Break",
+   "label": "Valideur"
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Link",
+   "label": "Rôle valideur",
+   "options": "Role",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "valideur",
+   "fieldtype": "Link",
+   "label": "Valideur désigné",
+   "options": "User",
+   "read_only": 1,
+   "description": "Optionnel : si vide, tout utilisateur actif du rôle peut décider."
+  },
+  {
+   "fieldname": "cb_appr_role",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Statut",
+   "options": "\nEn attente\nEn cours\nValidé\nValidé sous réserves\nRefusé\nIgnoré",
+   "default": "En attente",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sb_appr_decision",
+   "fieldtype": "Section Break",
+   "label": "Décision"
+  },
+  {
+   "fieldname": "avis",
+   "fieldtype": "Select",
+   "label": "Décision",
+   "options": "\nValider\nValider sous réserves\nRefuser",
+   "description": "Décisions du valideur (ch. 2, Acteur 4)."
+  },
+  {
+   "fieldname": "argumentaire",
+   "fieldtype": "Small Text",
+   "label": "Réserves / Motivation",
+   "description": "Obligatoire pour « Valider sous réserves » (réserves) et « Refuser » (motivation)."
+  },
+  {
+   "fieldname": "cb_appr_decision",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "decideur",
+   "fieldtype": "Link",
+   "label": "Décidé par (signature)",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_decision",
+   "fieldtype": "Datetime",
+   "label": "Date de décision",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Approval",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "CT Juriste Senior"
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "CT Manager Juridique"
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "CT Contract Manager"
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "DD Manager Compliance"
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "DD Financier"
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "DD RSSI"
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "DD DPO"
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "role": "DD DG"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "APPR-.YYYY.-.#####",
+ "title_field": "etape",
+ "search_fields": "contract_request,role"
+}

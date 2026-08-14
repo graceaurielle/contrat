@@ -1,0 +1,56 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "qualification_field",
+  "label",
+  "valeur",
+  "poids_applique"
+ ],
+ "fields": [
+  {
+   "fieldname": "qualification_field",
+   "fieldtype": "Link",
+   "label": "Question",
+   "options": "Contract Qualification Field",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Libellé",
+   "fetch_from": "qualification_field.label",
+   "fetch_if_empty": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valeur",
+   "fieldtype": "Small Text",
+   "label": "Réponse",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "poids_applique",
+   "fieldtype": "Int",
+   "label": "Poids appliqué",
+   "read_only": 1,
+   "default": "0"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Qualification Answer",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

@@ -1,0 +1,100 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "label",
+  "categorie_contrat",
+  "fieldtype",
+  "obligatoire",
+  "cb_qf_1",
+  "options",
+  "poids_risque",
+  "valeur_declenchante"
+ ],
+ "fields": [
+  {
+   "fieldname": "label",
+   "fieldtype": "Small Text",
+   "label": "Libellé de la question",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "categorie_contrat",
+   "fieldtype": "Link",
+   "label": "Catégorie de contrat",
+   "options": "Contract Category",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "fieldtype",
+   "fieldtype": "Select",
+   "label": "Type de champ",
+   "reqd": 1,
+   "options": "Data\nSelect\nCheck\nInt\nCurrency\nSmall Text\nLink\nDate"
+  },
+  {
+   "fieldname": "obligatoire",
+   "fieldtype": "Check",
+   "label": "Obligatoire",
+   "default": "0"
+  },
+  {
+   "fieldname": "cb_qf_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "options",
+   "fieldtype": "Small Text",
+   "label": "Options (pour type Select, une par ligne)"
+  },
+  {
+   "fieldname": "poids_risque",
+   "fieldtype": "Int",
+   "label": "Poids de risque",
+   "default": "0"
+  },
+  {
+   "fieldname": "valeur_declenchante",
+   "fieldtype": "Data",
+   "label": "Valeur déclenchante",
+   "description": "Valeur de réponse qui ajoute le poids de risque ou déclenche une alerte"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Qualification Field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,74 @@
+[
+ {
+  "doctype": "Contract Regulation",
+  "name": "RGPD / loi locale",
+  "libelle": "RGPD / loi locale",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "AML-CFT",
+  "libelle": "AML-CFT",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "KYC",
+  "libelle": "KYC",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Anticorruption",
+  "libelle": "Anticorruption",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Cybersécurité",
+  "libelle": "Cybersécurité",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Secret bancaire",
+  "libelle": "Secret bancaire",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Marchés publics",
+  "libelle": "Marchés publics",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Concurrence",
+  "libelle": "Concurrence",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "ESG",
+  "libelle": "ESG",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Contrôle des exportations",
+  "libelle": "Contrôle des exportations",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Sanctions internationales",
+  "libelle": "Sanctions internationales",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Regulation",
+  "name": "Souveraineté des données",
+  "libelle": "Souveraineté des données",
+  "actif": 1
+ }
+]

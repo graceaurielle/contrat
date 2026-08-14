@@ -1,0 +1,556 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "workflow_state",
+  "sb_demandeur",
+  "demandeur",
+  "direction_metier",
+  "cb_demandeur",
+  "centre_de_cout",
+  "sb_objet",
+  "objet",
+  "description_besoin",
+  "categorie_contrat",
+  "sb_tiers",
+  "tiers",
+  "tiers_nouveau",
+  "sb_financier",
+  "montant_estime",
+  "devise",
+  "cb_financier",
+  "budget_disponible",
+  "montant_total_engagement",
+  "sb_calendrier",
+  "date_debut_souhaitee",
+  "date_fin_souhaitee",
+  "cb_calendrier",
+  "duree_mois",
+  "renouvellement_tacite",
+  "preavis_jours",
+  "sb_qualif",
+  "niveau_urgence",
+  "criticite_metier",
+  "cb_qualif",
+  "impact_operationnel",
+  "impacts_si_non_signe",
+  "sb_donnees",
+  "categories_donnees",
+  "pays_hebergement",
+  "cb_donnees",
+  "transferts_internationaux",
+  "nombre_personnes_concernees",
+  "sous_traitants_ulterieurs",
+  "sb_reglementations",
+  "reglementations",
+  "sb_qualif_dyn",
+  "reponses_qualification",
+  "sb_moteurs",
+  "score_criticite",
+  "categorie_criticite",
+  "criticite_surchargee",
+  "categorie_criticite_manuelle",
+  "criticite_justification",
+  "detail_criticite",
+  "cb_moteurs",
+  "score_risque_global",
+  "dd_requise",
+  "dd_request",
+  "sb_dd_sync",
+  "dd_score",
+  "dd_categorie_risque",
+  "cb_dd_sync",
+  "dd_decision",
+  "dd_date_cloture",
+  "dd_reserves",
+  "juriste_assigne",
+  "sb_clauses_imposees",
+  "clauses_imposees"
+ ],
+ "fields": [
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "label": "État",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "allow_on_submit": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "sb_demandeur",
+   "fieldtype": "Section Break",
+   "label": "Demandeur"
+  },
+  {
+   "fieldname": "demandeur",
+   "fieldtype": "Link",
+   "label": "Demandeur",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "direction_metier",
+   "fieldtype": "Data",
+   "label": "Direction / Service métier"
+  },
+  {
+   "fieldname": "cb_demandeur",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "centre_de_cout",
+   "fieldtype": "Data",
+   "label": "Centre de coût"
+  },
+  {
+   "fieldname": "sb_objet",
+   "fieldtype": "Section Break",
+   "label": "Objet de la demande"
+  },
+  {
+   "fieldname": "objet",
+   "fieldtype": "Data",
+   "label": "Objet",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description_besoin",
+   "fieldtype": "Text Editor",
+   "label": "Description du besoin"
+  },
+  {
+   "fieldname": "categorie_contrat",
+   "fieldtype": "Link",
+   "label": "Catégorie de contrat",
+   "options": "Contract Category",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sb_tiers",
+   "fieldtype": "Section Break",
+   "label": "Tiers"
+  },
+  {
+   "fieldname": "tiers",
+   "fieldtype": "Link",
+   "label": "Tiers",
+   "options": "Tiers",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tiers_nouveau",
+   "fieldtype": "Check",
+   "label": "Tiers nouveau (jamais contractualisé)"
+  },
+  {
+   "fieldname": "sb_financier",
+   "fieldtype": "Section Break",
+   "label": "Financier"
+  },
+  {
+   "fieldname": "montant_estime",
+   "fieldtype": "Currency",
+   "label": "Montant estimé",
+   "options": "devise",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "devise",
+   "fieldtype": "Link",
+   "label": "Devise",
+   "options": "Currency",
+   "default": "XOF"
+  },
+  {
+   "fieldname": "cb_financier",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "budget_disponible",
+   "fieldtype": "Check",
+   "label": "Budget disponible"
+  },
+  {
+   "fieldname": "montant_total_engagement",
+   "fieldtype": "Currency",
+   "label": "Montant total d'engagement",
+   "options": "devise",
+   "read_only": 1,
+   "description": "Calculé : montant estimé × durée + reconductions"
+  },
+  {
+   "fieldname": "sb_calendrier",
+   "fieldtype": "Section Break",
+   "label": "Calendrier"
+  },
+  {
+   "fieldname": "date_debut_souhaitee",
+   "fieldtype": "Date",
+   "label": "Date de début souhaitée"
+  },
+  {
+   "fieldname": "date_fin_souhaitee",
+   "fieldtype": "Date",
+   "label": "Date de fin souhaitée"
+  },
+  {
+   "fieldname": "cb_calendrier",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "duree_mois",
+   "fieldtype": "Int",
+   "label": "Durée (mois)"
+  },
+  {
+   "fieldname": "renouvellement_tacite",
+   "fieldtype": "Check",
+   "label": "Renouvellement tacite"
+  },
+  {
+   "fieldname": "preavis_jours",
+   "fieldtype": "Int",
+   "label": "Préavis (jours)"
+  },
+  {
+   "fieldname": "sb_qualif",
+   "fieldtype": "Section Break",
+   "label": "Qualification"
+  },
+  {
+   "fieldname": "niveau_urgence",
+   "fieldtype": "Select",
+   "label": "Niveau d'urgence",
+   "options": "\nFaible\nNormale\nPrioritaire\nUrgente\nCritique"
+  },
+  {
+   "fieldname": "criticite_metier",
+   "fieldtype": "Select",
+   "label": "Criticité métier",
+   "options": "\nNon critique\nImportante\nCritique\nVitale"
+  },
+  {
+   "fieldname": "cb_qualif",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "impact_operationnel",
+   "fieldtype": "Select",
+   "label": "Impact opérationnel si non signé",
+   "options": "\nFaible\nMoyen\nÉlevé\nCritique"
+  },
+  {
+   "fieldname": "impacts_si_non_signe",
+   "fieldtype": "Small Text",
+   "label": "Impacts si non signé"
+  },
+  {
+   "fieldname": "sb_donnees",
+   "fieldtype": "Section Break",
+   "label": "Données traitées"
+  },
+  {
+   "fieldname": "categories_donnees",
+   "fieldtype": "Table MultiSelect",
+   "label": "Catégories de données",
+   "options": "Contract Data Category Link"
+  },
+  {
+   "fieldname": "pays_hebergement",
+   "fieldtype": "Link",
+   "label": "Pays d'hébergement",
+   "options": "Country"
+  },
+  {
+   "fieldname": "cb_donnees",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transferts_internationaux",
+   "fieldtype": "Check",
+   "label": "Transferts internationaux"
+  },
+  {
+   "fieldname": "nombre_personnes_concernees",
+   "fieldtype": "Int",
+   "label": "Nombre de personnes concernées"
+  },
+  {
+   "fieldname": "sous_traitants_ulterieurs",
+   "fieldtype": "Check",
+   "label": "Recours à des sous-traitants ultérieurs"
+  },
+  {
+   "fieldname": "sb_reglementations",
+   "fieldtype": "Section Break",
+   "label": "Réglementations applicables"
+  },
+  {
+   "fieldname": "reglementations",
+   "fieldtype": "Table MultiSelect",
+   "label": "Réglementations",
+   "options": "Contract Regulation Link"
+  },
+  {
+   "fieldname": "sb_qualif_dyn",
+   "fieldtype": "Section Break",
+   "label": "Questionnaire de qualification",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "reponses_qualification",
+   "fieldtype": "Table",
+   "label": "Réponses",
+   "options": "Contract Qualification Answer"
+  },
+  {
+   "fieldname": "sb_moteurs",
+   "fieldtype": "Section Break",
+   "label": "Résultats des moteurs",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "score_criticite",
+   "fieldtype": "Int",
+   "label": "Score de criticité",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "categorie_criticite",
+   "fieldtype": "Select",
+   "label": "Catégorie de criticité",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "\nFaible\nModérée\nÉlevée\nCritique",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "criticite_surchargee",
+   "fieldtype": "Check",
+   "label": "Surcharger la qualification de criticité",
+   "allow_on_submit": 1,
+   "description": "Réservé au juriste : impose une catégorie de criticité différente de celle calculée par le moteur. Justification obligatoire et tracée."
+  },
+  {
+   "fieldname": "categorie_criticite_manuelle",
+   "fieldtype": "Select",
+   "label": "Catégorie de criticité (surchargée)",
+   "options": "\nFaible\nModérée\nÉlevée\nCritique",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.criticite_surchargee",
+   "mandatory_depends_on": "eval:doc.criticite_surchargee"
+  },
+  {
+   "fieldname": "criticite_justification",
+   "fieldtype": "Small Text",
+   "label": "Justification de la surcharge",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.criticite_surchargee",
+   "mandatory_depends_on": "eval:doc.criticite_surchargee"
+  },
+  {
+   "fieldname": "detail_criticite",
+   "fieldtype": "Long Text",
+   "label": "Détail du calcul de criticité",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Contribution de chaque critère au score (explicabilité). Renseigné automatiquement par le moteur."
+  },
+  {
+   "fieldname": "cb_moteurs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "score_risque_global",
+   "fieldtype": "Int",
+   "label": "Score de risque global",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "dd_requise",
+   "fieldtype": "Check",
+   "label": "Due Diligence requise",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "dd_request",
+   "fieldtype": "Link",
+   "label": "Dossier de Due Diligence",
+   "options": "DD Request",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sb_dd_sync",
+   "fieldtype": "Section Break",
+   "label": "Résultat de la Due Diligence",
+   "collapsible": 1,
+   "depends_on": "eval:doc.dd_requise"
+  },
+  {
+   "fieldname": "dd_score",
+   "fieldtype": "Int",
+   "label": "Score résiduel DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Synchronisé depuis DD Request.score_residuel (0-100, croissant = plus risqué)."
+  },
+  {
+   "fieldname": "dd_categorie_risque",
+   "fieldtype": "Data",
+   "label": "Catégorie de risque DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Synchronisé depuis DD Request.categorie_risque."
+  },
+  {
+   "fieldname": "cb_dd_sync",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dd_decision",
+   "fieldtype": "Select",
+   "label": "Décision DD",
+   "options": "\nGO\nNO GO\nGO sous réserve",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "dd_date_cloture",
+   "fieldtype": "Datetime",
+   "label": "Date de clôture DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "dd_reserves",
+   "fieldtype": "Small Text",
+   "label": "Réserves DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Synchronisé depuis DD Request.reserves."
+  },
+  {
+   "fieldname": "juriste_assigne",
+   "fieldtype": "Link",
+   "label": "Juriste assigné",
+   "options": "User",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sb_clauses_imposees",
+   "fieldtype": "Section Break",
+   "label": "Clauses imposées",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "clauses_imposees",
+   "fieldtype": "Table",
+   "label": "Clauses imposées",
+   "options": "Contract Imposed Clause",
+   "allow_on_submit": 1,
+   "description": "Alimenté automatiquement par les Contract Rule (« Insérer clause » / « Rendre clause obligatoire ») ; à reporter sur le Contract lors de sa création."
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Request",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1,
+   "cancel": 1
+  },
+  {
+   "role": "CT Demandeur Métier",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "if_owner": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Juriste Senior",
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Manager Juridique",
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "report": 1,
+   "print": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Contract Manager",
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "report": 1,
+   "print": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "DD Analyste",
+   "read": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "DEM-.YYYY.-.#####",
+ "is_submittable": 1,
+ "title_field": "objet",
+ "search_fields": "objet,demandeur"
+}

@@ -1,0 +1,182 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "nom",
+  "categorie_contrat",
+  "sb_tpl_gouvernance",
+  "proprietaire",
+  "juriste_referent",
+  "cb_tpl_gouvernance",
+  "validateur",
+  "date_validation",
+  "date_prochaine_revue",
+  "sb_tpl_conformite",
+  "statut_reglementaire",
+  "juridictions",
+  "sb_tpl_clauses",
+  "clauses",
+  "sb_tpl_statut",
+  "statut",
+  "version"
+ ],
+ "fields": [
+  {
+   "fieldname": "nom",
+   "fieldtype": "Data",
+   "label": "Nom du modèle",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "categorie_contrat",
+   "fieldtype": "Link",
+   "label": "Catégorie de contrat",
+   "options": "Contract Category",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_tpl_gouvernance",
+   "fieldtype": "Section Break",
+   "label": "Gouvernance"
+  },
+  {
+   "fieldname": "proprietaire",
+   "fieldtype": "Link",
+   "label": "Propriétaire",
+   "options": "User"
+  },
+  {
+   "fieldname": "juriste_referent",
+   "fieldtype": "Link",
+   "label": "Juriste référent",
+   "options": "User"
+  },
+  {
+   "fieldname": "cb_tpl_gouvernance",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "validateur",
+   "fieldtype": "Link",
+   "label": "Validateur",
+   "options": "User"
+  },
+  {
+   "fieldname": "date_validation",
+   "fieldtype": "Date",
+   "label": "Date de validation"
+  },
+  {
+   "fieldname": "date_prochaine_revue",
+   "fieldtype": "Date",
+   "label": "Date de prochaine revue"
+  },
+  {
+   "fieldname": "sb_tpl_conformite",
+   "fieldtype": "Section Break",
+   "label": "Conformité"
+  },
+  {
+   "fieldname": "statut_reglementaire",
+   "fieldtype": "Small Text",
+   "label": "Statut réglementaire"
+  },
+  {
+   "fieldname": "juridictions",
+   "fieldtype": "Small Text",
+   "label": "Juridictions"
+  },
+  {
+   "fieldname": "sb_tpl_clauses",
+   "fieldtype": "Section Break",
+   "label": "Clauses du modèle"
+  },
+  {
+   "fieldname": "clauses",
+   "fieldtype": "Table",
+   "label": "Clauses",
+   "options": "Contract Template Clause"
+  },
+  {
+   "fieldname": "sb_tpl_statut",
+   "fieldtype": "Section Break",
+   "label": "Statut"
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Statut",
+   "in_list_view": 1,
+   "options": "Brouillon\nEn validation\nValidée\nObsolète\nArchivée",
+   "default": "Brouillon"
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Data",
+   "label": "Version",
+   "default": "1.0",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Template",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Manager Juridique",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Juriste Senior",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Contract Manager"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:nom",
+ "title_field": "nom"
+}

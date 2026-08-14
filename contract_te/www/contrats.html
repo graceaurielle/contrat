@@ -1,0 +1,150 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+{% include "due_diligence/www/v_table_style.html" %}
+<style>
+.vdb-content { padding: 24px 28px 40px; max-width: 1440px; }
+.ct-kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-bottom: 28px; }
+.ct-kpi { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px;
+  padding: 18px 20px; position: relative; overflow: hidden; transition: box-shadow .2s, transform .2s; }
+.ct-kpi:hover { box-shadow: 0 8px 20px rgba(15,28,44,.08); transform: translateY(-2px); }
+.ct-kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent, #0f1c2c); }
+.ct-kpi-label { font-size: 12.5px; font-weight: 600; color: var(--vdb-muted); margin-bottom: 6px; }
+.ct-kpi-value { font-size: 30px; font-weight: 700; letter-spacing: -.02em; color: var(--vdb-navy); }
+@media (max-width: 1024px) { .ct-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .ct-kpi-grid { grid-template-columns: repeat(2, 1fr); } .vdb-content { padding: 16px; } }
+
+.ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .ct-row { grid-template-columns: 1fr; } }
+.ct-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 20px 22px; margin-bottom: 24px; }
+.ct-card-title { font-size: 15px; font-weight: 700; color: var(--vdb-navy); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.ct-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ct-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--vdb-muted); padding: 8px 10px; border-bottom: 1px solid var(--vdb-border); }
+.ct-table td { padding: 10px; border-bottom: 1px solid #eef1f8; color: var(--vdb-text); }
+.ct-table tr:last-child td { border-bottom: none; }
+.ct-table a { color: var(--vdb-accent); font-weight: 600; }
+.ct-empty { padding: 22px; text-align: center; color: var(--vdb-muted); font-size: 13px; }
+.ct-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.ct-r-tresfaible, .ct-r-faible { background: #e7f6ec; color: #15803d; }
+.ct-r-modere { background: #fef3c7; color: #b45309; }
+.ct-r-eleve { background: #ffedd5; color: #c2410c; }
+.ct-r-critique { background: #fee2e2; color: #b91c1c; }
+.ct-r-none { background: #eef1f8; color: #64748b; }
+
+.ct-risk-bars { display: flex; flex-direction: column; gap: 10px; }
+.ct-risk-line { display: grid; grid-template-columns: 90px 1fr 34px; align-items: center; gap: 10px; font-size: 12.5px; }
+.ct-risk-track { height: 10px; background: #eef1f8; border-radius: 999px; overflow: hidden; }
+.ct-risk-fill { height: 100%; border-radius: 999px; }
+.ct-risk-cnt { text-align: right; font-weight: 700; color: var(--vdb-navy); }
+</style>
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Gestion contractuelle</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip">
+          <div class="vdb-user-avatar">{{ user_initials }}</div>
+          <span>{{ user_full_name }}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <div class="ct-kpi-grid">
+        {% for k in kpis %}
+        <div class="ct-kpi" style="--accent: {{ k.accent }};">
+          <div class="ct-kpi-label">{{ k.label }}</div>
+          <div class="ct-kpi-value">{{ k.value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">Contrats par niveau de risque</div>
+        <div class="ct-risk-bars">
+          {% for r in repartition_risque %}
+          <div class="ct-risk-line">
+            <span>{{ r.label }}</span>
+            <span class="ct-risk-track"><span class="ct-risk-fill" style="width: {{ r.pct }}%; background: {{ r.color }};"></span></span>
+            <span class="ct-risk-cnt">{{ r.count }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="ct-row">
+        <div class="ct-card">
+          <div class="ct-card-title">Contrats récents</div>
+          {% if contrats_recents %}
+          <table class="ct-table">
+            <thead><tr><th>Référence</th><th>Intitulé</th><th>Statut</th><th>Risque</th></tr></thead>
+            <tbody>
+              {% for c in contrats_recents %}
+              <tr>
+                <td><a href="/contrat?name={{ c.name }}">{{ c.name }}</a></td>
+                <td>{{ c.intitule_officiel or "—" }}</td>
+                <td>{{ c.statut or "—" }}</td>
+                <td>
+                  {% set niv = c.niveau_risque_courant or "" %}
+                  {% set cls = {"Très faible":"ct-r-tresfaible","Faible":"ct-r-faible","Modéré":"ct-r-modere","Élevé":"ct-r-eleve","Critique":"ct-r-critique"}.get(niv, "ct-r-none") %}
+                  <span class="ct-badge {{ cls }}">{{ niv or "—" }}</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="ct-empty">Aucun contrat pour le moment.</div>
+          {% endif %}
+        </div>
+
+        <div class="ct-card">
+          <div class="ct-card-title">Demandes en cours</div>
+          {% if demandes_recentes %}
+          <table class="ct-table">
+            <thead><tr><th>Référence</th><th>Objet</th><th>État</th><th>Criticité</th></tr></thead>
+            <tbody>
+              {% for d in demandes_recentes %}
+              <tr>
+                <td><a href="/demande?name={{ d.name }}">{{ d.name }}</a></td>
+                <td>{{ d.objet or "—" }}</td>
+                <td>{{ d.workflow_state or "—" }}</td>
+                <td>{{ d.categorie_criticite or "—" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="ct-empty">Aucune demande en cours.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger');
+  var sidebar = document.getElementById('vdb-sidebar');
+  var overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() {
+    if (!sidebar) return;
+    sidebar.classList.toggle('open');
+    if (overlay) overlay.classList.toggle('open');
+  }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+})();
+</script>
+{% endblock %}

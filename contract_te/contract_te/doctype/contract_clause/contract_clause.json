@@ -1,0 +1,217 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "titre",
+  "code",
+  "categorie",
+  "sous_categorie",
+  "sb_clause_texte",
+  "texte",
+  "description_fonctionnelle",
+  "sb_clause_gouvernance",
+  "proprietaire",
+  "validateur",
+  "cb_clause_gouvernance",
+  "statut",
+  "version",
+  "sb_clause_risque",
+  "niveau_risque",
+  "negociabilite",
+  "cb_clause_risque",
+  "juridictions",
+  "date_prochaine_revue",
+  "sb_clause_incompat",
+  "clauses_incompatibles"
+ ],
+ "fields": [
+  {
+   "fieldname": "titre",
+   "fieldtype": "Data",
+   "label": "Titre",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "label": "Code",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "categorie",
+   "fieldtype": "Select",
+   "label": "Catégorie",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "\nGénérale\nFinancière\nResponsabilité\nConformité\nDonnées\nCyber\nPI\nRésiliation\nLitiges"
+  },
+  {
+   "fieldname": "sous_categorie",
+   "fieldtype": "Data",
+   "label": "Sous-catégorie"
+  },
+  {
+   "fieldname": "sb_clause_texte",
+   "fieldtype": "Section Break",
+   "label": "Contenu"
+  },
+  {
+   "fieldname": "texte",
+   "fieldtype": "Text Editor",
+   "label": "Texte de la clause"
+  },
+  {
+   "fieldname": "description_fonctionnelle",
+   "fieldtype": "Text",
+   "label": "Description fonctionnelle",
+   "description": "À quoi sert cette clause, quel risque elle couvre, conséquence de son absence"
+  },
+  {
+   "fieldname": "sb_clause_gouvernance",
+   "fieldtype": "Section Break",
+   "label": "Gouvernance"
+  },
+  {
+   "fieldname": "proprietaire",
+   "fieldtype": "Link",
+   "label": "Propriétaire",
+   "options": "User"
+  },
+  {
+   "fieldname": "validateur",
+   "fieldtype": "Link",
+   "label": "Validateur",
+   "options": "User"
+  },
+  {
+   "fieldname": "cb_clause_gouvernance",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Statut",
+   "in_list_view": 1,
+   "options": "Brouillon\nEn validation\nValidée\nObsolète\nArchivée",
+   "default": "Brouillon"
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Data",
+   "label": "Version",
+   "default": "1.0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_clause_risque",
+   "fieldtype": "Section Break",
+   "label": "Risque et négociation"
+  },
+  {
+   "fieldname": "niveau_risque",
+   "fieldtype": "Select",
+   "label": "Niveau de risque",
+   "options": "\nFaible\nMoyen\nÉlevé\nCritique"
+  },
+  {
+   "fieldname": "negociabilite",
+   "fieldtype": "Select",
+   "label": "Négociabilité",
+   "options": "\nNon négociable\nNégociable sous conditions\nLibrement négociable"
+  },
+  {
+   "fieldname": "cb_clause_risque",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "juridictions",
+   "fieldtype": "Small Text",
+   "label": "Juridictions concernées"
+  },
+  {
+   "fieldname": "date_prochaine_revue",
+   "fieldtype": "Date",
+   "label": "Date de prochaine revue"
+  },
+  {
+   "fieldname": "sb_clause_incompat",
+   "fieldtype": "Section Break",
+   "label": "Incompatibilités",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "clauses_incompatibles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Clauses incompatibles",
+   "options": "Contract Clause Link"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Clause",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Manager Juridique",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Juriste Senior",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Contract Manager"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "role": "CT Demandeur Métier"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:code",
+ "title_field": "titre",
+ "search_fields": "titre,code"
+}

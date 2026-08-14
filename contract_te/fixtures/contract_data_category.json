@@ -1,0 +1,107 @@
+[
+ {
+  "doctype": "Contract Data Category",
+  "name": "Aucune",
+  "libelle": "Aucune",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Publiques",
+  "libelle": "Publiques",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Internes",
+  "libelle": "Internes",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Confidentielles",
+  "libelle": "Confidentielles",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Personnelles",
+  "libelle": "Personnelles",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Personnelles sensibles",
+  "libelle": "Personnelles sensibles",
+  "sensible": 1,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Bancaires",
+  "libelle": "Bancaires",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Santé",
+  "libelle": "Santé",
+  "sensible": 1,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Biométriques",
+  "libelle": "Biométriques",
+  "sensible": 1,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Judiciaires",
+  "libelle": "Judiciaires",
+  "sensible": 1,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Fiscales",
+  "libelle": "Fiscales",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Secrets industriels",
+  "libelle": "Secrets industriels",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Stratégiques",
+  "libelle": "Stratégiques",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Propriété intellectuelle",
+  "libelle": "Propriété intellectuelle",
+  "sensible": 0,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Data Category",
+  "name": "Classifiées",
+  "libelle": "Classifiées",
+  "sensible": 0,
+  "actif": 1
+ }
+]

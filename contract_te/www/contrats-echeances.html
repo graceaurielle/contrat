@@ -1,0 +1,94 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+{% include "contract_te/templates/includes/ct_liste_style.html" %}
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Échéances contractuelles</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <div class="ct-err" id="ct-err"></div>
+
+      {% if echeances %}
+      <div class="ct-kpis">
+        {% for k in kpis %}
+        <div class="ct-kpi"><div class="ct-kpi-val">{{ k.value }}</div><div class="ct-kpi-lab">{{ k.label }}</div></div>
+        {% endfor %}
+      </div>
+
+      <div class="ct-toptools">
+        <div class="ct-toolbar">
+          <input type="text" id="ct-search" placeholder="Rechercher (contrat, type d'échéance)…">
+          <select data-filter="statut"><option value="">Tous les statuts</option>{% for s in statuts %}<option>{{ s }}</option>{% endfor %}</select>
+          <select data-filter="type"><option value="">Tous les types</option>{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
+        </div>
+      </div>
+
+      <div class="ct-card">
+        <table class="ct-table">
+          <thead><tr>
+            <th>Contrat</th><th>Type d'échéance</th><th>Date</th><th>Échéance dans</th><th>Statut</th>
+            {% if peut_agir %}<th>Actions</th>{% endif %}
+          </tr></thead>
+          <tbody id="ct-rows">
+            {% for e in echeances %}
+            <tr data-statut="{{ e.statut or '' }}" data-type="{{ e.type_echeance or '' }}"
+                data-search="{{ ((e.contrat or '') ~ ' ' ~ (e.type_echeance or '')) | lower }}">
+              <td><a href="/contrat?name={{ e.contrat }}">{{ e.contrat or "—" }}</a></td>
+              <td>{{ e.type_echeance or "—" }}</td>
+              <td>{{ e.date_echeance or "—" }}</td>
+              <td>
+                {% if e.jours is none %}—
+                {% elif e.jours < 0 %}<span class="ct-retard">Dépassée de {{ -e.jours }} j</span>
+                {% elif e.jours == 0 %}<span class="ct-retard">Aujourd'hui</span>
+                {% elif e.jours <= 90 %}<strong style="color:#c2410c;">{{ e.jours }} j</strong>
+                {% else %}{{ e.jours }} j{% endif %}
+              </td>
+              <td><span class="ct-pill {{ e.pill }}">{{ e.statut or "—" }}</span></td>
+              {% if peut_agir %}
+              <td>
+                {% if e.actionnable %}
+                <div class="ct-rowacts">
+                  <button type="button" class="ct-mini" data-name="{{ e.name }}" data-statut="En traitement">Prendre en charge</button>
+                  <button type="button" class="ct-mini ok" data-name="{{ e.name }}" data-statut="Traitée">Traitée</button>
+                  <button type="button" class="ct-mini ko" data-name="{{ e.name }}" data-statut="Annulée">Annuler</button>
+                </div>
+                {% else %}<span style="color:var(--vdb-muted);font-size:12px;">Soldée</span>{% endif %}
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="ct-noresult">Aucune échéance ne correspond aux filtres.</div>
+      </div>
+      {% else %}
+      <div class="ct-card">
+        <div class="ct-empty">
+          Aucune échéance à suivre.
+          {% if aucun_contrat %}<br>Les échéances sont générées automatiquement à partir des dates d'un contrat signé — aucun contrat n'existe encore.{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>window.CT_ENDPOINT = 'contract_te.api.statut_echeance';</script>
+{% include "contract_te/templates/includes/ct_liste_script.html" %}
+{% endblock %}

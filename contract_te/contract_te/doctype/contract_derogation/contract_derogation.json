@@ -1,0 +1,135 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "contract_request",
+  "dd_request",
+  "cb_derogation_cible",
+  "statut",
+  "date_derogation",
+  "sb_derogation_motif",
+  "motif",
+  "portee",
+  "cb_derogation_decideur",
+  "decideur"
+ ],
+ "fields": [
+  {
+   "fieldname": "contract_request",
+   "fieldtype": "Link",
+   "label": "Demande de contrat",
+   "options": "Contract Request",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "dd_request",
+   "fieldtype": "Link",
+   "label": "Mission de Due Diligence concernée",
+   "options": "DD Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_derogation_cible",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Statut",
+   "options": "Active\nRévoquée",
+   "default": "Active",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "date_derogation",
+   "fieldtype": "Datetime",
+   "label": "Date de la dérogation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_derogation_motif",
+   "fieldtype": "Section Break",
+   "label": "Motivation"
+  },
+  {
+   "fieldname": "motif",
+   "fieldtype": "Text",
+   "label": "Motif de la dérogation",
+   "reqd": 1,
+   "description": "Justification tracée du maintien en rédaction malgré un NO GO de Due Diligence."
+  },
+  {
+   "fieldname": "portee",
+   "fieldtype": "Small Text",
+   "label": "Portée / limites de la dérogation"
+  },
+  {
+   "fieldname": "cb_derogation_decideur",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "decideur",
+   "fieldtype": "Link",
+   "label": "Décideur",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Direction Générale ayant autorisé la dérogation."
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Derogation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "write": 1,
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1,
+   "role": "DD DG"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "role": "CT Manager Juridique"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "role": "CT Contract Manager"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "DER-.YYYY.-.#####",
+ "title_field": "contract_request",
+ "search_fields": "contract_request,decideur,statut"
+}

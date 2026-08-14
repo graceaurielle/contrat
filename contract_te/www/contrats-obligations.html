@@ -1,0 +1,91 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+{% include "contract_te/templates/includes/ct_liste_style.html" %}
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Obligations contractuelles</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <div class="ct-err" id="ct-err"></div>
+
+      {% if obligations %}
+      <div class="ct-toptools">
+        <div class="ct-toolbar">
+          <input type="text" id="ct-search" placeholder="Rechercher (libellé, contrat, responsable)…">
+          <select data-filter="statut"><option value="">Tous les statuts</option>{% for s in statuts %}<option>{{ s }}</option>{% endfor %}</select>
+          <select data-filter="crit"><option value="">Toutes les criticités</option>{% for c in criticites %}<option>{{ c }}</option>{% endfor %}</select>
+          <select data-filter="partie"><option value="">Toutes les parties</option><option>Notre entreprise</option><option>Cocontractant</option></select>
+        </div>
+      </div>
+
+      <div class="ct-card">
+        <table class="ct-table">
+          <thead><tr>
+            <th>Obligation</th><th>Contrat</th><th>Partie</th><th>Responsable</th>
+            <th>Échéance</th><th>Fréquence</th><th>Criticité</th><th>Statut</th>
+            {% if peut_agir %}<th>Actions</th>{% endif %}
+          </tr></thead>
+          <tbody id="ct-rows">
+            {% for o in obligations %}
+            {% set cls = {"Faible":"ct-c-faible","Modérée":"ct-c-moderee","Élevée":"ct-c-elevee","Critique":"ct-c-critique"}.get(o.criticite, "ct-c-none") %}
+            <tr data-statut="{{ o.statut or '' }}" data-crit="{{ o.criticite or '' }}" data-partie="{{ o.partie or '' }}"
+                data-search="{{ ((o.libelle or '') ~ ' ' ~ (o.contrat or '') ~ ' ' ~ (o.responsable or '')) | lower }}">
+              <td>
+                <strong>{{ o.libelle or "—" }}</strong>
+                {% if o.preuves_attendues %}<div style="font-size:12px;color:var(--vdb-muted);margin-top:3px;">Preuve attendue : {{ o.preuves_attendues }}</div>{% endif %}
+              </td>
+              <td><a href="/contrat?name={{ o.contrat }}">{{ o.contrat or "—" }}</a></td>
+              <td>{{ o.partie or "—" }}</td>
+              <td>{{ o.responsable or "—" }}</td>
+              <td {% if o.depassee %}class="ct-retard"{% endif %}>{{ o.date_execution or "—" }}{% if o.depassee %} ⚠{% endif %}</td>
+              <td>{{ o.frequence or "—" }}</td>
+              <td><span class="ct-badge {{ cls }}">{{ o.criticite or "—" }}</span></td>
+              <td><span class="ct-pill {{ o.pill }}">{{ o.statut or "—" }}</span></td>
+              {% if peut_agir %}
+              <td>
+                {% if o.actionnable %}
+                <div class="ct-rowacts">
+                  <button type="button" class="ct-mini" data-name="{{ o.name }}" data-statut="En cours">Démarrer</button>
+                  <button type="button" class="ct-mini ok" data-name="{{ o.name }}" data-statut="Exécutée">Exécutée</button>
+                  <button type="button" class="ct-mini ko" data-name="{{ o.name }}" data-statut="Non exécutée">Non exécutée</button>
+                </div>
+                {% else %}<span style="color:var(--vdb-muted);font-size:12px;">Soldée</span>{% endif %}
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="ct-noresult">Aucune obligation ne correspond aux filtres.</div>
+      </div>
+      {% else %}
+      <div class="ct-card">
+        <div class="ct-empty">
+          Aucune obligation à suivre.
+          {% if aucun_contrat %}<br>Les obligations sont générées à partir des clauses d'un contrat signé — aucun contrat n'existe encore.{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>window.CT_ENDPOINT = 'contract_te.api.statut_obligation';</script>
+{% include "contract_te/templates/includes/ct_liste_script.html" %}
+{% endblock %}

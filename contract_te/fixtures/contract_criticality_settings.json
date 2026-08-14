@@ -1,0 +1,19 @@
+[
+ {
+  "doctype": "Contract Criticality Settings",
+  "name": "Contract Criticality Settings",
+  "seuil_moderee": 25,
+  "seuil_elevee": 50,
+  "seuil_critique": 75,
+  "pays_uemoa": [
+   {"doctype": "Contract UEMOA Country", "pays": "Benin"},
+   {"doctype": "Contract UEMOA Country", "pays": "Burkina Faso"},
+   {"doctype": "Contract UEMOA Country", "pays": "Ivory Coast"},
+   {"doctype": "Contract UEMOA Country", "pays": "Guinea-Bissau"},
+   {"doctype": "Contract UEMOA Country", "pays": "Mali"},
+   {"doctype": "Contract UEMOA Country", "pays": "Niger"},
+   {"doctype": "Contract UEMOA Country", "pays": "Senegal"},
+   {"doctype": "Contract UEMOA Country", "pays": "Togo"}
+  ]
+ }
+]

@@ -5,21 +5,86 @@ app_description = "appli de gestion des contrats en rapport avec la due_diligenc
 app_email = "gatse@amoaman.com"
 app_license = "mit"
 
+# Fixtures — exportées/importées via bench migrate
+# Phase 1 : référentiels (catégories, données, réglementations, questionnaire,
+#           types d'incident, règle d'exemple)
+# Phase 2 : rôles applicatifs CT, workflows natifs, notifications par rôle
+# Phase 3 : intégration due_diligence — Custom Field sur DD Request (due_diligence reste en
+#           lecture seule, cf. CLAUDE.md), mapping catégorie -> DD Type, bibliothèque de clauses
+# Phase 4 : moteur de criticité — barème paramétrable (Contract Criticality Rule) + seuils/UEMOA
+#           (Contract Criticality Settings, Single)
+# NB : les rôles DD ne sont JAMAIS réexportés ni modifiés (filtre limité aux rôles CT).
+fixtures = [
+	{"dt": "Role", "filters": [["name", "in", [
+		"CT Demandeur Métier", "CT Juriste Senior", "CT Manager Juridique", "CT Contract Manager",
+	]]]},
+	{"dt": "Contract Category", "filters": []},
+	{"dt": "Contract Data Category", "filters": []},
+	{"dt": "Contract Regulation", "filters": []},
+	{"dt": "Contract Qualification Field", "filters": []},
+	{"dt": "Contract Incident Type", "filters": []},
+	{"dt": "Contract Rule", "filters": []},
+	{"dt": "Contract Criticality Rule", "filters": []},
+	{"dt": "Contract Criticality Settings"},
+	{"dt": "Contract Clause", "filters": []},
+	{"dt": "Contract DD Mapping", "filters": []},
+	# Workflow State / Workflow Action Master AVANT Workflow : les lignes d'un Workflow pointent
+	# vers ces deux DocTypes par Link (Workflow Document State.state, Workflow Transition.action).
+	# Sans les enregistrements cibles, le Desk affiche « Workflow State ... not found » sur la fiche.
+	{"dt": "Workflow State", "filters": [["workflow_state_name", "in", [
+		"Brouillon", "Soumise au Juridique", "En cours d'analyse",
+		"Informations complémentaires demandées", "En Due Diligence", "En rédaction",
+		"En validation", "À signer", "Signée", "Clôturée", "Rejetée",
+		"En préparation", "En cours d'exécution", "Suspendu", "En renouvellement",
+		"Résilié", "Expiré", "Archivé",
+	]]]},
+	{"dt": "Workflow Action Master", "filters": [["workflow_action_name", "in", [
+		"Soumettre au juridique", "Prendre en charge",
+		"Demander des informations complémentaires", "Compléter et renvoyer au juriste",
+		"Déclencher la Due Diligence", "Due Diligence clôturée — passer en rédaction",
+		"Passer en rédaction", "Rejeter la demande", "Transmettre pour validation",
+		"Transmettre à la signature", "Marquer comme signée", "Clôturer la demande",
+		"Activer le contrat", "Suspendre", "Reprendre", "Mettre en renouvellement",
+		"Reconduire", "Résilier", "Constater l'expiration", "Archiver",
+	]]]},
+	{"dt": "Workflow", "filters": [["name", "in", [
+		"Contract Request Workflow", "Contract Lifecycle Workflow",
+	]]]},
+	{"dt": "Notification", "filters": [["name", "like", "CT -%"]]},
+	{"dt": "Custom Field", "filters": [["name", "in", [
+		"DD Request-sb_contract_te", "DD Request-contrat_lie", "DD Request-source_module",
+		"DD Request-cb_contract_te", "DD Request-tiers", "DD Request-contexte_contractuel",
+	]]]},
+]
+
 # Apps
 # ------------------
 
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "contract_te",
-# 		"logo": "/assets/contract_te/logo.png",
-# 		"title": "Contract Te",
-# 		"route": "/contract_te",
-# 		"has_permission": "contract_te.api.permission.has_app_permission"
-# 	}
-# ]
+# Tuile d'application sur l'écran /apps : au clic, redirige vers le workspace « Contract Te »
+# (route Desk /app/contract-te dérivée du nom du Workspace). La visibilité est filtrée par rôle.
+add_to_apps_screen = [
+	{
+		"name": "contract_te",
+		"logo": "/assets/contract_te/images/logo.svg",
+		"title": "Gestion Contractuelle",
+		"route": "/app/contract-te",
+		"has_permission": "contract_te.apps_screen.has_app_permission",
+	}
+]
+
+# Portail web (Phase 7)
+# ------------------
+# Intégration à sens unique dans le portail due_diligence (et tout portail partageant le design
+# system) : injecte l'entrée « Contrats » dans nav_items, sans modifier aucun fichier due_diligence.
+update_website_context = "contract_te.website.inject_contract_nav"
+
+# Phase 8 — atterrissage après la connexion partagée /vconnexion : un porteur de rôle CT sans rôle
+# due_diligence arrivait dans le Desk, faute d'être connu du routeur de due_diligence. L'enveloppe
+# est posée ici plutôt que dans due_diligence, qui reste en lecture seule (cf. le module ciblé).
+before_request = ["contract_te.integrations.due_diligence.install_landing_page_patch"]
 
 # Includes in <head>
 # ------------------
@@ -120,9 +185,11 @@ app_license = "mit"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
+permission_query_conditions = {
+	"Contract Request": "contract_te.contract_te.permissions.contract_request_query",
+	"Contract": "contract_te.contract_te.permissions.contract_query",
+	"Contract Approval": "contract_te.contract_te.permissions.contract_approval_query",
+}
 #
 # has_permission = {
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
@@ -132,13 +199,39 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"DD Request": {
+		"on_update_after_submit": "contract_te.integrations.due_diligence.on_dd_updated",
+		"on_submit": "contract_te.integrations.due_diligence.on_dd_updated",
+	},
+	# Phase 5 — moteur de risques : évaluation à la création du contrat et à chaque incident.
+	# (Le déclencheur « Mise à jour DD » est câblé côté intégration, cf. _relancer_moteur_risques.)
+	# Phase 6 — génération automatique des échéances depuis les dates du contrat (idempotent).
+	"Contract": {
+		"after_insert": [
+			"contract_te.contract_te.risk_engine.on_contract_created",
+			"contract_te.contract_te.deadline_engine.on_contract_saved",
+		],
+		"on_update": "contract_te.contract_te.deadline_engine.on_contract_saved",
+		"on_update_after_submit": "contract_te.contract_te.deadline_engine.on_contract_saved",
+	},
+	"Contract Incident": {
+		"after_insert": "contract_te.contract_te.risk_engine.on_incident",
+	},
+	# Phase 6 — obligations récurrentes : occurrence suivante générée à l'exécution.
+	"Contract Obligation": {
+		"on_update": "contract_te.contract_te.deadline_engine.on_obligation_updated",
+	},
+}
+
+# Scheduled Tasks
+# ---------------
+# Phase 6 — moteur d'échéances & obligations (alertes anticipées, retards, récurrence).
+scheduler_events = {
+	"daily": [
+		"contract_te.contract_te.deadline_engine.run_daily",
+	],
+}
 
 # Scheduled Tasks
 # ---------------

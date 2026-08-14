@@ -1,0 +1,102 @@
+[
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Soumettre au juridique",
+  "workflow_action_name": "Soumettre au juridique"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Prendre en charge",
+  "workflow_action_name": "Prendre en charge"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Demander des informations complémentaires",
+  "workflow_action_name": "Demander des informations complémentaires"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Compléter et renvoyer au juriste",
+  "workflow_action_name": "Compléter et renvoyer au juriste"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Déclencher la Due Diligence",
+  "workflow_action_name": "Déclencher la Due Diligence"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Due Diligence clôturée — passer en rédaction",
+  "workflow_action_name": "Due Diligence clôturée — passer en rédaction"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Passer en rédaction",
+  "workflow_action_name": "Passer en rédaction"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Rejeter la demande",
+  "workflow_action_name": "Rejeter la demande"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Transmettre pour validation",
+  "workflow_action_name": "Transmettre pour validation"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Transmettre à la signature",
+  "workflow_action_name": "Transmettre à la signature"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Marquer comme signée",
+  "workflow_action_name": "Marquer comme signée"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Clôturer la demande",
+  "workflow_action_name": "Clôturer la demande"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Activer le contrat",
+  "workflow_action_name": "Activer le contrat"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Suspendre",
+  "workflow_action_name": "Suspendre"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Reprendre",
+  "workflow_action_name": "Reprendre"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Mettre en renouvellement",
+  "workflow_action_name": "Mettre en renouvellement"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Reconduire",
+  "workflow_action_name": "Reconduire"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Résilier",
+  "workflow_action_name": "Résilier"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Constater l'expiration",
+  "workflow_action_name": "Constater l'expiration"
+ },
+ {
+  "doctype": "Workflow Action Master",
+  "name": "Archiver",
+  "workflow_action_name": "Archiver"
+ }
+]

@@ -1,0 +1,17 @@
+[
+ {"doctype": "Contract Incident Type", "name": "Retard de livraison", "libelle": "Retard de livraison", "famille": "Opérationnel", "gravite_defaut": "Modérée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Non-respect des SLA/KPI", "libelle": "Non-respect des SLA/KPI", "famille": "Opérationnel", "gravite_defaut": "Élevée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Indisponibilité de service", "libelle": "Indisponibilité de service", "famille": "Opérationnel", "gravite_defaut": "Élevée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Défaillance du fournisseur", "libelle": "Défaillance du fournisseur", "famille": "Opérationnel", "gravite_defaut": "Critique", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Retard de paiement", "libelle": "Retard de paiement", "famille": "Financier", "gravite_defaut": "Modérée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Surfacturation", "libelle": "Surfacturation", "famille": "Financier", "gravite_defaut": "Élevée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Dépassement budgétaire", "libelle": "Dépassement budgétaire", "famille": "Financier", "gravite_defaut": "Élevée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Violation contractuelle", "libelle": "Violation contractuelle", "famille": "Juridique", "gravite_defaut": "Élevée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Sous-traitance non autorisée", "libelle": "Sous-traitance non autorisée", "famille": "Juridique", "gravite_defaut": "Élevée", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Litige / contentieux", "libelle": "Litige / contentieux", "famille": "Juridique", "gravite_defaut": "Critique", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Violation RGPD", "libelle": "Violation RGPD", "famille": "Conformité", "gravite_defaut": "Critique", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Violation AML/CFT", "libelle": "Violation AML/CFT", "famille": "Conformité", "gravite_defaut": "Critique", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Fuite de données", "libelle": "Fuite de données", "famille": "Cybersécurité", "gravite_defaut": "Critique", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Cyberattaque", "libelle": "Cyberattaque", "famille": "Cybersécurité", "gravite_defaut": "Critique", "actif": 1},
+ {"doctype": "Contract Incident Type", "name": "Compromission d'accès", "libelle": "Compromission d'accès", "famille": "Cybersécurité", "gravite_defaut": "Élevée", "actif": 1}
+]

@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "clause",
+  "version_clause",
+  "texte_final",
+  "origine",
+  "obligatoire",
+  "statut_negociation"
+ ],
+ "fields": [
+  {
+   "fieldname": "clause",
+   "fieldtype": "Link",
+   "label": "Clause",
+   "options": "Contract Clause",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "version_clause",
+   "fieldtype": "Data",
+   "label": "Version figée",
+   "read_only": 1
+  },
+  {
+   "fieldname": "texte_final",
+   "fieldtype": "Text Editor",
+   "label": "Texte final (peut diverger après négociation)"
+  },
+  {
+   "fieldname": "origine",
+   "fieldtype": "Select",
+   "label": "Origine",
+   "in_list_view": 1,
+   "options": "Auto\nManuelle\nNégociée",
+   "default": "Manuelle"
+  },
+  {
+   "fieldname": "obligatoire",
+   "fieldtype": "Check",
+   "label": "Obligatoire",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "statut_negociation",
+   "fieldtype": "Select",
+   "label": "Statut de négociation",
+   "in_list_view": 1,
+   "options": "\nOuverte\nAcceptée\nRefusée\nEn arbitrage"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Clause Instance",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

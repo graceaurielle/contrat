@@ -1,0 +1,108 @@
+[
+ {
+  "doctype": "Workflow State",
+  "name": "Brouillon",
+  "workflow_state_name": "Brouillon"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Soumise au Juridique",
+  "workflow_state_name": "Soumise au Juridique",
+  "style": "Info"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En cours d'analyse",
+  "workflow_state_name": "En cours d'analyse",
+  "style": "Info"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Informations complémentaires demandées",
+  "workflow_state_name": "Informations complémentaires demandées",
+  "style": "Warning"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En Due Diligence",
+  "workflow_state_name": "En Due Diligence",
+  "style": "Warning"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En rédaction",
+  "workflow_state_name": "En rédaction",
+  "style": "Info"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En validation",
+  "workflow_state_name": "En validation",
+  "style": "Primary"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "À signer",
+  "workflow_state_name": "À signer",
+  "style": "Success"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Signée",
+  "workflow_state_name": "Signée",
+  "style": "Success"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Clôturée",
+  "workflow_state_name": "Clôturée",
+  "style": "Success"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Rejetée",
+  "workflow_state_name": "Rejetée",
+  "style": "Danger"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En préparation",
+  "workflow_state_name": "En préparation"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En cours d'exécution",
+  "workflow_state_name": "En cours d'exécution",
+  "style": "Success"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Suspendu",
+  "workflow_state_name": "Suspendu",
+  "style": "Danger"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En renouvellement",
+  "workflow_state_name": "En renouvellement",
+  "style": "Info"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Résilié",
+  "workflow_state_name": "Résilié",
+  "style": "Danger"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Expiré",
+  "workflow_state_name": "Expiré",
+  "style": "Danger"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Archivé",
+  "workflow_state_name": "Archivé",
+  "style": "Inverse"
+ }
+]

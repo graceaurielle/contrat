@@ -1,0 +1,54 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "nom",
+  "fonction",
+  "partie",
+  "date_signature"
+ ],
+ "fields": [
+  {
+   "fieldname": "nom",
+   "fieldtype": "Data",
+   "label": "Nom",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "fonction",
+   "fieldtype": "Data",
+   "label": "Fonction",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "partie",
+   "fieldtype": "Select",
+   "label": "Partie",
+   "options": "\nNotre entreprise\nCocontractant",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "date_signature",
+   "fieldtype": "Date",
+   "label": "Date de signature",
+   "in_list_view": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Signataire",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

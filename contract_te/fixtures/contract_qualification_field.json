@@ -1,0 +1,53 @@
+[
+ {
+  "doctype": "Contract Qualification Field",
+  "name": "SaaS - Modèle de déploiement",
+  "categorie_contrat": "SaaS",
+  "label": "Modèle de déploiement",
+  "fieldtype": "Select",
+  "options": "Cloud public\nCloud privé\nOn-premise\nHybride",
+  "obligatoire": 1,
+  "poids_risque": 0
+ },
+ {
+  "doctype": "Contract Qualification Field",
+  "name": "SaaS - Certification de sécurité détenue par l'éditeur",
+  "categorie_contrat": "SaaS",
+  "label": "Certification de sécurité détenue par l'éditeur",
+  "fieldtype": "Select",
+  "options": "ISO 27001\nSOC 2\nHDS\nAucune",
+  "obligatoire": 1,
+  "poids_risque": 10,
+  "valeur_declenchante": "Aucune"
+ },
+ {
+  "doctype": "Contract Qualification Field",
+  "name": "SaaS - Réversibilité contractuelle prévue",
+  "categorie_contrat": "SaaS",
+  "label": "Réversibilité contractuelle prévue",
+  "fieldtype": "Check",
+  "obligatoire": 1,
+  "poids_risque": 10,
+  "valeur_declenchante": "0"
+ },
+ {
+  "doctype": "Contract Qualification Field",
+  "name": "SaaS - Plan de reprise / continuité d'activité (PRA/PCA) documenté",
+  "categorie_contrat": "SaaS",
+  "label": "Plan de reprise / continuité d'activité (PRA/PCA) documenté",
+  "fieldtype": "Check",
+  "obligatoire": 1,
+  "poids_risque": 10,
+  "valeur_declenchante": "0"
+ },
+ {
+  "doctype": "Contract Qualification Field",
+  "name": "SaaS - Niveau de SLA attendu (%)",
+  "categorie_contrat": "SaaS",
+  "label": "Niveau de SLA attendu (%)",
+  "fieldtype": "Select",
+  "options": "99.0\n99.5\n99.9\n99.99",
+  "obligatoire": 0,
+  "poids_risque": 0
+ }
+]

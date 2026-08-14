@@ -1,0 +1,65 @@
+[
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "SaaS",
+  "categorie_contrat": "SaaS",
+  "dd_type": "Fournisseur",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Prestation de services",
+  "categorie_contrat": "Prestation de services",
+  "dd_type": "Fournisseur",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Fourniture de biens",
+  "categorie_contrat": "Fourniture de biens",
+  "dd_type": "Fournisseur",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Sous-traitance",
+  "categorie_contrat": "Sous-traitance",
+  "dd_type": "Sous-traitant",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Partenariat",
+  "categorie_contrat": "Partenariat",
+  "dd_type": "Partenaire",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Bail immobilier",
+  "categorie_contrat": "Bail immobilier",
+  "dd_type": "Fournisseur",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Consultant",
+  "categorie_contrat": "Consultant",
+  "dd_type": "Consultant",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Licence logicielle",
+  "categorie_contrat": "Licence logicielle",
+  "dd_type": "Fournisseur",
+  "niveau": "Standard"
+ },
+ {
+  "doctype": "Contract DD Mapping",
+  "name": "Autre",
+  "categorie_contrat": "Autre",
+  "dd_type": "Fournisseur",
+  "niveau": "Standard"
+ }
+]

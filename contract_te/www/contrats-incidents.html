@@ -1,0 +1,192 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+{% include "contract_te/templates/includes/ct_liste_style.html" %}
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Incidents contractuels</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <div class="ct-err" id="ct-err"></div>
+
+      <div class="ct-toptools">
+        <div class="ct-toolbar">
+          {% if incidents %}
+          <input type="text" id="ct-search" placeholder="Rechercher (objet, contrat, déclarant)…">
+          <select data-filter="gravite"><option value="">Toutes les gravités</option>{% for g in gravites %}<option>{{ g }}</option>{% endfor %}</select>
+          {% if etats %}<select data-filter="etat"><option value="">Tous les états</option>{% for e in etats %}<option>{{ e }}</option>{% endfor %}</select>{% endif %}
+          {% endif %}
+        </div>
+        {% if peut_declarer %}
+        <button type="button" class="ct-new" id="ct-open-modal">+ Déclarer un incident</button>
+        {% endif %}
+      </div>
+
+      {% if incidents %}
+      <div class="ct-card">
+        <table class="ct-table">
+          <thead><tr>
+            <th>Référence</th><th>Objet</th><th>Contrat</th><th>Type</th>
+            <th>Gravité</th><th>Déclarant</th><th>Date</th><th>État</th>
+          </tr></thead>
+          <tbody id="ct-rows">
+            {% for i in incidents %}
+            <tr data-gravite="{{ i.gravite or '' }}" data-etat="{{ i.workflow_state or '' }}"
+                data-search="{{ ((i.objet or '') ~ ' ' ~ (i.contrat or '') ~ ' ' ~ (i.declarant or '')) | lower }}">
+              <td>{{ i.name }}</td>
+              <td>
+                <strong>{{ i.objet or "—" }}</strong>
+                {% if i.impacts %}<div style="font-size:12px;color:var(--vdb-muted);margin-top:3px;">{{ i.impacts }}</div>{% endif %}
+              </td>
+              <td><a href="/contrat?name={{ i.contrat }}">{{ i.contrat or "—" }}</a></td>
+              <td>{{ i.type_incident or "—" }}</td>
+              <td><span class="ct-pill {{ i.pill }}">{{ i.gravite or "—" }}</span></td>
+              <td>{{ i.declarant or "—" }}</td>
+              <td>{{ i.date_incident or "—" }}</td>
+              <td>{{ i.workflow_state or "—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="ct-noresult">Aucun incident ne correspond aux filtres.</div>
+      </div>
+      {% else %}
+      <div class="ct-card">
+        <div class="ct-empty">
+          Aucun incident déclaré.
+          {% if aucun_contrat %}<br>Un incident se déclare sur un contrat signé — aucun contrat n'existe encore.{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+{% if peut_declarer %}
+<div class="ct-modal" id="ct-modal">
+  <div class="ct-modal-box">
+    <div class="ct-modal-title">Déclarer un incident</div>
+    <div class="ct-err" id="ct-modal-err"></div>
+
+    <div class="ct-field">
+      <label for="ct-i-contrat">Contrat concerné *</label>
+      <select id="ct-i-contrat">
+        <option value="">— Sélectionner —</option>
+        {% for c in contrats %}<option value="{{ c.name }}">{{ c.name }} — {{ c.intitule_officiel or "sans intitulé" }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="ct-field">
+      <label for="ct-i-objet">Objet *</label>
+      <input type="text" id="ct-i-objet" placeholder="Ex. : livrable non remis à la date convenue">
+    </div>
+    <div class="ct-field">
+      <label for="ct-i-type">Type d'incident</label>
+      <select id="ct-i-type">
+        <option value="">— Non précisé —</option>
+        {% for t in types_incident %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="ct-field">
+      <label for="ct-i-gravite">Gravité</label>
+      <select id="ct-i-gravite">
+        <option value="">— Non précisée —</option>
+        {% for g in gravites %}<option value="{{ g }}">{{ g }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="ct-field">
+      <label for="ct-i-impacts">Impacts constatés</label>
+      <textarea id="ct-i-impacts" placeholder="Conséquences opérationnelles, financières, réglementaires…"></textarea>
+    </div>
+
+    <div class="ct-modal-acts">
+      <button type="button" class="ct-cancel" id="ct-close-modal">Annuler</button>
+      <button type="button" class="ct-new" id="ct-submit-incident">Déclarer</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% include "contract_te/templates/includes/ct_liste_script.html" %}
+
+{% if peut_declarer %}
+<script>
+// ── Déclaration d'un incident ──────────────────────────────────────────────────
+(function () {
+  var modal = document.getElementById('ct-modal'),
+      err = document.getElementById('ct-modal-err'),
+      submit = document.getElementById('ct-submit-incident');
+
+  function ouvrir(etat) { modal.classList.toggle('open', etat); if (etat) document.getElementById('ct-i-contrat').focus(); }
+  document.getElementById('ct-open-modal').addEventListener('click', function () { ouvrir(true); });
+  document.getElementById('ct-close-modal').addEventListener('click', function () { ouvrir(false); });
+  modal.addEventListener('click', function (ev) { if (ev.target === modal) ouvrir(false); });
+
+  function messageErreur(j, defaut) {
+    try {
+      var msgs = JSON.parse(j._server_messages || '[]');
+      if (msgs.length) { var m = JSON.parse(msgs[0]); return m.message || defaut; }
+    } catch (e) {}
+    return (j && j.exc_type === 'PermissionError') ? "Vous n'êtes pas autorisé à déclarer un incident." : defaut;
+  }
+
+  submit.addEventListener('click', function () {
+    var payload = {
+      contrat: document.getElementById('ct-i-contrat').value,
+      objet: (document.getElementById('ct-i-objet').value || '').trim(),
+      type_incident: document.getElementById('ct-i-type').value,
+      gravite: document.getElementById('ct-i-gravite').value,
+      impacts: (document.getElementById('ct-i-impacts').value || '').trim()
+    };
+    if (!payload.contrat || !payload.objet) {
+      err.textContent = "Le contrat concerné et l'objet sont obligatoires.";
+      err.style.display = 'block';
+      return;
+    }
+
+    err.style.display = 'none';
+    submit.disabled = true;
+    submit.textContent = 'Envoi…';
+
+    fetch('/api/method/contract_te.api.declarer_incident', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify(payload) })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (!res.ok || !res.j.message) {
+        submit.disabled = false;
+        submit.textContent = 'Déclarer';
+        err.textContent = messageErreur(res.j, "L'incident n'a pas pu être déclaré.");
+        err.style.display = 'block';
+        return;
+      }
+      // L'incident relance le moteur de risques du contrat (hooks.doc_events) : la liste et les
+      // niveaux de risque affichés ailleurs changent en même temps.
+      window.location.reload();
+    }).catch(function () {
+      submit.disabled = false;
+      submit.textContent = 'Déclarer';
+      err.textContent = "Le serveur n'a pas répondu. Réessayez.";
+      err.style.display = 'block';
+    });
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

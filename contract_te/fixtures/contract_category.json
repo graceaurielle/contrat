@@ -1,0 +1,56 @@
+[
+ {
+  "doctype": "Contract Category",
+  "name": "SaaS",
+  "categorie_nom": "SaaS",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Prestation de services",
+  "categorie_nom": "Prestation de services",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Fourniture de biens",
+  "categorie_nom": "Fourniture de biens",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Sous-traitance",
+  "categorie_nom": "Sous-traitance",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Partenariat",
+  "categorie_nom": "Partenariat",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Bail immobilier",
+  "categorie_nom": "Bail immobilier",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Consultant",
+  "categorie_nom": "Consultant",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Licence logicielle",
+  "categorie_nom": "Licence logicielle",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Category",
+  "name": "Autre",
+  "categorie_nom": "Autre",
+  "actif": 1
+ }
+]

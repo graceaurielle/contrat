@@ -1,0 +1,159 @@
+[
+ {
+  "doctype": "Contract Rule",
+  "name": "SaaS données personnelles hors UEMOA",
+  "nom_regle": "SaaS données personnelles hors UEMOA",
+  "actif": 1,
+  "priorite": 1,
+  "conditions": [
+   {
+    "champ": "categorie_contrat",
+    "operateur": "=",
+    "valeur": "SaaS"
+   },
+   {
+    "champ": "transferts_internationaux",
+    "operateur": "=",
+    "valeur": "1"
+   }
+  ],
+  "actions": [
+   {
+    "type_action": "Déclencher DD",
+    "cible_doctype": "DD Type",
+    "cible": "Protection des données",
+    "valeur": "Renforcée"
+   },
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "DPA"
+   },
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "TRANSFERT-INTL"
+   },
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "GARANTIES-SECU"
+   },
+   {
+    "type_action": "Imposer validation",
+    "cible_doctype": "Role",
+    "cible": "DD DPO"
+   },
+   {
+    "type_action": "Imposer validation",
+    "cible_doctype": "Role",
+    "cible": "DD RSSI"
+   },
+   {
+    "type_action": "Afficher alerte",
+    "valeur": "Risque élevé : transferts internationaux de données personnelles hors UEMOA"
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Rule",
+  "name": "DD - Montant d'engagement ≥ 50M FCFA",
+  "nom_regle": "DD - Montant d'engagement ≥ 50M FCFA",
+  "actif": 1,
+  "priorite": 2,
+  "conditions": [
+   {
+    "champ": "montant_total_engagement",
+    "operateur": "≥",
+    "valeur": "50000000"
+   }
+  ],
+  "actions": [
+   {
+    "type_action": "Déclencher DD",
+    "valeur": "Standard"
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Rule",
+  "name": "DD - Tiers nouveau",
+  "nom_regle": "DD - Tiers nouveau",
+  "actif": 1,
+  "priorite": 3,
+  "conditions": [
+   {
+    "champ": "tiers_nouveau",
+    "operateur": "=",
+    "valeur": "1"
+   }
+  ],
+  "actions": [
+   {
+    "type_action": "Déclencher DD",
+    "valeur": "Standard"
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Rule",
+  "name": "DD - Durée supérieure à 5 ans",
+  "nom_regle": "DD - Durée supérieure à 5 ans",
+  "actif": 1,
+  "priorite": 4,
+  "conditions": [
+   {
+    "champ": "duree_mois",
+    "operateur": ">",
+    "valeur": "60"
+   }
+  ],
+  "actions": [
+   {
+    "type_action": "Déclencher DD",
+    "valeur": "Standard"
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Rule",
+  "name": "Clauses renforcées - GO sous réserve DD",
+  "nom_regle": "Clauses renforcées - GO sous réserve DD",
+  "actif": 1,
+  "priorite": 5,
+  "conditions": [
+   {
+    "champ": "dd_decision",
+    "operateur": "=",
+    "valeur": "GO sous réserve"
+   }
+  ],
+  "actions": [
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "AUDIT-RENFORCE"
+   },
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "RESILIATION-RENFORCEE"
+   },
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "GARANTIES-SECU"
+   },
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "CONFORMITE-RENFORCEE"
+   },
+   {
+    "type_action": "Insérer clause",
+    "cible_doctype": "Contract Clause",
+    "cible": "CYBERSECURITE-RENFORCEE"
+   }
+  ]
+ }
+]

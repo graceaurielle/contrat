@@ -1,0 +1,205 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "contrat",
+  "date_evaluation",
+  "cb_risk_head",
+  "declencheur",
+  "score_global",
+  "sb_risk_synthese",
+  "niveau",
+  "tendance",
+  "sb_risk_dimensions",
+  "score_juridique",
+  "score_financier",
+  "score_operationnel",
+  "cb_risk_dim_2",
+  "score_cyber",
+  "score_rgpd",
+  "score_aml_compliance",
+  "cb_risk_dim_5",
+  "score_esg",
+  "score_reputationnel",
+  "score_fournisseur",
+  "sb_risk_detail",
+  "detail_scoring"
+ ],
+ "fields": [
+  {
+   "fieldname": "contrat",
+   "fieldtype": "Link",
+   "label": "Contrat",
+   "options": "Contract",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "date_evaluation",
+   "fieldtype": "Datetime",
+   "label": "Date d'évaluation",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_risk_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "declencheur",
+   "fieldtype": "Select",
+   "label": "Déclencheur",
+   "options": "\nCréation\nAvenant\nIncident\nRenouvellement\nMise à jour DD\nÉvolution réglementaire\nRecalcul planifié",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "score_global",
+   "fieldtype": "Int",
+   "label": "Score global (0-100)",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_risk_synthese",
+   "fieldtype": "Section Break",
+   "label": "Synthèse"
+  },
+  {
+   "fieldname": "niveau",
+   "fieldtype": "Select",
+   "label": "Niveau de risque",
+   "options": "\nTrès faible\nFaible\nModéré\nÉlevé\nCritique",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tendance",
+   "fieldtype": "Select",
+   "label": "Tendance",
+   "read_only": 1,
+   "options": "\nStable\nEn diminution\nEn augmentation rapide\nSous surveillance renforcée"
+  },
+  {
+   "fieldname": "sb_risk_dimensions",
+   "fieldtype": "Section Break",
+   "label": "Score par dimension"
+  },
+  {
+   "fieldname": "score_juridique",
+   "fieldtype": "Int",
+   "label": "Juridique",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_financier",
+   "fieldtype": "Int",
+   "label": "Financier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_operationnel",
+   "fieldtype": "Int",
+   "label": "Opérationnel",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_risk_dim_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "score_cyber",
+   "fieldtype": "Int",
+   "label": "Cyber",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_rgpd",
+   "fieldtype": "Int",
+   "label": "RGPD",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_aml_compliance",
+   "fieldtype": "Int",
+   "label": "AML / Compliance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_risk_dim_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "score_esg",
+   "fieldtype": "Int",
+   "label": "ESG",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_reputationnel",
+   "fieldtype": "Int",
+   "label": "Réputationnel",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_fournisseur",
+   "fieldtype": "Int",
+   "label": "Fournisseur / Tiers",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_risk_detail",
+   "fieldtype": "Section Break",
+   "label": "Explicabilité (§9.12.10)"
+  },
+  {
+   "fieldname": "detail_scoring",
+   "fieldtype": "JSON",
+   "label": "Détail du scoring",
+   "description": "Obligatoire : facteurs aggravants/atténuants, pondérations appliquées, traçabilité complète du calcul"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Risk Assessment",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "CT Contract Manager",
+   "read": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Juriste Senior",
+   "read": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "EVR-.YYYY.-.#####",
+ "title_field": "contrat"
+}

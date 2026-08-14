@@ -1,0 +1,181 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "raison_sociale",
+  "nom_commercial",
+  "cb_tiers_1",
+  "rccm",
+  "nif",
+  "sb_tiers_2",
+  "forme_juridique",
+  "secteur",
+  "cb_tiers_2",
+  "pays",
+  "statut_strategique",
+  "statut_unique",
+  "date_premiere_relation",
+  "sb_tiers_3",
+  "erpnext_supplier"
+ ],
+ "fields": [
+  {
+   "fieldname": "raison_sociale",
+   "fieldtype": "Data",
+   "label": "Raison sociale",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nom_commercial",
+   "fieldtype": "Data",
+   "label": "Nom commercial"
+  },
+  {
+   "fieldname": "cb_tiers_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rccm",
+   "fieldtype": "Data",
+   "label": "RCCM / Registre de commerce",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nif",
+   "fieldtype": "Data",
+   "label": "Numéro d'identification fiscale (NIF)"
+  },
+  {
+   "fieldname": "sb_tiers_2",
+   "fieldtype": "Section Break",
+   "label": "Identification"
+  },
+  {
+   "fieldname": "forme_juridique",
+   "fieldtype": "Select",
+   "label": "Forme juridique",
+   "options": "\nSA\nSARL\nSAS\nGIE\nONG\nAssociation\nEntreprise Publique\nSociété d'État\nFiliale\nAutre"
+  },
+  {
+   "fieldname": "secteur",
+   "fieldtype": "Data",
+   "label": "Secteur d'activité"
+  },
+  {
+   "fieldname": "cb_tiers_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pays",
+   "fieldtype": "Link",
+   "label": "Pays d'immatriculation",
+   "options": "Country",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "statut_strategique",
+   "fieldtype": "Check",
+   "label": "Tiers stratégique"
+  },
+  {
+   "fieldname": "statut_unique",
+   "fieldtype": "Check",
+   "label": "Fournisseur unique",
+   "description": "Aucune source d'approvisionnement alternative : renforce la criticité des contrats liés à ce tiers."
+  },
+  {
+   "fieldname": "date_premiere_relation",
+   "fieldtype": "Date",
+   "label": "Date de première relation",
+   "read_only": 1,
+   "description": "Renseignée automatiquement à la première Contract Request ou DD Request liée"
+  },
+  {
+   "fieldname": "sb_tiers_3",
+   "fieldtype": "Section Break",
+   "label": "Référentiel externe",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "erpnext_supplier",
+   "fieldtype": "Link",
+   "label": "Fournisseur ERPNext (si module Achats installé)",
+   "options": "Supplier",
+   "description": "À renseigner uniquement si l'app ERPNext est installée sur ce site. Aucune dépendance dure : ce champ reste vide sinon."
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Tiers",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Contract Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Manager Juridique",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Juriste Senior",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Demandeur Métier"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:raison_sociale",
+ "title_field": "raison_sociale",
+ "search_fields": "raison_sociale,rccm,nif"
+}

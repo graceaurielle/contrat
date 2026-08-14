@@ -1,0 +1,100 @@
+{
+ "actions": [],
+ "creation": "2026-07-15 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "intro",
+  "sb_seuils",
+  "seuil_moderee",
+  "seuil_elevee",
+  "cb_seuils",
+  "seuil_critique",
+  "sb_uemoa",
+  "pays_uemoa"
+ ],
+ "fields": [
+  {
+   "fieldname": "intro",
+   "fieldtype": "HTML",
+   "label": "Intro",
+   "options": "<p>Paramètres du moteur de criticité. Les <b>points</b> de chaque critère se règlent dans <b>Contract Criticality Rule</b> ; ici on règle les <b>seuils</b> de catégorie et la liste des pays <b>UEMOA</b> (un hébergement hors de cette liste est considéré « hors UEMOA »).</p>"
+  },
+  {
+   "fieldname": "sb_seuils",
+   "fieldtype": "Section Break",
+   "label": "Seuils de catégorie (score cumulatif sur 100)"
+  },
+  {
+   "fieldname": "seuil_moderee",
+   "fieldtype": "Int",
+   "label": "Seuil Modérée (≥)",
+   "default": "25",
+   "reqd": 1,
+   "description": "Score ≥ ce seuil → Modérée (en deçà : Faible)."
+  },
+  {
+   "fieldname": "seuil_elevee",
+   "fieldtype": "Int",
+   "label": "Seuil Élevée (≥)",
+   "default": "50",
+   "reqd": 1,
+   "description": "Score ≥ ce seuil → Élevée."
+  },
+  {
+   "fieldname": "cb_seuils",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "seuil_critique",
+   "fieldtype": "Int",
+   "label": "Seuil Critique (≥)",
+   "default": "75",
+   "reqd": 1,
+   "description": "Score ≥ ce seuil → Critique."
+  },
+  {
+   "fieldname": "sb_uemoa",
+   "fieldtype": "Section Break",
+   "label": "Zone UEMOA"
+  },
+  {
+   "fieldname": "pays_uemoa",
+   "fieldtype": "Table",
+   "label": "Pays de la zone UEMOA",
+   "options": "Contract UEMOA Country",
+   "description": "Un hébergement dans un pays absent de cette liste déclenche le critère « Hébergement hors UEMOA »."
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-15 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Criticality Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "issingle": 1
+}

@@ -1,0 +1,591 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+<style>
+.vdb-content { padding: 24px 28px 40px; max-width: 1280px; }
+.ct-back { font-size: 13px; color: var(--vdb-muted); font-weight: 600; margin-bottom: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.ct-back:hover { color: var(--vdb-navy); }
+.ct-head { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; }
+.ct-head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.ct-head-ref { font-size: 13px; color: var(--vdb-muted); font-weight: 600; }
+.ct-head-title { font-size: 22px; font-weight: 700; color: var(--vdb-navy); letter-spacing: -.02em; margin-top: 2px; }
+.ct-head-sub { font-size: 13px; color: var(--vdb-muted); margin-top: 6px; }
+.ct-head-sub a { color: var(--vdb-accent); font-weight: 600; }
+.ct-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
+.ct-badge-outline { border: 1.5px solid; background: transparent; }
+
+/* Stepper */
+.ct-stepper { display: flex; margin: 24px 0 4px; }
+.ct-step { flex: 1; text-align: center; position: relative; }
+.ct-step::before { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 3px; background: var(--vdb-border); z-index: 0; }
+.ct-step:first-child::before { display: none; }
+.ct-step.done::before, .ct-step.current::before { background: #16a34a; }
+.ct-step-dot { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; background: var(--vdb-border); color: #fff; font-size: 13px; font-weight: 700; }
+.ct-step.done .ct-step-dot { background: #16a34a; }
+.ct-step.current .ct-step-dot { background: var(--vdb-navy); box-shadow: 0 0 0 4px rgba(15,28,44,.12); }
+.ct-step-label { font-size: 12px; font-weight: 600; color: var(--vdb-muted); }
+.ct-step.current .ct-step-label { color: var(--vdb-navy); }
+.ct-exceptionnel { margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: #fff4ed; border: 1px solid #fed7aa; color: #c2410c; font-size: 13px; font-weight: 600; }
+
+.ct-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: start; }
+@media (max-width: 900px) { .ct-grid { grid-template-columns: 1fr; } }
+.ct-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 20px 22px; margin-bottom: 22px; }
+.ct-card-title { font-size: 15px; font-weight: 700; color: var(--vdb-navy); margin-bottom: 16px; }
+
+/* Jauge risque */
+.ct-risk-top { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.ct-gauge { --p: 0; width: 92px; height: 92px; border-radius: 50%; flex-shrink: 0;
+  background: conic-gradient(var(--gc) calc(var(--p) * 1%), #eef1f8 0); display: flex; align-items: center; justify-content: center; }
+.ct-gauge-inner { width: 70px; height: 70px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ct-gauge-score { font-size: 22px; font-weight: 800; color: var(--vdb-navy); line-height: 1; }
+.ct-gauge-max { font-size: 10px; color: var(--vdb-muted); }
+.ct-risk-meta .lvl { font-size: 18px; font-weight: 800; }
+.ct-risk-meta .tr { font-size: 12px; color: var(--vdb-muted); margin-top: 3px; }
+
+.ct-dim { margin-bottom: 12px; }
+.ct-dim-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+.ct-dim-name { font-weight: 600; color: var(--vdb-text); }
+.ct-dim-val { color: var(--vdb-muted); font-weight: 600; }
+.ct-dim-track { height: 8px; background: #eef1f8; border-radius: 999px; overflow: hidden; }
+.ct-dim-fill { height: 100%; border-radius: 999px; }
+.ct-dim-fact { font-size: 11px; color: var(--vdb-muted); margin-top: 3px; }
+
+.ct-info-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #eef1f8; font-size: 13px; }
+.ct-info-row:last-child { border-bottom: none; }
+.ct-info-k { color: var(--vdb-muted); }
+.ct-info-v { font-weight: 600; color: var(--vdb-text); text-align: right; }
+
+.ct-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ct-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--vdb-muted); padding: 8px 10px; border-bottom: 1px solid var(--vdb-border); }
+.ct-table td { padding: 10px; border-bottom: 1px solid #eef1f8; }
+.ct-table tr:last-child td { border-bottom: none; }
+.ct-empty { padding: 18px; text-align: center; color: var(--vdb-muted); font-size: 13px; }
+.ct-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eef1f8; color: #475569; }
+.ct-pill.retard, .ct-pill.echue { background: #fee2e2; color: #b91c1c; }
+.ct-pill.alertee { background: #fef3c7; color: #b45309; }
+
+/* Barre d'actions de workflow (Contract Lifecycle Workflow) */
+.ct-actions { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--vdb-border); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ct-actions-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--vdb-muted); margin-right: 4px; }
+.ct-act { border: 1px solid var(--vdb-navy); background: var(--vdb-navy); color: #fff; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ct-act:hover { opacity: .9; }
+.ct-act.danger { background: #fff; border-color: #fecaca; color: #b91c1c; }
+.ct-act.danger:hover { background: #fee2e2; opacity: 1; }
+.ct-act.soft { background: #fff; border-color: var(--vdb-border); color: var(--vdb-navy); }
+.ct-act.soft:hover { background: #f7f9fc; opacity: 1; }
+.ct-act[disabled] { opacity: .5; cursor: not-allowed; }
+.ct-act-err { width: 100%; font-size: 13px; color: #b91c1c; background: #fee2e2; border: 1px solid #fecaca; border-radius: 8px; padding: 9px 12px; }
+
+/* Formulaires de complétion (Phase 9b) */
+.ct-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.ct-field label { display: block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--vdb-muted); margin-bottom: 5px; }
+.ct-field input, .ct-field select { width: 100%; padding: 9px 10px; border: 1px solid var(--vdb-border); border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; }
+.ct-subtitle { font-size: 13px; font-weight: 700; color: var(--vdb-navy); margin: 18px 0 10px; }
+.ct-signataires { margin-bottom: 6px; }
+.ct-signataire-row { display: grid; grid-template-columns: 1.4fr 1.2fr 1fr 1fr auto; gap: 10px; margin-bottom: 8px; align-items: end; }
+@media (max-width: 700px) { .ct-signataire-row { grid-template-columns: 1fr 1fr; } }
+.ct-row-remove { border: 1px solid var(--vdb-border); background: #fff; color: #b91c1c; border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 15px; }
+.ct-add-row { border: 1px dashed var(--vdb-border); background: #fff; color: var(--vdb-navy); border-radius: 8px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ct-clause-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--vdb-muted); margin: 14px 0 6px; }
+.ct-clause-list { display: flex; flex-direction: column; gap: 2px; }
+.ct-clause-check { display: flex; align-items: center; gap: 9px; padding: 7px 4px; font-size: 13px; border-radius: 6px; }
+.ct-clause-check.suggeree { background: #fff8ed; }
+.ct-clause-check input[type=checkbox] { width: 16px; height: 16px; flex-shrink: 0; }
+.ct-clause-check .lbl { flex: 1; }
+.ct-tag { font-size: 10.5px; font-weight: 700; color: #475569; background: #eef1f8; border-radius: 999px; padding: 1px 8px; }
+.ct-tag-suggeree { font-size: 10.5px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 8px; }
+</style>
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Détail du contrat</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <a href="/contrats" class="ct-back">← Retour au tableau de bord</a>
+
+      <div class="ct-head">
+        <div class="ct-head-top">
+          <div>
+            <div class="ct-head-ref">{{ contract.name }}</div>
+            <div class="ct-head-title">{{ contract.intitule_officiel or "—" }}</div>
+            <div class="ct-head-sub">
+              {% if cr %}Issu de la demande <a href="/demande?name={{ cr.name }}">{{ cr.name }}</a> · {% endif %}
+              {{ contract.tiers or "Tiers non renseigné" }}
+            </div>
+          </div>
+          <span class="ct-badge" style="background: {{ niveau_color }};">Risque : {{ niveau or "—" }}</span>
+        </div>
+
+        <div class="ct-stepper">
+          {% for e in etapes %}
+          <div class="ct-step {{ e.etat }}">
+            <div class="ct-step-dot">{% if e.etat == 'done' %}✓{% else %}{{ loop.index }}{% endif %}</div>
+            <div class="ct-step-label">{{ e.label }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if exceptionnel %}
+        <div class="ct-exceptionnel">⚠ Statut exceptionnel : {{ exceptionnel }}</div>
+        {% endif %}
+
+        {# Transitions du Contract Lifecycle Workflow (« Activer le contrat », « Suspendre »…) —
+           seules celles réellement ouvertes au rôle de l'utilisateur dans l'état courant sont
+           rendues (cf. contract_te.api.transitions_disponibles). #}
+        <div class="ct-actions" id="ct-actions" {% if not transitions %}style="display:none;"{% endif %}>
+          <span class="ct-actions-label">Actions</span>
+          <div id="ct-actions-btns" style="display:flex;flex-wrap:wrap;gap:10px;">
+            {% for t in transitions %}
+            <button type="button" class="ct-act{% if t.danger %} danger{% endif %}"
+                    data-action="{{ t.action }}">{{ t.action }}</button>
+            {% endfor %}
+          </div>
+          <div class="ct-act-err" id="ct-act-err" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="ct-grid">
+        <div>
+          <div class="ct-card">
+            <div class="ct-card-title">Risque contractuel</div>
+            <div class="ct-risk-top">
+              <div class="ct-gauge" style="--p: {{ score_risque }}; --gc: {{ niveau_color }};">
+                <div class="ct-gauge-inner">
+                  <span class="ct-gauge-score">{{ score_risque }}</span>
+                  <span class="ct-gauge-max">/ 100</span>
+                </div>
+              </div>
+              <div class="ct-risk-meta">
+                <div class="lvl" style="color: {{ niveau_color }};">{{ niveau or "Non évalué" }}</div>
+                {% if tendance %}<div class="tr">Tendance : {{ tendance }}</div>{% endif %}
+              </div>
+            </div>
+            {% if dimensions %}
+              {% for d in dimensions %}
+              <div class="ct-dim">
+                <div class="ct-dim-head">
+                  <span class="ct-dim-name">{{ d.libelle }}</span>
+                  <span class="ct-dim-val">{{ d.score }}/100 · poids {{ d.poids }}</span>
+                </div>
+                <div class="ct-dim-track"><div class="ct-dim-fill" style="width: {{ d.score }}%; background: {{ niveau_color }};"></div></div>
+                {% if d.facteurs %}<div class="ct-dim-fact">{{ d.facteurs | join(" · ") }}</div>{% endif %}
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="ct-empty">Aucune évaluation de risque disponible.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div>
+          <div class="ct-card">
+            <div class="ct-card-title">Informations clés</div>
+            <div class="ct-info-row"><span class="ct-info-k">Statut</span><span class="ct-info-v">{{ statut }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Catégorie</span><span class="ct-info-v">{{ contract.categorie_contrat or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Montant engagé</span><span class="ct-info-v">{{ montant_fmt }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Prise d'effet</span><span class="ct-info-v">{{ contract.date_prise_effet or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Expiration</span><span class="ct-info-v">{{ contract.date_expiration or "—" }}</span></div>
+            <div class="ct-info-row">
+              <span class="ct-info-k">Criticité</span>
+              <span class="ct-info-v" style="color: {{ criticite_color }};">{{ criticite or "—" }}</span>
+            </div>
+            <div class="ct-info-row"><span class="ct-info-k">Décision DD</span><span class="ct-info-v">{{ dd_decision or "—" }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      {# Complétion du contrat (Phase 9b) : dates, montant, signataires, clauses — réservée au
+         Contract Manager tant que le contrat est « En préparation » (cf. www/contrat.py). #}
+      {% if peut_completer %}
+      <div class="ct-card">
+        <div class="ct-card-title">Compléter le contrat</div>
+        <form id="ct-completion-form">
+          <div class="ct-form-grid">
+            <div class="ct-field">
+              <label>Date de signature</label>
+              <input type="date" name="date_signature" value="{{ contract.date_signature or '' }}">
+            </div>
+            <div class="ct-field">
+              <label>Date de prise d'effet</label>
+              <input type="date" name="date_prise_effet" value="{{ contract.date_prise_effet or '' }}">
+            </div>
+            <div class="ct-field">
+              <label>Date d'expiration</label>
+              <input type="date" name="date_expiration" value="{{ contract.date_expiration or '' }}">
+            </div>
+            <div class="ct-field">
+              <label>Montant engagé</label>
+              <input type="number" step="0.01" name="montant_engage" value="{{ contract.montant_engage or '' }}">
+            </div>
+          </div>
+
+          <div class="ct-subtitle">Signataires</div>
+          <div class="ct-signataires" id="ct-signataires">
+            {% for s in contract.get('signataires') or [] %}
+            <div class="ct-signataire-row">
+              <div class="ct-field"><label>Nom</label><input type="text" data-f="nom" value="{{ s.nom or '' }}"></div>
+              <div class="ct-field"><label>Fonction</label><input type="text" data-f="fonction" value="{{ s.fonction or '' }}"></div>
+              <div class="ct-field"><label>Partie</label>
+                <select data-f="partie">
+                  <option value="Notre entreprise" {% if s.partie == 'Notre entreprise' %}selected{% endif %}>Notre entreprise</option>
+                  <option value="Cocontractant" {% if s.partie != 'Notre entreprise' %}selected{% endif %}>Cocontractant</option>
+                </select>
+              </div>
+              <div class="ct-field"><label>Date de signature</label><input type="date" data-f="date_signature" value="{{ s.date_signature or '' }}"></div>
+              <button type="button" class="ct-row-remove" title="Retirer">×</button>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="ct-add-row" id="ct-add-signataire">+ Ajouter un signataire</button>
+
+          <div class="ct-subtitle">Clauses à ajouter</div>
+          {% if catalogue_clauses %}
+          <div class="ct-clause-list" id="ct-clause-list">
+            {% set ns = namespace(cat=None) %}
+            {% for c in catalogue_clauses %}
+              {% if c.categorie != ns.cat %}
+                {% set ns.cat = c.categorie %}
+                <div class="ct-clause-cat">{{ c.categorie or "Sans catégorie" }}</div>
+              {% endif %}
+              <label class="ct-clause-check {{ 'suggeree' if c.suggeree else '' }}">
+                <input type="checkbox" value="{{ c.name }}"
+                       {% if c.deja_presente %}checked disabled{% elif c.suggeree %}checked{% endif %}>
+                <span class="lbl">{{ c.titre }}</span>
+                {% if c.deja_presente %}<span class="ct-tag">Déjà présente</span>
+                {% elif c.suggeree %}<span class="ct-tag-suggeree">Suggérée par la demande</span>{% endif %}
+              </label>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="ct-empty">Aucune clause validée dans le catalogue.</div>
+          {% endif %}
+
+          <div class="ct-actions" style="border-top:none;padding-top:16px;">
+            <button type="submit" class="ct-act" id="ct-completion-submit">Enregistrer</button>
+            <div class="ct-act-err" id="ct-completion-err" style="display:none;"></div>
+          </div>
+        </form>
+      </div>
+      {% endif %}
+
+      <div class="ct-card">
+        <div class="ct-card-title">Échéances</div>
+        {% if echeances %}
+        <table class="ct-table">
+          <thead><tr><th>Type</th><th>Date</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for e in echeances %}
+            <tr>
+              <td>{{ e.type_echeance or "—" }}</td>
+              <td>{{ e.date_echeance }}</td>
+              <td><span class="ct-pill {{ 'echue' if e.statut == 'Échue' else ('alertee' if e.statut == 'Alertée' else '') }}">{{ e.statut }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<div class="ct-empty">Aucune échéance enregistrée.</div>{% endif %}
+      </div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">Obligations</div>
+        {% if obligations %}
+        <table class="ct-table">
+          <thead><tr><th>Obligation</th><th>Responsable</th><th>Échéance</th><th>Criticité</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for o in obligations %}
+            <tr>
+              <td>{{ o.libelle }}</td>
+              <td>{{ o.responsable or "—" }}</td>
+              <td>{{ o.date_execution or "—" }}</td>
+              <td>{{ o.criticite or "—" }}</td>
+              <td><span class="ct-pill {{ 'retard' if o.statut == 'En retard' else '' }}">{{ o.statut }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<div class="ct-empty">Aucune obligation enregistrée.</div>{% endif %}
+
+        {% if peut_ajouter_obligation %}
+        <div class="ct-subtitle">Ajouter une obligation</div>
+        <form id="ct-obligation-form">
+          <div class="ct-form-grid">
+            <div class="ct-field" style="grid-column: 1 / -1;">
+              <label>Libellé</label>
+              <input type="text" name="libelle" required>
+            </div>
+            <div class="ct-field">
+              <label>Clause source</label>
+              <select name="clause_source">
+                <option value="">—</option>
+                {% for c in clauses %}
+                <option value="{{ c.clause }}">{{ c.clause }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="ct-field">
+              <label>Partie tenue</label>
+              <select name="partie">
+                {% for p in parties_obligation %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="ct-field">
+              <label>Responsable</label>
+              <select name="responsable">
+                <option value="">—</option>
+                {% for u in responsables %}<option value="{{ u.email }}">{{ u.nom }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="ct-field">
+              <label>Date d'exécution</label>
+              <input type="date" name="date_execution">
+            </div>
+            <div class="ct-field">
+              <label>Fréquence</label>
+              <select name="frequence">
+                {% for f in frequences_obligation %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="ct-field">
+              <label>Criticité</label>
+              <select name="criticite">
+                {% for c in criticites_obligation %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="ct-field" style="grid-column: 1 / -1;">
+              <label>Preuves attendues</label>
+              <input type="text" name="preuves_attendues">
+            </div>
+          </div>
+          <div class="ct-actions" style="border-top:none;padding-top:0;">
+            <button type="submit" class="ct-act soft" id="ct-obligation-submit">Ajouter l'obligation</button>
+            <div class="ct-act-err" id="ct-obligation-err" style="display:none;"></div>
+          </div>
+        </form>
+        {% endif %}
+      </div>
+
+      <div class="ct-card">
+        <div class="ct-card-title">Clauses</div>
+        {% if clauses %}
+        <table class="ct-table">
+          <thead><tr><th>Clause</th><th>Origine</th><th>Obligatoire</th><th>Négociation</th></tr></thead>
+          <tbody>
+            {% for c in clauses %}
+            <tr>
+              <td>{{ c.clause or "—" }}</td>
+              <td>{{ c.origine or "—" }}</td>
+              <td>{{ "Oui" if c.obligatoire else "Non" }}</td>
+              <td>{{ c.statut_negociation or "—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<div class="ct-empty">Aucune clause enregistrée.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger');
+  var sidebar = document.getElementById('vdb-sidebar');
+  var overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+})();
+
+function ctMessageErreur(j, defaut) {
+  try {
+    var msgs = JSON.parse(j._server_messages || '[]');
+    if (msgs.length) { var m = JSON.parse(msgs[0]); return m.message || defaut; }
+  } catch (e) {}
+  return (j && j.exc_type === 'PermissionError') ? "Vous n'êtes pas autorisé à effectuer cette action." : defaut;
+}
+
+// ── Actions de workflow (Contract Lifecycle Workflow) ───────────────────────────
+(function () {
+  var barre = document.getElementById('ct-actions'),
+      zoneBtns = document.getElementById('ct-actions-btns'),
+      err = document.getElementById('ct-act-err'),
+      contrat = {{ contract.name | tojson }};
+  if (!barre || !zoneBtns) return;
+
+  zoneBtns.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-action]');
+    if (!btn || btn.disabled) return;
+
+    err.style.display = 'none';
+    Array.prototype.forEach.call(zoneBtns.querySelectorAll('button'), function (b) { b.disabled = true; });
+    var libelle = btn.textContent;
+    btn.textContent = 'En cours…';
+
+    fetch('/api/method/contract_te.api.avancer_contrat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify({ name: contrat, action: btn.dataset.action }) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.message) {
+          btn.textContent = libelle;
+          Array.prototype.forEach.call(zoneBtns.querySelectorAll('button'), function (b) { b.disabled = false; });
+          err.textContent = ctMessageErreur(res.j, "L'action n'a pas pu être appliquée.");
+          err.style.display = 'block';
+          return;
+        }
+        window.location.reload();
+      }).catch(function () {
+        btn.textContent = libelle;
+        Array.prototype.forEach.call(zoneBtns.querySelectorAll('button'), function (b) { b.disabled = false; });
+        err.textContent = "Le serveur n'a pas répondu. Réessayez.";
+        err.style.display = 'block';
+      });
+  });
+})();
+
+// ── Complétion du contrat (Phase 9b) ─────────────────────────────────────────────
+(function () {
+  var form = document.getElementById('ct-completion-form');
+  if (!form) return;
+  var contrat = {{ contract.name | tojson }},
+      zoneSignataires = document.getElementById('ct-signataires'),
+      btnAjouter = document.getElementById('ct-add-signataire'),
+      submit = document.getElementById('ct-completion-submit'),
+      err = document.getElementById('ct-completion-err');
+
+  function ligneSignataire() {
+    var row = document.createElement('div');
+    row.className = 'ct-signataire-row';
+    row.innerHTML =
+      '<div class="ct-field"><label>Nom</label><input type="text" data-f="nom"></div>' +
+      '<div class="ct-field"><label>Fonction</label><input type="text" data-f="fonction"></div>' +
+      '<div class="ct-field"><label>Partie</label><select data-f="partie">' +
+        '<option value="Notre entreprise">Notre entreprise</option>' +
+        '<option value="Cocontractant" selected>Cocontractant</option></select></div>' +
+      '<div class="ct-field"><label>Date de signature</label><input type="date" data-f="date_signature"></div>' +
+      '<button type="button" class="ct-row-remove" title="Retirer">×</button>';
+    return row;
+  }
+
+  if (btnAjouter) btnAjouter.addEventListener('click', function () {
+    zoneSignataires.appendChild(ligneSignataire());
+  });
+  if (zoneSignataires) zoneSignataires.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.ct-row-remove');
+    if (btn) btn.closest('.ct-signataire-row').remove();
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    err.style.display = 'none';
+
+    var payload = { name: contrat };
+    ['date_signature', 'date_prise_effet', 'date_expiration', 'montant_engage'].forEach(function (f) {
+      var el = form.querySelector('[name="' + f + '"]');
+      if (el && el.value) payload[f] = el.value;
+    });
+    payload.signataires = Array.prototype.map.call(
+      (zoneSignataires ? zoneSignataires.querySelectorAll('.ct-signataire-row') : []),
+      function (row) {
+        var get = function (f) { var el = row.querySelector('[data-f="' + f + '"]'); return el ? el.value : ''; };
+        return { nom: get('nom'), fonction: get('fonction'), partie: get('partie'), date_signature: get('date_signature') };
+      }
+    ).filter(function (s) { return (s.nom || '').trim(); });
+    payload.clauses = Array.prototype.map.call(
+      form.querySelectorAll('#ct-clause-list input[type=checkbox]:checked:not(:disabled)'),
+      function (cb) { return cb.value; }
+    );
+
+    submit.disabled = true;
+    var libelle = submit.textContent;
+    submit.textContent = 'Enregistrement…';
+
+    fetch('/api/method/contract_te.api.completer_contrat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify(payload) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.message) {
+          submit.disabled = false;
+          submit.textContent = libelle;
+          err.textContent = ctMessageErreur(res.j, "Le contrat n'a pas pu être enregistré.");
+          err.style.display = 'block';
+          return;
+        }
+        window.location.reload();
+      }).catch(function () {
+        submit.disabled = false;
+        submit.textContent = libelle;
+        err.textContent = "Le serveur n'a pas répondu. Réessayez.";
+        err.style.display = 'block';
+      });
+  });
+})();
+
+// ── Ajout d'une obligation (Phase 9b) ────────────────────────────────────────────
+(function () {
+  var form = document.getElementById('ct-obligation-form');
+  if (!form) return;
+  var contrat = {{ contract.name | tojson }},
+      submit = document.getElementById('ct-obligation-submit'),
+      err = document.getElementById('ct-obligation-err');
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    err.style.display = 'none';
+
+    var payload = { contrat: contrat };
+    ['libelle', 'clause_source', 'partie', 'responsable', 'date_execution', 'frequence',
+     'criticite', 'preuves_attendues'].forEach(function (f) {
+      var el = form.querySelector('[name="' + f + '"]');
+      if (el && el.value) payload[f] = el.value;
+    });
+    if (!payload.libelle) {
+      err.textContent = "Le libellé de l'obligation est obligatoire.";
+      err.style.display = 'block';
+      return;
+    }
+
+    submit.disabled = true;
+    var libelle = submit.textContent;
+    submit.textContent = 'Ajout…';
+
+    fetch('/api/method/contract_te.api.ajouter_obligation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify(payload) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.message) {
+          submit.disabled = false;
+          submit.textContent = libelle;
+          err.textContent = ctMessageErreur(res.j, "L'obligation n'a pas pu être ajoutée.");
+          err.style.display = 'block';
+          return;
+        }
+        window.location.reload();
+      }).catch(function () {
+        submit.disabled = false;
+        submit.textContent = libelle;
+        err.textContent = "Le serveur n'a pas répondu. Réessayez.";
+        err.style.display = 'block';
+      });
+  });
+})();
+</script>
+{% endblock %}

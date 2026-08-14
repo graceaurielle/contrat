@@ -1,0 +1,312 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "workflow_state",
+  "sb_ctr_origine",
+  "contract_request",
+  "intitule_officiel",
+  "cb_ctr_origine",
+  "tiers",
+  "categorie_contrat",
+  "sb_ctr_dates",
+  "date_signature",
+  "date_prise_effet",
+  "cb_ctr_dates",
+  "date_expiration",
+  "statut",
+  "sb_ctr_financier",
+  "montant_engage",
+  "montant_consomme",
+  "cb_ctr_financier",
+  "reste_a_engager",
+  "sb_ctr_signataires",
+  "signataires",
+  "sb_ctr_clauses",
+  "clauses",
+  "sb_ctr_risques",
+  "score_risque_courant",
+  "niveau_risque_courant",
+  "cb_ctr_risques",
+  "derniere_evaluation_risque",
+  "historique_risque",
+  "sb_ctr_archivage",
+  "version_courante",
+  "hash_document",
+  "date_archivage"
+ ],
+ "fields": [
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "label": "Statut de traitement",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "allow_on_submit": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "sb_ctr_origine",
+   "fieldtype": "Section Break",
+   "label": "Origine"
+  },
+  {
+   "fieldname": "contract_request",
+   "fieldtype": "Link",
+   "label": "Demande contractuelle",
+   "options": "Contract Request",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "intitule_officiel",
+   "fieldtype": "Data",
+   "label": "Intitulé officiel",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb_ctr_origine",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tiers",
+   "fieldtype": "Link",
+   "label": "Tiers",
+   "options": "Tiers",
+   "fetch_from": "contract_request.tiers",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "categorie_contrat",
+   "fieldtype": "Link",
+   "label": "Catégorie de contrat",
+   "options": "Contract Category",
+   "fetch_from": "contract_request.categorie_contrat",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_ctr_dates",
+   "fieldtype": "Section Break",
+   "label": "Dates"
+  },
+  {
+   "fieldname": "date_signature",
+   "fieldtype": "Date",
+   "label": "Date de signature"
+  },
+  {
+   "fieldname": "date_prise_effet",
+   "fieldtype": "Date",
+   "label": "Date de prise d'effet"
+  },
+  {
+   "fieldname": "cb_ctr_dates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_expiration",
+   "fieldtype": "Date",
+   "label": "Date d'expiration",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Statut",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "En préparation\nEn cours d'exécution\nSuspendu\nEn renouvellement\nRésilié\nExpiré\nArchivé",
+   "default": "En préparation",
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_ctr_financier",
+   "fieldtype": "Section Break",
+   "label": "Financier"
+  },
+  {
+   "fieldname": "montant_engage",
+   "fieldtype": "Currency",
+   "label": "Montant engagé"
+  },
+  {
+   "fieldname": "montant_consomme",
+   "fieldtype": "Currency",
+   "label": "Montant consommé"
+  },
+  {
+   "fieldname": "cb_ctr_financier",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reste_a_engager",
+   "fieldtype": "Currency",
+   "label": "Reste à engager",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_ctr_signataires",
+   "fieldtype": "Section Break",
+   "label": "Signataires",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "signataires",
+   "fieldtype": "Table",
+   "label": "Signataires",
+   "options": "Contract Signataire"
+  },
+  {
+   "fieldname": "sb_ctr_clauses",
+   "fieldtype": "Section Break",
+   "label": "Clauses du contrat",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "clauses",
+   "fieldtype": "Table",
+   "label": "Clauses",
+   "options": "Contract Clause Instance"
+  },
+  {
+   "fieldname": "sb_ctr_risques",
+   "fieldtype": "Section Break",
+   "label": "Risques",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "score_risque_courant",
+   "fieldtype": "Int",
+   "label": "Score de risque courant (0-100)",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "niveau_risque_courant",
+   "fieldtype": "Select",
+   "label": "Niveau de risque courant",
+   "options": "\nTrès faible\nFaible\nModéré\nÉlevé\nCritique",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb_ctr_risques",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "derniere_evaluation_risque",
+   "fieldtype": "Link",
+   "label": "Dernière évaluation de risque",
+   "options": "Contract Risk Assessment",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "historique_risque",
+   "fieldtype": "Table",
+   "label": "Historique des recalculs de risque",
+   "options": "Contract Risk History",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sb_ctr_archivage",
+   "fieldtype": "Section Break",
+   "label": "Extension archivage probant (hors MVP — hooks uniquement)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "version_courante",
+   "fieldtype": "Data",
+   "label": "Version courante"
+  },
+  {
+   "fieldname": "hash_document",
+   "fieldtype": "Data",
+   "label": "Empreinte du document (hash)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_archivage",
+   "fieldtype": "Date",
+   "label": "Date d'archivage probant"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1,
+   "cancel": 1
+  },
+  {
+   "role": "CT Contract Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Juriste Senior",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "print": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Manager Juridique",
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "report": 1,
+   "print": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Demandeur Métier",
+   "read": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "CTR-.YYYY.-.#####",
+ "is_submittable": 1,
+ "title_field": "intitule_officiel",
+ "search_fields": "intitule_officiel,contract_request"
+}

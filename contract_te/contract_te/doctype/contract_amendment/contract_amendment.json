@@ -1,0 +1,143 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "workflow_state",
+  "sb_avn_ident",
+  "contrat",
+  "type_avenant",
+  "cb_avn_ident",
+  "motif",
+  "sb_avn_impact",
+  "champs_impactes",
+  "impact_financier",
+  "nouveau_montant_total",
+  "nouvelles_echeances"
+ ],
+ "fields": [
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "label": "État",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "sb_avn_ident",
+   "fieldtype": "Section Break",
+   "label": "Identification"
+  },
+  {
+   "fieldname": "contrat",
+   "fieldtype": "Link",
+   "label": "Contrat",
+   "options": "Contract",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "type_avenant",
+   "fieldtype": "Select",
+   "label": "Type d'avenant",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "\nFinancier\nCalendaire\nOrganisationnel\nRéglementaire\nTechnique"
+  },
+  {
+   "fieldname": "cb_avn_ident",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "motif",
+   "fieldtype": "Small Text",
+   "label": "Motif",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_avn_impact",
+   "fieldtype": "Section Break",
+   "label": "Impact"
+  },
+  {
+   "fieldname": "champs_impactes",
+   "fieldtype": "JSON",
+   "label": "Champs impactés",
+   "description": "Cartographie des champs du contrat modifiés par l'avenant"
+  },
+  {
+   "fieldname": "impact_financier",
+   "fieldtype": "Currency",
+   "label": "Impact financier"
+  },
+  {
+   "fieldname": "nouveau_montant_total",
+   "fieldtype": "Currency",
+   "label": "Nouveau montant total"
+  },
+  {
+   "fieldname": "nouvelles_echeances",
+   "fieldtype": "JSON",
+   "label": "Nouvelles échéances"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Amendment",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "CT Contract Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Juriste Senior",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Demandeur Métier",
+   "read": 1,
+   "doctype": "DocPerm"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "AVN-.YYYY.-.#####",
+ "title_field": "motif",
+ "search_fields": "contrat,type_avenant"
+}

@@ -1,0 +1,359 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+<style>
+.vdb-content { padding: 24px 28px 44px; max-width: 960px; }
+.ct-back { font-size: 13px; color: var(--vdb-muted); font-weight: 600; margin-bottom: 14px; display: inline-flex; gap: 6px; }
+.ct-back:hover { color: var(--vdb-navy); }
+.ct-form-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 24px 26px; margin-bottom: 20px; }
+.ct-form-sec { font-size: 14px; font-weight: 700; color: var(--vdb-navy); margin: 4px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--vdb-border); }
+.ct-fg { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.ct-fg .full { grid-column: 1 / -1; }
+@media (max-width: 640px) { .ct-fg { grid-template-columns: 1fr; } .vdb-content { padding: 16px; } }
+.ct-field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--vdb-muted); margin-bottom: 5px; }
+.ct-field label .req { color: var(--vdb-error); }
+.ct-field input[type=text], .ct-field input[type=number], .ct-field input[type=date],
+.ct-field select, .ct-field textarea {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--vdb-border); border-radius: 8px;
+  font-size: 13.5px; font-family: inherit; color: var(--vdb-text); background: #fff;
+}
+.ct-field input:focus, .ct-field select:focus, .ct-field textarea:focus { outline: none; border-color: var(--vdb-accent); box-shadow: 0 0 0 3px rgba(74,144,217,.15); }
+.ct-field textarea { min-height: 78px; resize: vertical; }
+.ct-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--vdb-text); }
+.ct-check input { width: 16px; height: 16px; }
+.ct-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ct-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--vdb-border); border-radius: 999px; font-size: 12.5px; cursor: pointer; user-select: none; }
+.ct-chip input { display: none; }
+.ct-chip.on { background: var(--vdb-navy); color: #fff; border-color: var(--vdb-navy); }
+.ct-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; }
+.ct-btn { padding: 11px 22px; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; }
+.ct-btn-secondary { background: #eef1f8; color: var(--vdb-navy); }
+.ct-btn-primary { background: linear-gradient(135deg, #24507e 0%, #0f1c2c 100%); color: #fff; }
+.ct-btn-primary:disabled { opacity: .6; cursor: default; }
+.ct-error { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #fee2e2; border: 1px solid #fecaca; color: #b91c1c; font-size: 13px; }
+.ct-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--vdb-muted); }
+.ct-ok { display: none; margin-top: 8px; font-size: 12.5px; color: #15803d; font-weight: 600; }
+.ct-tiers-row { display: flex; gap: 10px; margin-bottom: 8px; }
+.ct-tiers-search { flex: 1; }
+.ct-btn-inline { flex-shrink: 0; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--vdb-border); background: #eef1f8; color: var(--vdb-navy); font-size: 13px; font-weight: 700; cursor: pointer; }
+.ct-btn-inline:hover { background: #e2e7f3; }
+.ct-subform { display: none; margin-top: 14px; padding: 18px 20px; border: 1px dashed var(--vdb-border); border-radius: 11px; background: #f8fafc; }
+.ct-subform.open { display: block; }
+</style>
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Nouvelle demande contractuelle</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <a href="/contrats" class="ct-back">← Retour au tableau de bord</a>
+
+      <form id="ct-form" onsubmit="return false;">
+        <div class="ct-form-card">
+          <div class="ct-form-sec">Objet</div>
+          <div class="ct-fg">
+            <div class="ct-field full"><label>Objet de la demande <span class="req">*</span></label><input type="text" id="f-objet" required></div>
+            <div class="ct-field full"><label>Description du besoin</label><textarea id="f-description"></textarea></div>
+            <div class="ct-field"><label>Catégorie de contrat <span class="req">*</span></label>
+              <select id="f-categorie" required>
+                <option value="">— Choisir —</option>
+                {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="ct-field full">
+              <label>Tiers (client / cocontractant)</label>
+              <div class="ct-tiers-row">
+                <input type="text" id="f-tiers-search" class="ct-tiers-search" placeholder="Rechercher un tiers…" autocomplete="off">
+                {% if peut_creer_tiers %}
+                <button type="button" class="ct-btn-inline" id="ct-tiers-toggle">+ Nouveau tiers</button>
+                {% endif %}
+              </div>
+              <select id="f-tiers" size="1">
+                <option value="">— Aucun tiers —</option>
+                {% for t in tiers %}<option value="{{ t.name }}">{{ t.raison_sociale }}</option>{% endfor %}
+                {# Clients connus des due diligences : le préfixe dd:: signale au JS qu'il faut d'abord
+                   les importer au référentiel contractuel (cf. contract_te.api.importer_tiers_dd).
+                   La valeur porte l'e-mail (clé stable), le libellé le nom du client. #}
+                {% for t in tiers_dd %}<option value="dd::{{ t.email }}">{{ t.nom }} — client des due diligences</option>{% endfor %}
+              </select>
+              {% if not tiers and not tiers_dd %}
+              <p class="ct-hint" id="ct-tiers-vide">Aucun tiers enregistré pour l'instant{% if peut_creer_tiers %} — créez-en un avec « + Nouveau tiers »{% endif %}.</p>
+              {% endif %}
+              <p class="ct-ok" id="ct-tiers-ok"></p>
+              <label class="ct-check" style="margin-top:8px;"><input type="checkbox" id="f-tiers-nouveau"> Tiers nouveau (jamais contractualisé)</label>
+
+              {% if peut_creer_tiers %}
+              <div class="ct-subform" id="ct-tiers-form">
+                <div class="ct-form-sec" style="margin-top:0;">Créer un tiers</div>
+                <div class="ct-fg">
+                  <div class="ct-field full"><label>Raison sociale <span class="req">*</span></label><input type="text" id="nt-raison"></div>
+                  <div class="ct-field"><label>Nom commercial</label><input type="text" id="nt-commercial"></div>
+                  <div class="ct-field"><label>Forme juridique</label>
+                    <select id="nt-forme"><option value="">—</option>{% for f in formes_juridiques %}<option>{{ f }}</option>{% endfor %}</select>
+                  </div>
+                  <div class="ct-field"><label>Secteur d'activité</label><input type="text" id="nt-secteur"></div>
+                  <div class="ct-field"><label>Pays</label>
+                    <input type="text" id="nt-pays" list="pays-list" placeholder="Rechercher un pays…">
+                  </div>
+                  <div class="ct-field"><label>RCCM</label><input type="text" id="nt-rccm"></div>
+                  <div class="ct-field"><label>NIF</label><input type="text" id="nt-nif"></div>
+                </div>
+                <div class="ct-error" id="nt-error"></div>
+                <div class="ct-actions" style="margin-top:14px;">
+                  <button type="button" class="ct-btn ct-btn-secondary" id="nt-cancel">Annuler</button>
+                  <button type="button" class="ct-btn ct-btn-primary" id="nt-save">Enregistrer le tiers</button>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-form-card">
+          <div class="ct-form-sec">Financier & calendrier</div>
+          <div class="ct-fg">
+            <div class="ct-field"><label>Montant estimé</label><input type="number" id="f-montant" min="0" step="any"></div>
+            <div class="ct-field"><label>Devise</label><input type="text" id="f-devise" value="XOF"></div>
+            <div class="ct-field"><label>Durée (mois)</label><input type="number" id="f-duree" min="0"></div>
+            <div class="ct-field"><label>Niveau d'urgence</label>
+              <select id="f-urgence"><option value="">—</option>{% for u in urgences %}<option>{{ u }}</option>{% endfor %}</select>
+            </div>
+            <div class="ct-field"><label>Date de début souhaitée</label><input type="date" id="f-debut"></div>
+            <div class="ct-field"><label>Date de fin souhaitée</label><input type="date" id="f-fin"></div>
+          </div>
+        </div>
+
+        <div class="ct-form-card">
+          <div class="ct-form-sec">Qualification</div>
+          <div class="ct-fg">
+            <div class="ct-field"><label>Criticité métier</label>
+              <select id="f-criticite"><option value="">—</option>{% for c in criticites_metier %}<option>{{ c }}</option>{% endfor %}</select>
+            </div>
+            <div class="ct-field"><label>Impact opérationnel si non signé</label>
+              <select id="f-impact"><option value="">—</option>{% for i in impacts %}<option>{{ i }}</option>{% endfor %}</select>
+            </div>
+            <div class="ct-field"><label>Pays d'hébergement des données</label>
+              <input type="text" id="f-pays" list="pays-list" placeholder="Rechercher un pays…">
+              <datalist id="pays-list">{% for p in pays %}<option value="{{ p }}">{% endfor %}</datalist>
+            </div>
+            <div class="ct-field"><label>&nbsp;</label>
+              <label class="ct-check"><input type="checkbox" id="f-transferts"> Transferts internationaux de données</label>
+            </div>
+            <div class="ct-field full"><label>Catégories de données traitées</label>
+              <div class="ct-chips" id="f-donnees">
+                {% for d in data_categories %}<label class="ct-chip"><input type="checkbox" value="{{ d }}">{{ d }}</label>{% endfor %}
+              </div>
+            </div>
+            <div class="ct-field full"><label>Réglementations applicables</label>
+              <div class="ct-chips" id="f-reglementations">
+                {% for r in reglementations %}<label class="ct-chip"><input type="checkbox" value="{{ r }}">{{ r }}</label>{% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-error" id="ct-error"></div>
+        <div class="ct-actions">
+          <a href="/contrats" class="ct-btn ct-btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a>
+          <button type="button" class="ct-btn ct-btn-primary" id="ct-submit">Créer la demande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger'),
+      sidebar = document.getElementById('vdb-sidebar'),
+      overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+
+  document.querySelectorAll('.ct-chip').forEach(function (chip) {
+    var cb = chip.querySelector('input');
+    chip.addEventListener('click', function (e) { if (e.target !== cb) cb.checked = !cb.checked; chip.classList.toggle('on', cb.checked); });
+  });
+
+  function collectChips(id) {
+    return Array.prototype.slice.call(document.querySelectorAll('#' + id + ' input:checked')).map(function (c) { return c.value; });
+  }
+  function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  // Message d'erreur serveur Frappe (_server_messages) ramené à un texte lisible.
+  function messageErreur(j, defaut) {
+    var msg = (j && (j._server_messages || j.exception)) || defaut;
+    try { msg = JSON.parse(JSON.parse(j._server_messages)[0]).message; } catch (e) {}
+    return msg;
+  }
+  function poster(methode, payload) {
+    return fetch('/api/method/' + methode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify(payload) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+
+  // ── Tiers : filtre de la liste existante + création inline (si le profil y est habilité) ──
+  var selTiers = document.getElementById('f-tiers'),
+      rechTiers = document.getElementById('f-tiers-search'),
+      okTiers = document.getElementById('ct-tiers-ok'),
+      toutesOptions = Array.prototype.slice.call(selTiers.options);
+
+  // Réaffiche la liste filtrée sur la recherche, en conservant la sélection courante.
+  function rendreTiers() {
+    var q = rechTiers ? rechTiers.value.trim().toLowerCase() : '',
+        selection = selTiers.value;
+    selTiers.innerHTML = '';
+    toutesOptions.forEach(function (o) {
+      if (!o.value || o.text.toLowerCase().indexOf(q) !== -1) selTiers.appendChild(o);
+    });
+    selTiers.value = selection;
+    selTiers.size = (!q || selTiers.options.length <= 1) ? 1 : Math.min(selTiers.options.length, 6);
+  }
+  if (rechTiers) rechTiers.addEventListener('input', rendreTiers);
+
+  // Un client proposé par les due diligences (option « dd::e-mail ») n'existe pas encore au
+  // référentiel contractuel : on le matérialise en Tiers à la sélection, l'option devient ordinaire.
+  selTiers.addEventListener('change', function () {
+    var valeur = selTiers.value;
+    if (valeur.indexOf('dd::') !== 0) { okTiers.style.display = 'none'; return; }
+
+    var opt = toutesOptions.filter(function (o) { return o.value === valeur; })[0],
+        errImport = document.getElementById('ct-error');
+    okTiers.style.display = 'none';
+    selTiers.disabled = true;
+    poster('contract_te.api.importer_tiers_dd', { email: valeur.slice(4) })
+      .then(function (res) {
+        selTiers.disabled = false;
+        if (!(res.ok && res.j.message && res.j.message.name)) {
+          selTiers.value = '';
+          errImport.textContent = messageErreur(res.j, "Impossible de reprendre ce client depuis les due diligences.");
+          errImport.style.display = 'block';
+          return;
+        }
+        opt.value = res.j.message.name;
+        opt.text = res.j.message.raison_sociale;
+        rendreTiers();
+        selTiers.value = opt.value;
+        okTiers.textContent = 'Tiers « ' + opt.text + ' » repris des due diligences et sélectionné.';
+        okTiers.style.display = 'block';
+      }).catch(function () {
+        selTiers.disabled = false;
+        selTiers.value = '';
+        errImport.textContent = 'Erreur réseau. Réessayez.';
+        errImport.style.display = 'block';
+      });
+  });
+
+  var tiersForm = document.getElementById('ct-tiers-form');
+  if (tiersForm) {
+    var toggle = document.getElementById('ct-tiers-toggle'),
+        ntErr = document.getElementById('nt-error'),
+        ntSave = document.getElementById('nt-save');
+
+    function fermerTiersForm() {
+      tiersForm.classList.remove('open');
+      ntErr.style.display = 'none';
+      ['nt-raison', 'nt-commercial', 'nt-forme', 'nt-secteur', 'nt-pays', 'nt-rccm', 'nt-nif']
+        .forEach(function (id) { document.getElementById(id).value = ''; });
+    }
+    toggle.addEventListener('click', function () {
+      tiersForm.classList.toggle('open');
+      if (tiersForm.classList.contains('open')) document.getElementById('nt-raison').focus();
+    });
+    document.getElementById('nt-cancel').addEventListener('click', fermerTiersForm);
+
+    ntSave.addEventListener('click', function () {
+      ntErr.style.display = 'none';
+      if (!val('nt-raison')) {
+        ntErr.textContent = 'La raison sociale est obligatoire.'; ntErr.style.display = 'block'; return;
+      }
+      ntSave.disabled = true; ntSave.textContent = 'Enregistrement…';
+      poster('contract_te.api.creer_tiers', {
+        raison_sociale: val('nt-raison'), nom_commercial: val('nt-commercial'),
+        forme_juridique: val('nt-forme'), secteur: val('nt-secteur'), pays: val('nt-pays'),
+        rccm: val('nt-rccm'), nif: val('nt-nif')
+      }).then(function (res) {
+        ntSave.disabled = false; ntSave.textContent = 'Enregistrer le tiers';
+        if (!(res.ok && res.j.message && res.j.message.name)) {
+          ntErr.textContent = messageErreur(res.j, 'Erreur lors de la création du tiers.');
+          ntErr.style.display = 'block'; return;
+        }
+        // Le nouveau tiers rejoint la liste (triée) et devient la sélection courante.
+        var opt = document.createElement('option');
+        opt.value = res.j.message.name; opt.text = res.j.message.raison_sociale;
+        toutesOptions.push(opt);
+        toutesOptions.sort(function (a, b) {
+          if (!a.value || !b.value) return a.value ? 1 : -1;
+          return a.text.localeCompare(b.text);
+        });
+        if (rechTiers) rechTiers.value = '';
+        rendreTiers();
+        selTiers.value = opt.value;
+        var vide = document.getElementById('ct-tiers-vide');
+        if (vide) vide.style.display = 'none';
+        okTiers.textContent = 'Tiers « ' + opt.text + ' » créé et sélectionné.';
+        okTiers.style.display = 'block';
+        fermerTiersForm();
+      }).catch(function () {
+        ntSave.disabled = false; ntSave.textContent = 'Enregistrer le tiers';
+        ntErr.textContent = 'Erreur réseau. Réessayez.'; ntErr.style.display = 'block';
+      });
+    });
+  }
+
+  var btn = document.getElementById('ct-submit'), errBox = document.getElementById('ct-error');
+  btn.addEventListener('click', function () {
+    errBox.style.display = 'none';
+    if (!val('f-objet') || !val('f-categorie')) {
+      errBox.textContent = "L'objet et la catégorie de contrat sont obligatoires.";
+      errBox.style.display = 'block'; return;
+    }
+    // Garde-fou : soumission pendant la reprise d'un tiers issu des due diligences.
+    if (val('f-tiers').indexOf('dd::') === 0) {
+      errBox.textContent = 'Reprise du tiers en cours, réessayez dans un instant.';
+      errBox.style.display = 'block'; return;
+    }
+    btn.disabled = true; btn.textContent = 'Création…';
+    var payload = {
+      objet: val('f-objet'), description_besoin: val('f-description'), categorie_contrat: val('f-categorie'),
+      tiers: val('f-tiers'), tiers_nouveau: document.getElementById('f-tiers-nouveau').checked,
+      montant_estime: val('f-montant'), devise: val('f-devise'), duree_mois: val('f-duree'),
+      date_debut_souhaitee: val('f-debut'), date_fin_souhaitee: val('f-fin'),
+      niveau_urgence: val('f-urgence'), criticite_metier: val('f-criticite'), impact_operationnel: val('f-impact'),
+      pays_hebergement: val('f-pays'), transferts_internationaux: document.getElementById('f-transferts').checked,
+      categories_donnees: collectChips('f-donnees'), reglementations: collectChips('f-reglementations')
+    };
+    poster('contract_te.api.creer_demande', payload)
+      .then(function (res) {
+        if (res.ok && res.j.message && res.j.message.name) {
+          window.location.href = '/demande?name=' + encodeURIComponent(res.j.message.name);
+        } else {
+          errBox.textContent = messageErreur(res.j, 'Erreur lors de la création.');
+          errBox.style.display = 'block';
+          btn.disabled = false; btn.textContent = 'Créer la demande';
+        }
+      }).catch(function () {
+        errBox.textContent = 'Erreur réseau. Réessayez.'; errBox.style.display = 'block';
+        btn.disabled = false; btn.textContent = 'Créer la demande';
+      });
+  });
+})();
+</script>
+{% endblock %}

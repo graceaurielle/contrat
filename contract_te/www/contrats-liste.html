@@ -1,0 +1,101 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+<style>
+.vdb-content { padding: 24px 28px 40px; max-width: 1280px; }
+.ct-toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.ct-toolbar input, .ct-toolbar select { padding: 9px 12px; border: 1px solid var(--vdb-border); border-radius: 8px; font-size: 13.5px; font-family: inherit; background: #fff; }
+.ct-toolbar input { flex: 1; min-width: 200px; }
+.ct-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 6px 8px; }
+.ct-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ct-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--vdb-muted); padding: 12px 12px; border-bottom: 1px solid var(--vdb-border); }
+.ct-table td { padding: 12px; border-bottom: 1px solid #eef1f8; }
+.ct-table tr:last-child td { border-bottom: none; }
+.ct-table tbody tr:hover { background: #f9fafe; }
+.ct-table a { color: var(--vdb-accent); font-weight: 600; }
+.ct-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.ct-r-tresfaible, .ct-r-faible { background: #e7f6ec; color: #15803d; }
+.ct-r-modere { background: #fef3c7; color: #b45309; }
+.ct-r-eleve { background: #ffedd5; color: #c2410c; }
+.ct-r-critique { background: #fee2e2; color: #b91c1c; }
+.ct-r-none { background: #eef1f8; color: #64748b; }
+.ct-empty, #ct-noresult { padding: 30px; text-align: center; color: var(--vdb-muted); font-size: 13.5px; }
+#ct-noresult { display: none; }
+</style>
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Contrats</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <div class="ct-toolbar">
+        <input type="text" id="ct-search" placeholder="Rechercher (référence, intitulé, tiers)…">
+        <select id="ct-f-statut"><option value="">Tous les statuts</option>{% for s in statuts %}<option>{{ s }}</option>{% endfor %}</select>
+        <select id="ct-f-niveau"><option value="">Tous les niveaux de risque</option>{% for n in niveaux %}<option>{{ n }}</option>{% endfor %}</select>
+      </div>
+
+      <div class="ct-card">
+        {% if contrats %}
+        <table class="ct-table">
+          <thead><tr><th>Référence</th><th>Intitulé</th><th>Tiers</th><th>Statut</th><th>Risque</th><th>Expiration</th></tr></thead>
+          <tbody id="ct-rows">
+            {% for c in contrats %}
+            {% set niv = c.niveau_risque_courant or "" %}
+            {% set cls = {"Très faible":"ct-r-tresfaible","Faible":"ct-r-faible","Modéré":"ct-r-modere","Élevé":"ct-r-eleve","Critique":"ct-r-critique"}.get(niv, "ct-r-none") %}
+            <tr data-statut="{{ c.statut or '' }}" data-niveau="{{ niv }}"
+                data-search="{{ (c.name ~ ' ' ~ (c.intitule_officiel or '') ~ ' ' ~ (c.tiers or '')) | lower }}">
+              <td><a href="/contrat?name={{ c.name }}">{{ c.name }}</a></td>
+              <td>{{ c.intitule_officiel or "—" }}</td>
+              <td>{{ c.tiers or "—" }}</td>
+              <td>{{ c.statut or "—" }}</td>
+              <td><span class="ct-badge {{ cls }}">{{ niv or "—" }}</span></td>
+              <td>{{ c.date_expiration or "—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div id="ct-noresult">Aucun contrat ne correspond aux filtres.</div>
+        {% else %}
+        <div class="ct-empty">Aucun contrat enregistré.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger'), sidebar = document.getElementById('vdb-sidebar'), overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+
+  var search = document.getElementById('ct-search'), fStatut = document.getElementById('ct-f-statut'),
+      fNiveau = document.getElementById('ct-f-niveau'), rows = Array.prototype.slice.call(document.querySelectorAll('#ct-rows tr')),
+      noresult = document.getElementById('ct-noresult');
+  function apply() {
+    var q = (search.value || '').toLowerCase().trim(), st = fStatut.value, nv = fNiveau.value, visible = 0;
+    rows.forEach(function (tr) {
+      var ok = (!q || tr.dataset.search.indexOf(q) !== -1) && (!st || tr.dataset.statut === st) && (!nv || tr.dataset.niveau === nv);
+      tr.style.display = ok ? '' : 'none'; if (ok) visible++;
+    });
+    if (noresult) noresult.style.display = (visible === 0 && rows.length) ? 'block' : 'none';
+  }
+  [search, fStatut, fNiveau].forEach(function (el) { if (el) { el.addEventListener('input', apply); el.addEventListener('change', apply); } });
+})();
+</script>
+{% endblock %}

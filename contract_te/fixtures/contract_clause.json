@@ -1,0 +1,72 @@
+[
+ {
+  "doctype": "Contract Clause",
+  "name": "DPA",
+  "code": "DPA",
+  "titre": "Accord de traitement des données (DPA)",
+  "categorie": "Données",
+  "statut": "Validée",
+  "negociabilite": "Non négociable",
+  "description_fonctionnelle": "Encadre le traitement de données personnelles par un tiers agissant comme sous-traitant au sens RGPD/loi locale de protection des données. Son absence expose l'entreprise à un défaut de base juridique pour le transfert de données vers ce tiers."
+ },
+ {
+  "doctype": "Contract Clause",
+  "name": "TRANSFERT-INTL",
+  "code": "TRANSFERT-INTL",
+  "titre": "Clause de transferts internationaux de données",
+  "categorie": "Données",
+  "statut": "Validée",
+  "negociabilite": "Négociable sous conditions",
+  "description_fonctionnelle": "Encadre les garanties applicables (clauses contractuelles types, décision d'adéquation, etc.) lorsque des données personnelles quittent la zone UEMOA. Son absence expose à un transfert de données non conforme."
+ },
+ {
+  "doctype": "Contract Clause",
+  "name": "GARANTIES-SECU",
+  "code": "GARANTIES-SECU",
+  "titre": "Garanties de sécurité renforcées",
+  "categorie": "Cyber",
+  "statut": "Validée",
+  "negociabilite": "Négociable sous conditions",
+  "description_fonctionnelle": "Impose au tiers des mesures de sécurité technique et organisationnelle renforcées (chiffrement, gestion des accès, notification d'incident). Son absence laisse le niveau de sécurité à la seule appréciation du tiers."
+ },
+ {
+  "doctype": "Contract Clause",
+  "name": "AUDIT-RENFORCE",
+  "code": "AUDIT-RENFORCE",
+  "titre": "Clause d'audit renforcé",
+  "categorie": "Conformité",
+  "statut": "Validée",
+  "negociabilite": "Négociable sous conditions",
+  "description_fonctionnelle": "Ouvre un droit d'audit périodique (sur place ou documentaire) du tiers, utilisé en surveillance renforcée après une Due Diligence conclue « GO sous réserve ». Son absence prive l'entreprise de tout moyen de contrôle a posteriori."
+ },
+ {
+  "doctype": "Contract Clause",
+  "name": "RESILIATION-RENFORCEE",
+  "code": "RESILIATION-RENFORCEE",
+  "titre": "Clause de résiliation renforcée",
+  "categorie": "Résiliation",
+  "statut": "Validée",
+  "negociabilite": "Négociable sous conditions",
+  "description_fonctionnelle": "Ajoute des cas de résiliation immédiate (dégradation du profil de risque du tiers, manquement à une réserve DD) et réduit le préavis standard. Son absence laisserait la sortie du contrat soumise aux seuls cas de droit commun."
+ },
+ {
+  "doctype": "Contract Clause",
+  "name": "CONFORMITE-RENFORCEE",
+  "code": "CONFORMITE-RENFORCEE",
+  "titre": "Clause de conformité renforcée",
+  "categorie": "Conformité",
+  "statut": "Validée",
+  "negociabilite": "Non négociable",
+  "description_fonctionnelle": "Engage le tiers sur des obligations de conformité réglementaire et de reporting accrues, avec traçabilité des réserves émises par la Due Diligence. Son absence laisse les réserves DD sans portée contractuelle."
+ },
+ {
+  "doctype": "Contract Clause",
+  "name": "CYBERSECURITE-RENFORCEE",
+  "code": "CYBERSECURITE-RENFORCEE",
+  "titre": "Clause de cybersécurité renforcée",
+  "categorie": "Cyber",
+  "statut": "Validée",
+  "negociabilite": "Négociable sous conditions",
+  "description_fonctionnelle": "Complète les garanties de sécurité standards par des exigences spécifiques (tests d'intrusion périodiques, plan de réponse à incident partagé) pour les tiers sous surveillance renforcée. Son absence limite la visibilité sur la posture cyber du tiers dans la durée."
+ }
+]

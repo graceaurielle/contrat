@@ -1,0 +1,55 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "type_action",
+  "cible_doctype",
+  "cible",
+  "valeur"
+ ],
+ "fields": [
+  {
+   "fieldname": "type_action",
+   "fieldtype": "Select",
+   "label": "Type d'action",
+   "in_list_view": 1,
+   "reqd": 1,
+   "options": "Insérer clause\nExclure clause\nRendre clause obligatoire\nImposer validation\nDéclencher DD\nDéclencher revue cyber\nDéclencher revue RGPD\nAjouter points criticité\nAfficher alerte"
+  },
+  {
+   "fieldname": "cible_doctype",
+   "fieldtype": "Select",
+   "label": "Cible (DocType)",
+   "options": "\nContract Clause\nRole\nDD Type",
+   "description": "DocType pointé par le champ Cible — nécessaire pour le Dynamic Link"
+  },
+  {
+   "fieldname": "cible",
+   "fieldtype": "Dynamic Link",
+   "label": "Cible",
+   "options": "cible_doctype",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "valeur",
+   "fieldtype": "Data",
+   "label": "Valeur",
+   "description": "Utilisé par ex. pour le nombre de points de criticité ou le texte de l'alerte"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Rule Action",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

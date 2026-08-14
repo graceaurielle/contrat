@@ -1,0 +1,151 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "contrat",
+  "type_echeance",
+  "cb_ech_1",
+  "date_echeance",
+  "statut",
+  "sb_ech_alertes",
+  "alerte_j180",
+  "alerte_j120",
+  "alerte_j90",
+  "cb_ech_alertes",
+  "alerte_j60",
+  "alerte_j30"
+ ],
+ "fields": [
+  {
+   "fieldname": "contrat",
+   "fieldtype": "Link",
+   "label": "Contrat",
+   "options": "Contract",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "type_echeance",
+   "fieldtype": "Select",
+   "label": "Type d'échéance",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "\nFin de contrat\nDénonciation tacite\nPréavis\nFin de période d'essai\nFin de garantie\nRévision tarifaire\nRenouvellement de certificat\nExpiration d'attestation\nExpiration de caution bancaire\nRestitution de données"
+  },
+  {
+   "fieldname": "cb_ech_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_echeance",
+   "fieldtype": "Date",
+   "label": "Date d'échéance",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Statut",
+   "in_list_view": 1,
+   "options": "À venir\nAlertée\nEn traitement\nTraitée\nÉchue\nAnnulée",
+   "default": "À venir"
+  },
+  {
+   "fieldname": "sb_ech_alertes",
+   "fieldtype": "Section Break",
+   "label": "Marqueurs d'alerte envoyée (idempotence — moteur d'échéances Phase 6)"
+  },
+  {
+   "fieldname": "alerte_j180",
+   "fieldtype": "Check",
+   "label": "Alerte J-180 envoyée",
+   "read_only": 1
+  },
+  {
+   "fieldname": "alerte_j120",
+   "fieldtype": "Check",
+   "label": "Alerte J-120 envoyée",
+   "read_only": 1
+  },
+  {
+   "fieldname": "alerte_j90",
+   "fieldtype": "Check",
+   "label": "Alerte J-90 envoyée",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_ech_alertes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "alerte_j60",
+   "fieldtype": "Check",
+   "label": "Alerte J-60 envoyée",
+   "read_only": 1
+  },
+  {
+   "fieldname": "alerte_j30",
+   "fieldtype": "Check",
+   "label": "Alerte J-30 envoyée",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Deadline",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "CT Contract Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Juriste Senior",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Demandeur Métier",
+   "read": 1,
+   "doctype": "DocPerm"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "ECH-.YYYY.-.#####",
+ "title_field": "type_echeance",
+ "search_fields": "contrat,type_echeance"
+}

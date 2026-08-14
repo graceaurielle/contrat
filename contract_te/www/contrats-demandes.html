@@ -1,0 +1,107 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+<style>
+.vdb-content { padding: 24px 28px 40px; max-width: 1280px; }
+.ct-toptools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.ct-toolbar { display: flex; gap: 12px; flex-wrap: wrap; flex: 1; }
+.ct-toolbar input, .ct-toolbar select { padding: 9px 12px; border: 1px solid var(--vdb-border); border-radius: 8px; font-size: 13.5px; font-family: inherit; background: #fff; }
+.ct-toolbar input { flex: 1; min-width: 200px; }
+.ct-new { padding: 9px 16px; border-radius: 8px; background: linear-gradient(135deg,#24507e,#0f1c2c); color: #fff; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.ct-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 6px 8px; }
+.ct-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ct-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--vdb-muted); padding: 12px; border-bottom: 1px solid var(--vdb-border); }
+.ct-table td { padding: 12px; border-bottom: 1px solid #eef1f8; }
+.ct-table tr:last-child td { border-bottom: none; }
+.ct-table tbody tr:hover { background: #f9fafe; }
+.ct-table a { color: var(--vdb-accent); font-weight: 600; }
+.ct-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.ct-c-faible { background: #e7f6ec; color: #15803d; }
+.ct-c-moderee { background: #fef3c7; color: #b45309; }
+.ct-c-elevee { background: #ffedd5; color: #c2410c; }
+.ct-c-critique { background: #fee2e2; color: #b91c1c; }
+.ct-c-none { background: #eef1f8; color: #64748b; }
+.ct-yes { color: #15803d; font-weight: 700; } .ct-no { color: #94a3b8; }
+.ct-empty, #ct-noresult { padding: 30px; text-align: center; color: var(--vdb-muted); font-size: 13.5px; }
+#ct-noresult { display: none; }
+</style>
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Demandes contractuelles</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <div class="ct-toptools">
+        <div class="ct-toolbar">
+          <input type="text" id="ct-search" placeholder="Rechercher (référence, objet, tiers)…">
+          <select id="ct-f-etat"><option value="">Tous les états</option>{% for e in etats %}<option>{{ e }}</option>{% endfor %}</select>
+          <select id="ct-f-crit"><option value="">Toutes les criticités</option>{% for c in criticites %}<option>{{ c }}</option>{% endfor %}</select>
+        </div>
+        <a href="/contrat-nouveau" class="ct-new">+ Nouvelle demande</a>
+      </div>
+
+      <div class="ct-card">
+        {% if demandes %}
+        <table class="ct-table">
+          <thead><tr><th>Référence</th><th>Objet</th><th>Tiers</th><th>État</th><th>Criticité</th><th>DD</th></tr></thead>
+          <tbody id="ct-rows">
+            {% for d in demandes %}
+            {% set crit = d.categorie_criticite or "" %}
+            {% set cls = {"Faible":"ct-c-faible","Modérée":"ct-c-moderee","Élevée":"ct-c-elevee","Critique":"ct-c-critique"}.get(crit, "ct-c-none") %}
+            <tr data-etat="{{ d.workflow_state or '' }}" data-crit="{{ crit }}"
+                data-search="{{ (d.name ~ ' ' ~ (d.objet or '') ~ ' ' ~ (d.tiers or '')) | lower }}">
+              <td><a href="/demande?name={{ d.name }}">{{ d.name }}</a></td>
+              <td>{{ d.objet or "—" }}</td>
+              <td>{{ d.tiers or "—" }}</td>
+              <td>{{ d.workflow_state or "—" }}</td>
+              <td><span class="ct-badge {{ cls }}">{{ crit or "—" }}</span></td>
+              <td>{% if d.dd_requise %}<span class="ct-yes">Oui</span>{% else %}<span class="ct-no">Non</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div id="ct-noresult">Aucune demande ne correspond aux filtres.</div>
+        {% else %}
+        <div class="ct-empty">Aucune demande enregistrée. <a href="/contrat-nouveau" style="color:var(--vdb-accent);font-weight:600;">Créer la première →</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger'), sidebar = document.getElementById('vdb-sidebar'), overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+
+  var search = document.getElementById('ct-search'), fEtat = document.getElementById('ct-f-etat'),
+      fCrit = document.getElementById('ct-f-crit'), rows = Array.prototype.slice.call(document.querySelectorAll('#ct-rows tr')),
+      noresult = document.getElementById('ct-noresult');
+  function apply() {
+    var q = (search.value || '').toLowerCase().trim(), et = fEtat.value, cr = fCrit.value, visible = 0;
+    rows.forEach(function (tr) {
+      var ok = (!q || tr.dataset.search.indexOf(q) !== -1) && (!et || tr.dataset.etat === et) && (!cr || tr.dataset.crit === cr);
+      tr.style.display = ok ? '' : 'none'; if (ok) visible++;
+    });
+    if (noresult) noresult.style.display = (visible === 0 && rows.length) ? 'block' : 'none';
+  }
+  [search, fEtat, fCrit].forEach(function (el) { if (el) { el.addEventListener('input', apply); el.addEventListener('change', apply); } });
+})();
+</script>
+{% endblock %}

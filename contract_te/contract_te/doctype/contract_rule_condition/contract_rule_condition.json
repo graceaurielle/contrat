@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "champ",
+  "operateur",
+  "valeur"
+ ],
+ "fields": [
+  {
+   "fieldname": "champ",
+   "fieldtype": "Data",
+   "label": "Champ (fieldname de Contract Request)",
+   "in_list_view": 1,
+   "reqd": 1,
+   "description": "Nom technique du champ sur Contract Request — validé au moment de l'évaluation, pas en Select statique (cf. rapport de phase)"
+  },
+  {
+   "fieldname": "operateur",
+   "fieldtype": "Select",
+   "label": "Opérateur",
+   "in_list_view": 1,
+   "reqd": 1,
+   "options": "=\n≠\n>\n<\n≥\n≤\ncontient\ndans"
+  },
+  {
+   "fieldname": "valeur",
+   "fieldtype": "Data",
+   "label": "Valeur",
+   "in_list_view": 1,
+   "description": "Pour l'opérateur « dans », séparer les valeurs par une virgule"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Rule Condition",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "doctype": "Role",
+  "name": "CT Demandeur Métier",
+  "role_name": "CT Demandeur Métier",
+  "desk_access": 1,
+  "is_custom": 1,
+  "disabled": 0
+ },
+ {
+  "doctype": "Role",
+  "name": "CT Juriste Senior",
+  "role_name": "CT Juriste Senior",
+  "desk_access": 1,
+  "is_custom": 1,
+  "disabled": 0
+ },
+ {
+  "doctype": "Role",
+  "name": "CT Manager Juridique",
+  "role_name": "CT Manager Juridique",
+  "desk_access": 1,
+  "is_custom": 1,
+  "disabled": 0
+ },
+ {
+  "doctype": "Role",
+  "name": "CT Contract Manager",
+  "role_name": "CT Contract Manager",
+  "desk_access": 1,
+  "is_custom": 1,
+  "disabled": 0
+ }
+]

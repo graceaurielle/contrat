@@ -1,0 +1,59 @@
+[
+ {
+  "doctype": "Contract Criticality Rule",
+  "name": "montant_eleve",
+  "code": "montant_eleve",
+  "libelle": "Montant d'engagement élevé (> 200M FCFA)",
+  "points": 25,
+  "parametre": "200000000",
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Criticality Rule",
+  "name": "donnees_sensibles",
+  "code": "donnees_sensibles",
+  "libelle": "Données personnelles sensibles",
+  "points": 20,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Criticality Rule",
+  "name": "hebergement_hors_uemoa",
+  "code": "hebergement_hors_uemoa",
+  "libelle": "Hébergement hors UEMOA",
+  "points": 10,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Criticality Rule",
+  "name": "fournisseur_strategique",
+  "code": "fournisseur_strategique",
+  "libelle": "Fournisseur stratégique",
+  "points": 15,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Criticality Rule",
+  "name": "fournisseur_unique",
+  "code": "fournisseur_unique",
+  "libelle": "Fournisseur unique",
+  "points": 10,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Criticality Rule",
+  "name": "impact_critique",
+  "code": "impact_critique",
+  "libelle": "Impact opérationnel critique",
+  "points": 20,
+  "actif": 1
+ },
+ {
+  "doctype": "Contract Criticality Rule",
+  "name": "cumul_rgpd_aml_cyber",
+  "code": "cumul_rgpd_aml_cyber",
+  "libelle": "Cumul RGPD + AML + Cybersécurité",
+  "points": 15,
+  "actif": 1
+ }
+]

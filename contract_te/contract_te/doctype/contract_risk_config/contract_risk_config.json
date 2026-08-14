@@ -1,0 +1,189 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "intro",
+  "sb_cfg_poids",
+  "poids_juridique",
+  "poids_financier",
+  "poids_operationnel",
+  "cb_cfg_2",
+  "poids_cyber",
+  "poids_rgpd",
+  "poids_aml_compliance",
+  "cb_cfg_5",
+  "poids_esg",
+  "poids_reputationnel",
+  "poids_fournisseur",
+  "sb_cfg_seuils",
+  "seuil_faible",
+  "seuil_modere",
+  "seuil_eleve",
+  "cb_cfg_seuils",
+  "seuil_critique",
+  "seuil_hausse_rapide"
+ ],
+ "fields": [
+  {
+   "fieldname": "intro",
+   "fieldtype": "HTML",
+   "label": "Intro",
+   "options": "<p>Pondérations des 9 dimensions du moteur de risques contractuel. La somme doit être exactement égale à 100 (validé à l'enregistrement).</p>"
+  },
+  {
+   "fieldname": "sb_cfg_poids",
+   "fieldtype": "Section Break",
+   "label": "Pondérations (somme = 100)"
+  },
+  {
+   "fieldname": "poids_juridique",
+   "fieldtype": "Int",
+   "label": "Juridique",
+   "default": "20",
+   "reqd": 1
+  },
+  {
+   "fieldname": "poids_financier",
+   "fieldtype": "Int",
+   "label": "Financier",
+   "default": "15",
+   "reqd": 1
+  },
+  {
+   "fieldname": "poids_operationnel",
+   "fieldtype": "Int",
+   "label": "Opérationnel",
+   "default": "15",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_cfg_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "poids_cyber",
+   "fieldtype": "Int",
+   "label": "Cyber",
+   "default": "15",
+   "reqd": 1
+  },
+  {
+   "fieldname": "poids_rgpd",
+   "fieldtype": "Int",
+   "label": "RGPD",
+   "default": "10",
+   "reqd": 1
+  },
+  {
+   "fieldname": "poids_aml_compliance",
+   "fieldtype": "Int",
+   "label": "AML / Compliance",
+   "default": "10",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_cfg_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "poids_esg",
+   "fieldtype": "Int",
+   "label": "ESG",
+   "default": "5",
+   "reqd": 1
+  },
+  {
+   "fieldname": "poids_reputationnel",
+   "fieldtype": "Int",
+   "label": "Réputationnel",
+   "default": "5",
+   "reqd": 1
+  },
+  {
+   "fieldname": "poids_fournisseur",
+   "fieldtype": "Int",
+   "label": "Fournisseur / Tiers",
+   "default": "5",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_cfg_seuils",
+   "fieldtype": "Section Break",
+   "label": "Seuils de niveau (score global 0-100)"
+  },
+  {
+   "fieldname": "seuil_faible",
+   "fieldtype": "Int",
+   "label": "Seuil Faible (≥)",
+   "default": "20",
+   "reqd": 1,
+   "description": "Score ≥ ce seuil → Faible (en deçà : Très faible)."
+  },
+  {
+   "fieldname": "seuil_modere",
+   "fieldtype": "Int",
+   "label": "Seuil Modéré (≥)",
+   "default": "40",
+   "reqd": 1
+  },
+  {
+   "fieldname": "seuil_eleve",
+   "fieldtype": "Int",
+   "label": "Seuil Élevé (≥)",
+   "default": "60",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_cfg_seuils",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "seuil_critique",
+   "fieldtype": "Int",
+   "label": "Seuil Critique (≥)",
+   "default": "80",
+   "reqd": 1
+  },
+  {
+   "fieldname": "seuil_hausse_rapide",
+   "fieldtype": "Int",
+   "label": "Seuil de hausse rapide (Δ score)",
+   "default": "15",
+   "reqd": 1,
+   "description": "Une augmentation du score global ≥ ce delta entre deux évaluations est signalée « En augmentation rapide »."
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Risk Config",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "issingle": 1
+}

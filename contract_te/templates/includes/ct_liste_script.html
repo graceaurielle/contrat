@@ -1,0 +1,93 @@
+{# Comportements communs aux écrans de suivi d'exécution : ouverture de la barre latérale, filtrage
+   client et changement de statut en ligne. Chaque page déclare son point d'entrée via
+   `window.CT_ENDPOINT` avant d'inclure ce fragment ; les boutons portent data-name / data-statut.
+   Les filtres sont déclaratifs : <select data-filter="etat"> se compare à <tr data-etat="…">. #}
+<script>
+// ── Barre latérale (mobile) ────────────────────────────────────────────────────
+(function () {
+  var burger = document.getElementById('ct-hamburger'),
+      sidebar = document.getElementById('vdb-sidebar'),
+      overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+})();
+
+// ── Filtrage client ────────────────────────────────────────────────────────────
+(function () {
+  var search = document.getElementById('ct-search'),
+      selects = Array.prototype.slice.call(document.querySelectorAll('select[data-filter]')),
+      rows = Array.prototype.slice.call(document.querySelectorAll('#ct-rows tr')),
+      noresult = document.querySelector('.ct-noresult');
+  if (!rows.length) return;
+
+  function apply() {
+    var q = search ? (search.value || '').toLowerCase().trim() : '', visible = 0;
+    rows.forEach(function (tr) {
+      var ok = !q || (tr.dataset.search || '').indexOf(q) !== -1;
+      selects.forEach(function (sel) {
+        if (ok && sel.value) ok = tr.dataset[sel.dataset.filter] === sel.value;
+      });
+      tr.style.display = ok ? '' : 'none';
+      if (ok) visible++;
+    });
+    if (noresult) noresult.style.display = visible === 0 ? 'block' : 'none';
+  }
+  if (search) search.addEventListener('input', apply);
+  selects.forEach(function (sel) { sel.addEventListener('change', apply); });
+})();
+
+// ── Changement de statut en ligne ──────────────────────────────────────────────
+(function () {
+  var corps = document.getElementById('ct-rows'), err = document.getElementById('ct-err');
+  if (!corps || !window.CT_ENDPOINT) return;
+
+  // Frappe renvoie ses erreurs métier (frappe.throw) dans _server_messages : on en extrait le motif
+  // réel plutôt que d'afficher une erreur serveur opaque.
+  function messageErreur(j, defaut) {
+    try {
+      var msgs = JSON.parse(j._server_messages || '[]');
+      if (msgs.length) { var m = JSON.parse(msgs[0]); return m.message || defaut; }
+    } catch (e) {}
+    return (j && j.exc_type === 'PermissionError') ? "Vous n'êtes pas autorisé à effectuer cette action." : defaut;
+  }
+
+  corps.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-statut]');
+    if (!btn || btn.disabled) return;
+
+    var ligne = btn.closest('tr'),
+        boutons = Array.prototype.slice.call(ligne.querySelectorAll('button[data-statut]')),
+        libelle = btn.textContent;
+    if (err) err.style.display = 'none';
+    boutons.forEach(function (b) { b.disabled = true; });
+    btn.textContent = '…';
+
+    fetch('/api/method/' + window.CT_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify({ name: btn.dataset.name, statut: btn.dataset.statut }) })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (!res.ok || !res.j.message) {
+        btn.textContent = libelle;
+        boutons.forEach(function (b) { b.disabled = false; });
+        if (err) {
+          err.textContent = messageErreur(res.j, "Le statut n'a pas pu être modifié.");
+          err.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+      // Le changement de statut peut engendrer l'occurrence suivante d'une obligation récurrente
+      // (deadline_engine.on_obligation_updated) : la liste entière est susceptible de bouger.
+      window.location.reload();
+    }).catch(function () {
+      btn.textContent = libelle;
+      boutons.forEach(function (b) { b.disabled = false; });
+      if (err) { err.textContent = "Le serveur n'a pas répondu. Réessayez."; err.style.display = 'block'; }
+    });
+  });
+})();
+</script>

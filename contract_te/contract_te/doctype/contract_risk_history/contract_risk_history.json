@@ -1,0 +1,80 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "date_calcul",
+  "calcule_par",
+  "score_global",
+  "niveau",
+  "delta_niveau",
+  "declencheur",
+  "risk_assessment"
+ ],
+ "fields": [
+  {
+   "fieldname": "date_calcul",
+   "fieldtype": "Datetime",
+   "label": "Date du calcul",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "calcule_par",
+   "fieldtype": "Link",
+   "label": "Calculé par",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "score_global",
+   "fieldtype": "Int",
+   "label": "Score global",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "niveau",
+   "fieldtype": "Data",
+   "label": "Niveau",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "delta_niveau",
+   "fieldtype": "Data",
+   "label": "Évolution",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "declencheur",
+   "fieldtype": "Data",
+   "label": "Déclencheur",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "risk_assessment",
+   "fieldtype": "Link",
+   "label": "Évaluation détaillée",
+   "options": "Contract Risk Assessment",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Risk History",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

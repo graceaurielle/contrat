@@ -1,0 +1,175 @@
+{
+ "actions": [],
+ "creation": "2026-07-14 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Document",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "libelle",
+  "contrat",
+  "cb_obl_1",
+  "clause_source",
+  "partie",
+  "sb_obl_exec",
+  "responsable",
+  "date_execution",
+  "frequence",
+  "cb_obl_2",
+  "criticite",
+  "statut",
+  "sb_obl_preuve",
+  "preuves_attendues",
+  "preuve",
+  "consequences_non_respect"
+ ],
+ "fields": [
+  {
+   "fieldname": "libelle",
+   "fieldtype": "Data",
+   "label": "Libellé de l'obligation",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "contrat",
+   "fieldtype": "Link",
+   "label": "Contrat",
+   "options": "Contract",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb_obl_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "clause_source",
+   "fieldtype": "Link",
+   "label": "Clause source",
+   "options": "Contract Clause",
+   "description": "Clause de la bibliothèque dont découle l'obligation (cf. divergence documentée : la maquette citait « Contract Clause Instance », non liable car table enfant)"
+  },
+  {
+   "fieldname": "partie",
+   "fieldtype": "Select",
+   "label": "Partie tenue",
+   "options": "\nNotre entreprise\nCocontractant",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_obl_exec",
+   "fieldtype": "Section Break",
+   "label": "Exécution"
+  },
+  {
+   "fieldname": "responsable",
+   "fieldtype": "Link",
+   "label": "Responsable",
+   "options": "User"
+  },
+  {
+   "fieldname": "date_execution",
+   "fieldtype": "Date",
+   "label": "Date d'exécution",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "frequence",
+   "fieldtype": "Select",
+   "label": "Fréquence",
+   "options": "\nPonctuelle\nMensuelle\nTrimestrielle\nSemestrielle\nAnnuelle",
+   "default": "Ponctuelle"
+  },
+  {
+   "fieldname": "cb_obl_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "criticite",
+   "fieldtype": "Select",
+   "label": "Criticité",
+   "options": "\nFaible\nModérée\nÉlevée\nCritique"
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Statut",
+   "in_list_view": 1,
+   "options": "À faire\nEn cours\nExécutée\nEn retard\nNon exécutée",
+   "default": "À faire"
+  },
+  {
+   "fieldname": "sb_obl_preuve",
+   "fieldtype": "Section Break",
+   "label": "Preuves et conséquences"
+  },
+  {
+   "fieldname": "preuves_attendues",
+   "fieldtype": "Small Text",
+   "label": "Preuves attendues"
+  },
+  {
+   "fieldname": "preuve",
+   "fieldtype": "Attach",
+   "label": "Preuve d'exécution"
+  },
+  {
+   "fieldname": "consequences_non_respect",
+   "fieldtype": "Text",
+   "label": "Conséquences en cas de non-respect"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Obligation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "CT Contract Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Juriste Senior",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Demandeur Métier",
+   "read": 1,
+   "doctype": "DocPerm"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "OBL-.YYYY.-.#####",
+ "title_field": "libelle",
+ "search_fields": "libelle,contrat"
+}

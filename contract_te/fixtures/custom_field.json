@@ -1,0 +1,68 @@
+[
+ {
+  "doctype": "Custom Field",
+  "name": "DD Request-sb_contract_te",
+  "dt": "DD Request",
+  "fieldname": "sb_contract_te",
+  "fieldtype": "Section Break",
+  "label": "Intégration Gestion Contractuelle",
+  "insert_after": "documents_complementaires",
+  "collapsible": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "DD Request-contrat_lie",
+  "dt": "DD Request",
+  "fieldname": "contrat_lie",
+  "fieldtype": "Link",
+  "options": "Contract Request",
+  "label": "Contrat lié",
+  "insert_after": "sb_contract_te",
+  "read_only": 1,
+  "allow_on_submit": 1,
+  "in_standard_filter": 1,
+  "description": "Renseigné uniquement lorsque la mission DD a été déclenchée depuis le module Gestion Contractuelle."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "DD Request-source_module",
+  "dt": "DD Request",
+  "fieldname": "source_module",
+  "fieldtype": "Data",
+  "label": "Module source",
+  "insert_after": "contrat_lie",
+  "read_only": 1,
+  "allow_on_submit": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "DD Request-cb_contract_te",
+  "dt": "DD Request",
+  "fieldname": "cb_contract_te",
+  "fieldtype": "Column Break",
+  "insert_after": "source_module"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "DD Request-tiers",
+  "dt": "DD Request",
+  "fieldname": "tiers",
+  "fieldtype": "Link",
+  "options": "Tiers",
+  "label": "Tiers",
+  "insert_after": "cb_contract_te",
+  "allow_on_submit": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "DD Request-contexte_contractuel",
+  "dt": "DD Request",
+  "fieldname": "contexte_contractuel",
+  "fieldtype": "Small Text",
+  "label": "Contexte contractuel",
+  "insert_after": "tiers",
+  "read_only": 1,
+  "allow_on_submit": 1,
+  "description": "Objet, montant, durée, pays et tiers de la demande de contrat à l'origine de cette mission."
+ }
+]
