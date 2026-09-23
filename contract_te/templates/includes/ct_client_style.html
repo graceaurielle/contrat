@@ -1,0 +1,86 @@
+{#
+  Habillage de l'espace du cocontractant (/signature-accueil, /signature-contrat).
+
+  Le même châssis que le reste du site : barre latérale à gauche (v_sidebar), contenu à droite.
+  L'espace tenait au départ dans un simple bandeau supérieur — mais un cocontractant qui est aussi
+  client due diligence arrive ici en cliquant l'onglet « Contrats » de SA barre latérale : lui
+  répondre par une page sans barre latérale lui donnait l'impression d'avoir été expédié sur un
+  autre site, et lui faisait perdre sa navigation. L'identité de l'entreprise qui transmet, elle,
+  n'est pas perdue pour autant : elle reste dite en toutes lettres dans le texte d'accueil et dans
+  la carte « Une question ? » du contrat.
+
+  Les couleurs viennent des tokens `--vdb-*` de due_diligence (include v_base_style), pour que les
+  deux espaces client du site restent visuellement de la même maison.
+#}
+<style>
+/* Le contenu du client reste en colonne étroite (un contrat se lit, il ne se balaye pas sur
+   1400 px), à l'intérieur du .vdb-content du châssis partagé. */
+.vdb-content { padding: clamp(20px, 3vw, 30px) clamp(16px, 4vw, 34px) 60px; max-width: 1180px; }
+.ctc-titre { font-size: clamp(21px, 3vw, 27px); font-weight: 800; color: var(--vdb-navy); margin: 0 0 6px; letter-spacing: -.02em; }
+.ctc-sous { font-size: 13.5px; color: var(--vdb-muted); line-height: 1.65; margin: 0 0 24px; max-width: 70ch; }
+.ctc-retour { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--vdb-accent); text-decoration: none; margin-bottom: 14px; }
+.ctc-retour:hover { text-decoration: underline; }
+
+.ctc-section { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--vdb-muted); margin: 30px 0 12px; }
+.ctc-section:first-of-type { margin-top: 0; }
+
+.ctc-carte { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+.ctc-carte.action { border-left: 4px solid var(--vdb-accent); }
+.ctc-carte h3 { font-size: 15.5px; font-weight: 800; color: var(--vdb-navy); margin: 0 0 4px; letter-spacing: -.01em; }
+.ctc-ref { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--vdb-muted); }
+.ctc-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 12px 0 0; font-size: 12.5px; color: var(--vdb-muted); }
+.ctc-meta b { color: var(--vdb-text); font-weight: 700; }
+.ctc-carte-pied { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 15px; }
+
+.ctc-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.ctc-pill.attente { background: #fff4ed; color: #c2410c; }
+.ctc-pill.recu { background: #e7f0fb; color: #24507e; }
+.ctc-pill.signe { background: #e8f5e9; color: #2e7d32; }
+.ctc-pill.autre { background: #eef1f8; color: #64748b; }
+
+.ctc-btn { display: inline-flex; align-items: center; gap: 7px; border: none; border-radius: 9px; padding: 10px 17px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; }
+.ctc-btn.primaire { background: var(--vdb-accent); color: #fff; }
+.ctc-btn.primaire:hover { background: #3b7ec4; color: #fff; }
+.ctc-btn.neutre { background: #fff; color: var(--vdb-navy); border: 1px solid var(--vdb-border); }
+.ctc-btn.neutre:hover { background: #f6f8fc; }
+.ctc-btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+.ctc-vide { background: var(--vdb-card); border: 1px dashed var(--vdb-border); border-radius: 14px; padding: 42px 24px; text-align: center; color: var(--vdb-muted); font-size: 13.5px; }
+
+/* Remarques du cocontractant (Phase 17) : le fil de discussion sur le projet reçu. Une remarque
+   « traitée » (portant sur une version antérieure du document) s'efface visuellement sans
+   disparaître — elle a servi, elle reste lisible. */
+.ctc-aide { margin: 4px 0 12px; font-size: 12.5px; line-height: 1.6; color: var(--vdb-muted); }
+.ctc-carte textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--vdb-border); border-radius: 9px; font-family: inherit; font-size: 13px; line-height: 1.55; color: var(--vdb-text); background: #fff; resize: vertical; }
+.ctc-carte textarea:focus { outline: none; border-color: var(--vdb-accent); box-shadow: 0 0 0 3px rgba(74,144,217,.15); }
+.ctc-remarques { list-style: none; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--vdb-border); display: flex; flex-direction: column; gap: 12px; }
+.ctc-remarque { border-left: 3px solid var(--vdb-accent); padding-left: 12px; }
+.ctc-remarque.traitee { border-left-color: var(--vdb-border); opacity: .75; }
+.ctc-remarque-tete { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.ctc-remarque-date { font-size: 11.5px; font-weight: 700; letter-spacing: .03em; color: var(--vdb-muted); }
+.ctc-remarque-etat { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; background: #eef1f8; color: #64748b; }
+.ctc-remarque-etat.etat-ouverte { background: #fff4ed; color: #c2410c; }
+.ctc-remarque-etat.etat-prise-en-compte { background: #e8f5e9; color: #2e7d32; }
+.ctc-remarque-texte { font-size: 13px; line-height: 1.6; color: var(--vdb-text); white-space: pre-line; }
+.ctc-remarque-note { margin-top: 5px; font-size: 11.8px; color: var(--vdb-muted); font-style: italic; }
+.ctc-remarque-reponse { margin-top: 7px; padding: 9px 11px; border-radius: 8px; background: #f6f8fc; font-size: 12.5px; line-height: 1.6; color: var(--vdb-text); white-space: pre-line; }
+
+.ctc-note { display: flex; gap: 11px; align-items: flex-start; border-radius: 12px; padding: 13px 16px; font-size: 12.8px; line-height: 1.62; margin-bottom: 18px; }
+.ctc-note svg { flex: none; margin-top: 2px; }
+.ctc-note.info { background: #eef4fc; border: 1px solid #cfe0f5; color: #1e456f; }
+.ctc-note.ok { background: #e8f5e9; border: 1px solid #c3e6c5; color: #1b5e20; }
+.ctc-note.warn { background: #fff4ed; border: 1px solid #fed7aa; color: #7c2d12; }
+
+.ctc-cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .ctc-cols { grid-template-columns: 1fr; } }
+
+.ctc-doc { background: #fff; border: 1px solid var(--vdb-border); border-radius: 14px; padding: clamp(18px, 3vw, 34px); overflow-x: auto; }
+
+.ctc-depot { border: 2px dashed var(--vdb-border); border-radius: 12px; padding: 22px 16px; text-align: center; background: #fbfcfe; cursor: pointer; }
+.ctc-depot.survol { border-color: var(--vdb-accent); background: #f2f7fd; }
+.ctc-depot .nom { font-size: 12.5px; font-weight: 700; color: var(--vdb-navy); word-break: break-all; }
+.ctc-depot .aide { font-size: 12px; color: var(--vdb-muted); margin-top: 5px; }
+.ctc-etapes { list-style: none; margin: 0; padding: 0; counter-reset: e; }
+.ctc-etapes li { counter-increment: e; display: flex; gap: 11px; align-items: flex-start; font-size: 12.8px; line-height: 1.6; color: var(--vdb-muted); padding: 7px 0; }
+.ctc-etapes li::before { content: counter(e); flex: none; width: 21px; height: 21px; border-radius: 50%; background: #eef1f8; color: var(--vdb-navy); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+</style>

@@ -21,7 +21,8 @@
 .ct-badge-outline { border: 1.5px solid; background: transparent; }
 
 /* Stepper */
-.ct-stepper { display: flex; margin: 24px 0 4px; }
+.ct-stepper-wrap { overflow-x: auto; margin: 24px -4px 4px; }
+.ct-stepper { display: flex; min-width: 920px; padding: 0 4px; }
 .ct-step { flex: 1; text-align: center; position: relative; }
 .ct-step::before { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 3px; background: var(--vdb-border); z-index: 0; }
 .ct-step:first-child::before { display: none; }
@@ -32,6 +33,7 @@
 .ct-step-label { font-size: 12px; font-weight: 600; color: var(--vdb-muted); }
 .ct-step.current .ct-step-label { color: var(--vdb-navy); }
 .ct-exceptionnel { margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: #fff4ed; border: 1px solid #fed7aa; color: #c2410c; font-size: 13px; font-weight: 600; }
+.ct-exceptionnel.rej { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
 
 .ct-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: start; }
 @media (max-width: 900px) { .ct-grid { grid-template-columns: 1fr; } }
@@ -100,6 +102,68 @@
 .ct-clause-check .lbl { flex: 1; }
 .ct-tag { font-size: 10.5px; font-weight: 700; color: #475569; background: #eef1f8; border-radius: 999px; padding: 1px 8px; }
 .ct-tag-suggeree { font-size: 10.5px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 8px; }
+
+/* Timeline du circuit de validation (déplacée de /demande vers /contrat, Phase 12) */
+.ct-timeline { position: relative; padding-left: 22px; }
+.ct-timeline::before { content: ""; position: absolute; left: 6px; top: 4px; bottom: 4px; width: 2px; background: var(--vdb-border); }
+.ct-tl-item { position: relative; padding-bottom: 18px; }
+.ct-tl-item:last-child { padding-bottom: 0; }
+.ct-tl-dot { position: absolute; left: -22px; top: 2px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; background: #cbd5e1; }
+.ct-tl-dot.ok { background: #16a34a; } .ct-tl-dot.ko { background: #dc2626; }
+.ct-tl-dot.cur { background: #0f1c2c; } .ct-tl-dot.wait { background: #cbd5e1; } .ct-tl-dot.skip { background: #e2e8f0; }
+.ct-tl-etape { font-size: 13.5px; font-weight: 700; color: var(--vdb-navy); }
+.ct-tl-meta { font-size: 12px; color: var(--vdb-muted); margin-top: 2px; }
+.ct-tl-arg { font-size: 12.5px; color: var(--vdb-text); margin-top: 5px; background: #f7f9fc; border-radius: 6px; padding: 7px 10px; }
+.ct-pill.ok { background: #dcfce7; color: #15803d; } .ct-pill.ko { background: #fee2e2; color: #b91c1c; }
+.ct-pill.cur { background: #e2e8f0; color: #0f1c2c; } .ct-pill.wait { background: #eef1f8; color: #64748b; } .ct-pill.skip { background: #f1f5f9; color: #94a3b8; }
+
+/* Panneau de décision du valideur (rendu uniquement si l'étape active lui revient) */
+.ct-decision { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--vdb-border); }
+.ct-decision-titre { font-size: 13px; font-weight: 700; color: var(--vdb-navy); margin-bottom: 10px; }
+.ct-decision textarea { width: 100%; min-height: 62px; padding: 10px 12px; border: 1px solid var(--vdb-border); border-radius: 8px; font-size: 13px; font-family: inherit; resize: vertical; background: #fff; }
+.ct-decision-hint { font-size: 11.5px; color: var(--vdb-muted); margin: 6px 2px 10px; }
+.ct-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.ct-act.reserve { background: #fff; border-color: var(--vdb-border); color: #b45309; }
+.ct-act.reserve:hover { background: #fff8ed; opacity: 1; }
+
+.ct-card-note { font-size: 12px; color: var(--vdb-muted); margin: -10px 0 14px; }
+.ct-hint { font-size: 12px; color: var(--vdb-muted); margin: 0 0 8px; }
+
+/* Remarques du cocontractant (Phase 17) : le fil de la négociation, tenu sur le contrat. */
+.ct-doc-alerte { margin-top: 14px; padding: 10px 13px; border-radius: 9px; background: #fff4ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12.5px; line-height: 1.55; }
+.ct-remarques { display: flex; flex-direction: column; gap: 14px; }
+.ct-remarque { border-left: 3px solid var(--vdb-accent); padding-left: 13px; }
+.ct-remarque.obsolete { border-left-color: var(--vdb-border); }
+.ct-remarque-tete { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 5px; }
+.ct-remarque-auteur { font-size: 12.5px; font-weight: 700; color: var(--vdb-navy); }
+.ct-remarque-date { font-size: 11.5px; color: var(--vdb-muted); }
+.ct-remarque-etat { padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; background: #eef1f8; color: #64748b; }
+.ct-remarque-etat.etat-ouverte { background: #fff4ed; color: #c2410c; }
+.ct-remarque-etat.etat-prise-en-compte { background: #e8f5e9; color: #2e7d32; }
+.ct-remarque-texte { font-size: 13px; line-height: 1.6; color: var(--vdb-text); white-space: pre-line; }
+.ct-remarque-note { margin-top: 4px; font-size: 11.5px; font-style: italic; color: var(--vdb-muted); }
+.ct-remarque-reponse { margin-top: 7px; padding: 9px 11px; border-radius: 8px; background: #f6f8fc; font-size: 12.5px; line-height: 1.6; white-space: pre-line; }
+.ct-remarque-form { margin-top: 9px; display: flex; flex-direction: column; gap: 8px; }
+.ct-remarque-form textarea { width: 100%; padding: 8px 11px; border: 1px solid var(--vdb-border); border-radius: 8px; font-family: inherit; font-size: 12.5px; line-height: 1.55; color: var(--vdb-text); background: #fff; resize: vertical; }
+.ct-remarque-form textarea:focus { outline: none; border-color: var(--vdb-accent); box-shadow: 0 0 0 3px rgba(74,144,217,.15); }
+.ct-remarque-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.ct-remarque-actions select { padding: 7px 10px; border: 1px solid var(--vdb-border); border-radius: 8px; font-family: inherit; font-size: 12.5px; background: #fff; color: var(--vdb-text); }
+
+/* Document contractuel (Phase 15) : trois blocs de même poids — ce qui part, à qui, ce qui revient. */
+.ct-doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.ct-doc-bloc { background: #fbfcfe; border: 1px solid var(--vdb-border); border-radius: 11px; padding: 13px 15px; }
+.ct-doc-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--vdb-muted); margin-bottom: 7px; }
+.ct-doc-lien { font-size: 13px; font-weight: 700; color: var(--vdb-accent); text-decoration: none; word-break: break-word; display: block; }
+a.ct-doc-lien:hover { text-decoration: underline; }
+.ct-doc-meta { font-size: 11.5px; color: var(--vdb-muted); margin-top: 4px; line-height: 1.55; }
+.ct-doc-meta.ko { color: #b91c1c; }
+.ct-doc-meta.warn { color: #b45309; }
+.ct-doc-meta.ok { color: #15803d; }
+.ct-doc-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.ct-crit-item { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-bottom: 1px dashed #eef1f8; }
+.ct-crit-item:last-child { border-bottom: none; }
+.ct-crit-pts { font-weight: 700; color: var(--vdb-navy); }
+.ct-reserves { margin-top: 12px; font-size: 12.5px; color: var(--vdb-text); background: #fff8ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 9px 12px; }
 </style>
 
 <div class="vdb-layout">
@@ -114,7 +178,7 @@
     </header>
 
     <div class="vdb-content">
-      <a href="/contrats" class="ct-back">← Retour au tableau de bord</a>
+      <a href="/contrats-liste" class="ct-back">← Retour à la liste des contrats</a>
 
       <div class="ct-head">
         <div class="ct-head-top">
@@ -124,20 +188,25 @@
             <div class="ct-head-sub">
               {% if cr %}Issu de la demande <a href="/demande?name={{ cr.name }}">{{ cr.name }}</a> · {% endif %}
               {{ contract.tiers or "Tiers non renseigné" }}
+              {% if contract.juriste_assigne %} · Juriste : {{ contract.juriste_assigne }}{% endif %}
             </div>
           </div>
           <span class="ct-badge" style="background: {{ niveau_color }};">Risque : {{ niveau or "—" }}</span>
         </div>
 
-        <div class="ct-stepper">
-          {% for e in etapes %}
-          <div class="ct-step {{ e.etat }}">
-            <div class="ct-step-dot">{% if e.etat == 'done' %}✓{% else %}{{ loop.index }}{% endif %}</div>
-            <div class="ct-step-label">{{ e.label }}</div>
+        <div class="ct-stepper-wrap">
+          <div class="ct-stepper">
+            {% for e in etapes %}
+            <div class="ct-step {{ e.etat }}">
+              <div class="ct-step-dot">{% if e.etat == 'done' %}✓{% else %}{{ loop.index }}{% endif %}</div>
+              <div class="ct-step-label">{{ e.label }}</div>
+            </div>
+            {% endfor %}
           </div>
-          {% endfor %}
         </div>
-        {% if exceptionnel %}
+        {% if exceptionnel == 'Rejeté' %}
+        <div class="ct-exceptionnel rej">⛔ Contrat rejeté — le circuit de validation a été interrompu.</div>
+        {% elif exceptionnel %}
         <div class="ct-exceptionnel">⚠ Statut exceptionnel : {{ exceptionnel }}</div>
         {% endif %}
 
@@ -158,6 +227,49 @@
 
       <div class="ct-grid">
         <div>
+          {# Circuit de validation — déplacé de /demande (Phase 12) : on valide un texte contractuel
+             rédigé, pas un besoin exprimé. Généré à l'entrée du contrat en « En validation ». #}
+          <div class="ct-card">
+            <div class="ct-card-title">Circuit de validation</div>
+            {% if approvals %}
+            <div class="ct-timeline">
+              {% for a in approvals %}
+              <div class="ct-tl-item">
+                <span class="ct-tl-dot {{ a.pill }}"></span>
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                  <span class="ct-tl-etape">{{ a.ordre }}. {{ a.etape }}</span>
+                  <span class="ct-pill {{ a.pill }}">{{ a.statut }}</span>
+                </div>
+                <div class="ct-tl-meta">
+                  Rôle : {{ a.role }}{% if a.decideur %} · Décidé par {{ a.decideur }}{% endif %}
+                  {% if a.date_decision %} · {{ a.date_decision }}{% endif %}
+                </div>
+                {% if a.argumentaire %}<div class="ct-tl-arg">{{ a.argumentaire }}</div>{% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="ct-empty">Le circuit n'est pas encore généré : il l'est à l'entrée du contrat en « En validation », d'après sa criticité et les règles contractuelles.</div>
+            {% endif %}
+
+            {# Décision rendue ici même quand l'utilisateur est le valideur de l'étape active : sans
+               cela, le circuit ne se dénouerait qu'au Desk et « Transmettre à la signature »
+               resterait bloqué par Contract._verrou_circuit_validation. #}
+            {% if ma_validation %}
+            <div class="ct-decision">
+              <div class="ct-decision-titre">Votre décision — étape {{ ma_validation.ordre }} : {{ ma_validation.etape }}</div>
+              <textarea id="ct-argumentaire" placeholder="Argumentaire — obligatoire pour des réserves ou un refus"></textarea>
+              <div class="ct-decision-hint">Horodatée et signée à votre nom. Un refus rejette le contrat et clôt les étapes restantes.</div>
+              <div class="ct-btns" id="ct-decision-btns" data-etape="{{ ma_validation.name }}">
+                <button type="button" class="ct-act" data-avis="Valider">Valider</button>
+                <button type="button" class="ct-act reserve" data-avis="Valider sous réserves">Valider sous réserves</button>
+                <button type="button" class="ct-act danger" data-avis="Refuser">Refuser</button>
+              </div>
+              <div class="ct-act-err" id="ct-decision-err" style="display:none;margin-top:10px;"></div>
+            </div>
+            {% endif %}
+          </div>
+
           <div class="ct-card">
             <div class="ct-card-title">Risque contractuel</div>
             <div class="ct-risk-top">
@@ -201,16 +313,53 @@
               <span class="ct-info-k">Criticité</span>
               <span class="ct-info-v" style="color: {{ criticite_color }};">{{ criticite or "—" }}</span>
             </div>
-            <div class="ct-info-row"><span class="ct-info-k">Décision DD</span><span class="ct-info-v">{{ dd_decision or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Demandeur</span><span class="ct-info-v">{{ contract.demandeur or "—" }}</span></div>
           </div>
+
+          {# Criticité : calculée sur la demande, reportée ici à la prise en charge. C'est elle qui
+             détermine la composition du circuit de validation (approval_circuit._CIRCUITS). #}
+          <div class="ct-card">
+            <div class="ct-card-title">Criticité ({{ score_criticite }}/100) — {{ criticite or "—" }}</div>
+            <div class="ct-card-note">Établie à la qualification du besoin, elle détermine le circuit de validation.</div>
+            {% if criteres_appliques %}
+              {% for c in criteres_appliques %}
+              <div class="ct-crit-item"><span>{{ c.libelle }}</span><span class="ct-crit-pts">+{{ c.points }}</span></div>
+              {% endfor %}
+            {% else %}
+              <div class="ct-empty">Aucun critère de criticité déclenché.</div>
+            {% endif %}
+          </div>
+
+          {# Pas d'analyse de due diligence dans le contrat : elle s'instruit ailleurs. Cette carte
+             n'apparaît que si quelqu'un a explicitement rattaché un dossier au contrat, et n'affiche
+             alors qu'un report en lecture. L'éclairage sur le cocontractant, lui, est sur la fiche
+             de la demande (cf. www/demande.py). #}
+          {% if dd_request %}
+          <div class="ct-card">
+            <div class="ct-card-title">Dossier de due diligence rattaché</div>
+            <div class="ct-info-row"><span class="ct-info-k">Dossier</span><span class="ct-info-v">{{ dd_request }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Décision</span><span class="ct-info-v">{{ dd_decision or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Score résiduel</span><span class="ct-info-v">{{ dd_score if dd_score is not none else "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Catégorie de risque</span><span class="ct-info-v">{{ dd_categorie_risque or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Clôturée le</span><span class="ct-info-v">{{ dd_date_cloture or "—" }}</span></div>
+            {% if dd_reserves %}<div class="ct-reserves"><b>Réserves :</b> {{ dd_reserves }}</div>{% endif %}
+            <div class="ct-card-note" style="margin:10px 0 0;">Information de conformité, reportée pour mémoire : elle ne conditionne aucune étape du contrat.</div>
+          </div>
+          {% endif %}
         </div>
       </div>
 
-      {# Complétion du contrat (Phase 9b) : dates, montant, signataires, clauses — réservée au
-         Contract Manager tant que le contrat est « En préparation » (cf. www/contrat.py). #}
+      {# Composition du contrat : dates, montant, signataires, clauses. Ouverte à tous les rédacteurs
+         tant que le contrat n'est pas transmis pour validation (cf. www/contrat.py) ; au-delà, elle
+         ne reste ouverte qu'au contract manager et au manager juridique, qui répondent du contrat
+         une fois la rédaction close (Phase 17). Hors rédaction, la carte s'affiche sans bandeau :
+         la trace au dossier (Comment) suffit, cf. api._tracer_modification_hors_gel. #}
       {% if peut_completer %}
       <div class="ct-card">
-        <div class="ct-card-title">Compléter le contrat</div>
+        <div class="ct-card-title">Composer le contrat</div>
+        {% if not modification_hors_gel %}
+        <div class="ct-card-note">Modifiable jusqu'à la transmission pour validation. Ensuite, seuls le contract manager et le manager juridique peuvent encore le reprendre.</div>
+        {% endif %}
         <form id="ct-completion-form">
           <div class="ct-form-grid">
             <div class="ct-field">
@@ -250,7 +399,11 @@
           </div>
           <button type="button" class="ct-add-row" id="ct-add-signataire">+ Ajouter un signataire</button>
 
-          <div class="ct-subtitle">Clauses à ajouter</div>
+          <div class="ct-subtitle">Clauses du contrat</div>
+          {# Vue complète du corps : cocher ajoute, décocher retranche, ce qui est coché à
+             l'enregistrement est ce qui reste. Une clause au texte négocié ne se décoche pas — la
+             recomposition la garderait de toute façon (composition_engine.composer). #}
+          <p class="ct-hint">Décochez une clause pour la retirer du contrat. Une clause dont le texte a été négocié reste au contrat.</p>
           {% if catalogue_clauses %}
           <div class="ct-clause-list" id="ct-clause-list">
             {% set ns = namespace(cat=None) %}
@@ -261,10 +414,11 @@
               {% endif %}
               <label class="ct-clause-check {{ 'suggeree' if c.suggeree else '' }}">
                 <input type="checkbox" value="{{ c.name }}"
-                       {% if c.deja_presente %}checked disabled{% elif c.suggeree %}checked{% endif %}>
+                       {% if c.deja_presente %}checked{% if c.negociee %} disabled{% endif %}{% elif c.suggeree %}checked{% endif %}>
                 <span class="lbl">{{ c.titre }}</span>
-                {% if c.deja_presente %}<span class="ct-tag">Déjà présente</span>
-                {% elif c.suggeree %}<span class="ct-tag-suggeree">Suggérée par la demande</span>{% endif %}
+                {% if c.negociee %}<span class="ct-tag">Texte négocié — conservée</span>
+                {% elif c.deja_presente %}<span class="ct-tag">Au contrat</span>{% endif %}
+                {% if c.imposee %}<span class="ct-tag-suggeree">Imposée par une règle</span>{% endif %}
               </label>
             {% endfor %}
           </div>
@@ -277,6 +431,150 @@
             <div class="ct-act-err" id="ct-completion-err" style="display:none;"></div>
           </div>
         </form>
+      </div>
+      {% endif %}
+
+      {# Document contractuel : le PDF figé à la transmission, l'accès du cocontractant et le retour
+         signé. La carte n'apparaît qu'à partir du moment où il y a quelque chose à montrer ou à
+         faire — inutile avant la validation, où le texte bouge encore. #}
+      {% if doc_pdf or etat_signature or doc_signe or doc_contresigne %}
+      <div class="ct-card">
+        <div class="ct-card-title">Document contractuel</div>
+        <div class="ct-card-note">
+          Le PDF est produit et figé à la transmission pour signature : il porte l'identité de
+          l'entreprise, les deux parties et les articles dans leur rédaction du moment. Le
+          cocontractant ne reçoit aucun e-mail : le contrat se pose dans son espace, il le trouve
+          à sa prochaine connexion.
+        </div>
+
+        <div class="ct-doc-grid">
+          <div class="ct-doc-bloc">
+            <div class="ct-doc-lbl">Contrat à signer</div>
+            {% if doc_pdf %}
+              <a class="ct-doc-lien" href="{{ doc_pdf }}" target="_blank" rel="noopener">{{ doc_pdf_nom or "Télécharger le PDF" }}</a>
+              {% if doc_transmis_le %}<div class="ct-doc-meta">Figé le {{ frappe.utils.format_datetime(doc_transmis_le, "dd/MM/yyyy HH:mm") }}</div>{% endif %}
+              {% if doc_hash %}<div class="ct-doc-meta" title="Empreinte SHA-256 du document transmis">Empreinte {{ doc_hash[:16] }}…</div>{% endif %}
+            {% else %}
+              <div class="ct-doc-meta">Aucun document produit pour l'instant.</div>
+            {% endif %}
+          </div>
+
+          <div class="ct-doc-bloc">
+            <div class="ct-doc-lbl">Espace du cocontractant</div>
+            {% if doc_client %}
+              <div class="ct-doc-lien">{{ doc_client_nom or doc_client }}</div>
+              <div class="ct-doc-meta">{{ doc_client }}</div>
+              {% if doc_client_jamais_connecte %}
+                <div class="ct-doc-meta warn">Ce compte ne s'est jamais connecté : transmettez-lui son lien de première connexion (bouton ci-dessous).</div>
+              {% else %}
+                <div class="ct-doc-meta ok">Le contrat est dans son espace{% if doc_transmis_le %} depuis le {{ frappe.utils.format_datetime(doc_transmis_le, "dd/MM/yyyy HH:mm") }}{% endif %} ; il le verra à sa prochaine connexion.</div>
+              {% endif %}
+            {% elif doc_contact_tiers %}
+              <div class="ct-doc-meta">Pas encore ouvert — contact du tiers : {{ doc_contact_tiers }}</div>
+            {% else %}
+              <div class="ct-doc-meta ko">Le tiers n'a pas d'e-mail de contact : c'est l'identifiant de connexion de son espace. Renseignez-le sur sa fiche pour lui ouvrir l'accès.</div>
+            {% endif %}
+          </div>
+
+          <div class="ct-doc-bloc">
+            <div class="ct-doc-lbl">Exemplaire signé</div>
+            {% if doc_signe %}
+              <a class="ct-doc-lien" href="{{ doc_signe }}" target="_blank" rel="noopener">Ouvrir le document signé</a>
+              <div class="ct-doc-meta">
+                Déposé{% if doc_depose_le %} le {{ frappe.utils.format_datetime(doc_depose_le, "dd/MM/yyyy HH:mm") }}{% endif %}
+                {% if doc_depose_par %} par {{ doc_depose_par_nom or doc_depose_par }}{% endif %}
+              </div>
+            {% else %}
+              <div class="ct-doc-meta">En attente du retour du cocontractant.</div>
+            {% endif %}
+          </div>
+
+          {# Notre exemplaire, signé des deux parties, retourné au cocontractant : chacun détient
+             alors le même contrat complet. #}
+          <div class="ct-doc-bloc">
+            <div class="ct-doc-lbl">Retour signé des deux parties</div>
+            {% if doc_contresigne %}
+              <a class="ct-doc-lien" href="{{ doc_contresigne }}" target="_blank" rel="noopener">Ouvrir l'exemplaire retourné</a>
+              <div class="ct-doc-meta ok">
+                Retourné au cocontractant{% if doc_contresigne_le %} le {{ frappe.utils.format_datetime(doc_contresigne_le, "dd/MM/yyyy HH:mm") }}{% endif %}
+                {% if doc_contresigne_par_nom %} par {{ doc_contresigne_par_nom }}{% endif %} — il le trouve dans son espace.
+              </div>
+            {% elif doc_signe %}
+              <div class="ct-doc-meta warn">À faire : contresignez l'exemplaire reçu et retournez-le au cocontractant.</div>
+            {% else %}
+              <div class="ct-doc-meta">Après réception de l'exemplaire du cocontractant.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if doc_signe and not doc_contresigne and peut_contresigner %}
+        <div class="ct-doc-alerte">
+          Le cocontractant a retourné son exemplaire signé. Contresignez-le et déposez ci-dessous le document portant les deux signatures : il sera mis à sa disposition dans son espace, pour qu'il détienne lui aussi le contrat complet.
+        </div>
+        {% endif %}
+
+        {% if remarques_ouvertes %}
+        <div class="ct-doc-alerte">
+          {{ remarques_ouvertes }} remarque{{ "s" if remarques_ouvertes > 1 else "" }} du cocontractant {{ "attendent" if remarques_ouvertes > 1 else "attend" }} une suite. Reprenez le contrat si nécessaire, puis régénérez le PDF : la nouvelle version remplacera l'ancienne dans son espace.
+        </div>
+        {% endif %}
+
+        {% if peut_document %}
+        <div class="ct-doc-actions">
+          <button type="button" class="ct-act" id="ct-doc-pdf">{{ "Régénérer le PDF" if doc_pdf else "Produire le PDF" }}</button>
+          {% if etat_signature %}
+          <button type="button" class="ct-act" id="ct-doc-acces">{{ "Lien de première connexion" if doc_client else "Ouvrir l'accès client" }}</button>
+          {% endif %}
+          {% if peut_contresigner %}
+          <input type="file" id="ct-doc-contresigne-fichier" accept="{{ extensions_depot }}" hidden>
+          <button type="button" class="ct-act" id="ct-doc-contresigne">{{ "Remplacer l'exemplaire retourné" if doc_contresigne else "Retourner l'exemplaire signé des deux parties" }}</button>
+          <span class="ct-doc-meta" id="ct-doc-contresigne-nom"></span>
+          {% endif %}
+          <div class="ct-act-err" id="ct-doc-msg" style="display:none;"></div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {# Remarques du cocontractant (Phase 17) : le fil de la négociation, tenu sur le contrat
+         lui-même. La carte n'existe que s'il y a quelque chose à lire — un contrat sans remarque
+         n'a pas à en montrer la place vide. #}
+      {% if remarques %}
+      <div class="ct-card">
+        <div class="ct-card-title">Remarques du cocontractant</div>
+        <div class="ct-card-note">
+          Chaque remarque porte l'empreinte du document sur lequel elle a été faite : celles qui
+          concernent une version antérieure sont signalées comme telles. Répondre ne modifie pas le
+          contrat — le texte se reprend plus haut, puis le PDF se régénère.
+        </div>
+        <div class="ct-remarques">
+          {% for r in remarques %}
+          <div class="ct-remarque{% if r.obsolete %} obsolete{% endif %}" data-idx="{{ r.idx }}">
+            <div class="ct-remarque-tete">
+              <span class="ct-remarque-auteur">{{ r.auteur_nom or r.auteur }}{% if r.partie %} · {{ r.partie }}{% endif %}</span>
+              <span class="ct-remarque-date">{{ frappe.utils.format_datetime(r.date_remarque, "dd/MM/yyyy HH:mm") if r.date_remarque else "" }}</span>
+              <span class="ct-remarque-etat etat-{{ r.statut | replace(' ', '-') | lower }}">{{ r.statut }}</span>
+            </div>
+            <div class="ct-remarque-texte">{{ r.remarque }}</div>
+            {% if r.obsolete %}<div class="ct-remarque-note">Porte sur une version antérieure du document.</div>{% endif %}
+            {% if r.reponse %}
+            <div class="ct-remarque-reponse"><b>Réponse{% if r.repondu_par_nom %} — {{ r.repondu_par_nom }}{% endif %} :</b> {{ r.reponse }}</div>
+            {% endif %}
+            {% if peut_repondre_remarque %}
+            <div class="ct-remarque-form">
+              <textarea rows="2" placeholder="Réponse au cocontractant (visible dans son espace)…">{{ r.reponse or "" }}</textarea>
+              <div class="ct-remarque-actions">
+                <select>
+                  {% for st in statuts_remarque %}<option value="{{ st }}" {% if r.statut == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+                </select>
+                <button type="button" class="ct-act ct-remarque-envoyer">Enregistrer la suite</button>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="ct-act-err" id="ct-remarque-msg" style="display:none;"></div>
       </div>
       {% endif %}
 
@@ -377,7 +675,17 @@
       </div>
 
       <div class="ct-card">
-        <div class="ct-card-title">Clauses</div>
+        <div class="ct-card-title" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span>Clauses{% if contract.modele_source %} <span class="ct-tag">{{ contract.modele_source }}</span>{% endif %}</span>
+          {# La composition depuis la bibliothèque (Phase 13) : reprendre une trame, la revoir, ou
+             rattraper un contrat né vide avant cette phase. Fermé dès la transmission en validation,
+             comme le reste de la composition. #}
+          {% if peut_completer %}
+          <a href="/contrat-preparer?contrat={{ contract.name }}"
+             style="font-size:12.5px;font-weight:700;color:var(--vdb-accent);">
+            {{ "Revoir la composition →" if clauses else "Composer depuis un modèle →" }}</a>
+          {% endif %}
+        </div>
         {% if clauses %}
         <table class="ct-table">
           <thead><tr><th>Clause</th><th>Origine</th><th>Obligatoire</th><th>Négociation</th></tr></thead>
@@ -393,6 +701,29 @@
           </tbody>
         </table>
         {% else %}<div class="ct-empty">Aucune clause enregistrée.</div>{% endif %}
+      </div>
+
+      {# Clauses imposées par les Contract Rule (ex. DPA sur un traitement de données personnelles).
+         Elles ne se négocient pas : elles s'ajoutent d'elles-mêmes au déclenchement de la Due
+         Diligence et à la réception de son résultat (Contract.append_clauses_imposees_depuis_regles). #}
+      <div class="ct-card">
+        <div class="ct-card-title">Clauses imposées par les règles</div>
+        <div class="ct-card-note">Ajoutées automatiquement par le moteur de règles. Elles sont pré-cochées dans la composition du contrat ci-dessus.</div>
+        {% if clauses_imposees %}
+        <table class="ct-table">
+          <thead><tr><th>Clause</th><th>Origine</th><th>Règle</th><th>Obligatoire</th></tr></thead>
+          <tbody>
+            {% for c in clauses_imposees %}
+            <tr>
+              <td>{{ c.clause or "—" }}</td>
+              <td><span class="ct-pill">{{ c.origine or "—" }}</span></td>
+              <td>{{ c.regle_source or "—" }}</td>
+              <td>{{ "Oui" if c.obligatoire else "Non" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<div class="ct-empty">Aucune clause imposée sur ce contrat.</div>{% endif %}
       </div>
     </div>
   </div>
@@ -505,8 +836,10 @@ function ctMessageErreur(j, defaut) {
         return { nom: get('nom'), fonction: get('fonction'), partie: get('partie'), date_signature: get('date_signature') };
       }
     ).filter(function (s) { return (s.nom || '').trim(); });
+    // Toutes les cases cochées, verrouillées comprises : la liste est le corps du contrat tel
+    // qu'il doit rester, pas seulement ce qu'on y ajoute.
     payload.clauses = Array.prototype.map.call(
-      form.querySelectorAll('#ct-clause-list input[type=checkbox]:checked:not(:disabled)'),
+      form.querySelectorAll('#ct-clause-list input[type=checkbox]:checked'),
       function (cb) { return cb.value; }
     );
 
@@ -531,6 +864,57 @@ function ctMessageErreur(j, defaut) {
       }).catch(function () {
         submit.disabled = false;
         submit.textContent = libelle;
+        err.textContent = "Le serveur n'a pas répondu. Réessayez.";
+        err.style.display = 'block';
+      });
+  });
+})();
+
+// ── Décision du valideur sur l'étape active (déplacée de /demande, Phase 12) ─────
+(function () {
+  var zone = document.getElementById('ct-decision-btns');
+  if (!zone) return;
+  var err = document.getElementById('ct-decision-err'),
+      texte = document.getElementById('ct-argumentaire'),
+      etape = zone.dataset.etape;
+
+  zone.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-avis]');
+    if (!btn || btn.disabled) return;
+
+    var avis = btn.dataset.avis, argumentaire = (texte.value || '').trim();
+    // Même règle que ContractApproval.validate() : contrôlée ici pour éviter un aller-retour sur
+    // une omission que l'utilisateur corrige en deux secondes.
+    if (avis !== 'Valider' && !argumentaire) {
+      err.textContent = "Un argumentaire est obligatoire pour « " + avis + " ».";
+      err.style.display = 'block';
+      texte.focus();
+      return;
+    }
+    if (avis === 'Refuser' && !window.confirm("Refuser cette étape rejette le contrat. Confirmer ?")) return;
+
+    err.style.display = 'none';
+    var libelle = btn.textContent, boutons = Array.prototype.slice.call(zone.querySelectorAll('button'));
+    boutons.forEach(function (b) { b.disabled = true; });
+    btn.textContent = 'En cours…';
+
+    fetch('/api/method/contract_te.api.rendre_decision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify({ name: etape, avis: avis, argumentaire: argumentaire }) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.message) {
+          btn.textContent = libelle;
+          boutons.forEach(function (b) { b.disabled = false; });
+          err.textContent = ctMessageErreur(res.j, "La décision n'a pas pu être enregistrée.");
+          err.style.display = 'block';
+          return;
+        }
+        window.location.reload();
+      }).catch(function () {
+        btn.textContent = libelle;
+        boutons.forEach(function (b) { b.disabled = false; });
         err.textContent = "Le serveur n'a pas répondu. Réessayez.";
         err.style.display = 'block';
       });
@@ -584,6 +968,154 @@ function ctMessageErreur(j, defaut) {
         submit.textContent = libelle;
         err.textContent = "Le serveur n'a pas répondu. Réessayez.";
         err.style.display = 'block';
+      });
+  });
+})();
+// ── Document contractuel : produire le PDF, ouvrir l'accès du cocontractant ─────
+// Les deux appels partagent le même retour d'écran. Le lien de première connexion est affiché et
+// non seulement envoyé : aucun compte SMTP n'est configuré sur ce site, c'est donc le Contract
+// Manager qui le transmet au client.
+(function () {
+  var contrat = {{ contract.name | tojson }},
+      msg = document.getElementById('ct-doc-msg'),
+      bPdf = document.getElementById('ct-doc-pdf'),
+      bAcces = document.getElementById('ct-doc-acces');
+  if (!msg || (!bPdf && !bAcces)) return;
+
+  function dire(texte, erreur) {
+    msg.innerHTML = texte;
+    msg.style.display = 'block';
+    msg.style.color = erreur ? '' : 'var(--vdb-success)';
+  }
+
+  function appeler(btn, methode, libelleEnCours, surSucces) {
+    var libelle = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = libelleEnCours;
+    msg.style.display = 'none';
+    fetch('/api/method/' + methode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify({ contrat: contrat }) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = libelle;
+        if (!res.ok || !res.j.message) {
+          dire(ctMessageErreur(res.j, "L'opération n'a pas abouti."), true);
+          return;
+        }
+        surSucces(res.j.message);
+      }).catch(function () {
+        btn.disabled = false;
+        btn.textContent = libelle;
+        dire("Le serveur n'a pas répondu. Réessayez.", true);
+      });
+  }
+
+  if (bPdf) bPdf.addEventListener('click', function () {
+    appeler(bPdf, 'contract_te.api.regenerer_pdf', 'Génération…', function () {
+      dire('Document produit. Rechargement…');
+      setTimeout(function () { window.location.reload(); }, 900);
+    });
+  });
+
+  // Retour de l'exemplaire signé des deux parties : le clic ouvre le sélecteur, le fichier choisi
+  // part aussitôt (même lecture base64 que le dépôt côté client — cf. /signature-contrat).
+  var bContre = document.getElementById('ct-doc-contresigne'),
+      fContre = document.getElementById('ct-doc-contresigne-fichier'),
+      nContre = document.getElementById('ct-doc-contresigne-nom');
+  if (bContre && fContre) {
+    var maxi = {{ taille_max_mo | default(10) }} * 1024 * 1024;
+    bContre.addEventListener('click', function () { fContre.click(); });
+    fContre.addEventListener('change', function () {
+      var choisi = fContre.files[0];
+      if (!choisi) return;
+      if (choisi.size > maxi) { dire('Fichier trop volumineux (maximum {{ taille_max_mo | default(10) }} Mo).', true); fContre.value = ''; return; }
+      nContre.textContent = choisi.name;
+      var libelle = bContre.textContent;
+      bContre.disabled = true; bContre.textContent = 'Envoi…';
+      var lecteur = new FileReader();
+      lecteur.onload = function () {
+        fetch('/api/method/contract_te.api.deposer_contrat_contresigne', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+          body: JSON.stringify({ data: JSON.stringify({ contrat: contrat, nom_fichier: choisi.name, contenu: lecteur.result }) })
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            bContre.disabled = false; bContre.textContent = libelle; fContre.value = '';
+            if (!res.ok || !res.j.message) { dire(ctMessageErreur(res.j, "Le dépôt n'a pas abouti."), true); return; }
+            dire('Exemplaire retourné au cocontractant. Rechargement…');
+            setTimeout(function () { window.location.reload(); }, 900);
+          }).catch(function () {
+            bContre.disabled = false; bContre.textContent = libelle; fContre.value = '';
+            dire("Le serveur n'a pas répondu. Réessayez.", true);
+          });
+      };
+      lecteur.readAsDataURL(choisi);
+    });
+  }
+
+  if (bAcces) bAcces.addEventListener('click', function () {
+    appeler(bAcces, 'contract_te.api.ouvrir_acces_client', 'Ouverture…', function (m) {
+      var texte = 'Le contrat est dans l\'espace de ' + m.client + ' : il le verra à sa connexion.';
+      if (m.invitation) {
+        texte += ' Ce compte ne s\'est jamais connecté — lien de première connexion à lui transmettre : <a href="' +
+                 m.invitation + '" target="_blank" rel="noopener">' + m.invitation + '</a>';
+      } else {
+        texte += ' Aucun lien à transmettre : ce compte a déjà ses identifiants.';
+      }
+      dire(texte);
+    });
+  });
+})();
+
+// ── Suites données aux remarques du cocontractant (Phase 17) ───────────────────
+// Chaque remarque porte son propre formulaire : la suite se décide remarque par remarque, jamais
+// en bloc — deux remarques du même envoi peuvent appeler deux réponses opposées.
+(function () {
+  var carte = document.querySelector('.ct-remarques');
+  if (!carte) return;
+  var contrat = {{ contract.name | tojson }},
+      msg = document.getElementById('ct-remarque-msg');
+
+  function dire(texte, erreur) {
+    msg.textContent = texte;
+    msg.style.display = 'block';
+    msg.style.color = erreur ? '' : 'var(--vdb-success)';
+  }
+
+  carte.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.ct-remarque-envoyer');
+    if (!btn) return;
+    var bloc = btn.closest('.ct-remarque'),
+        libelle = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Enregistrement…';
+    msg.style.display = 'none';
+    fetch('/api/method/contract_te.api.repondre_remarque', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify({
+        contrat: contrat,
+        idx: bloc.dataset.idx,
+        statut: bloc.querySelector('select').value,
+        reponse: bloc.querySelector('textarea').value
+      }) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = libelle;
+        if (!res.ok || !res.j.message) {
+          dire(ctMessageErreur(res.j, "La suite n'a pas pu être enregistrée."), true);
+          return;
+        }
+        dire('Suite enregistrée. Rechargement…');
+        setTimeout(function () { window.location.reload(); }, 800);
+      }).catch(function () {
+        btn.disabled = false;
+        btn.textContent = libelle;
+        dire("Le serveur n'a pas répondu. Réessayez.", true);
       });
   });
 })();

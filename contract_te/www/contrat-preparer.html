@@ -1,0 +1,466 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+<style>
+.vdb-content { padding: 24px 28px 48px; max-width: 1280px; }
+.ct-back { display: inline-block; margin-bottom: 14px; color: var(--vdb-muted); font-size: 13px; font-weight: 600; }
+.ct-back:hover { color: var(--vdb-accent); }
+.ct-grid { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .ct-grid { grid-template-columns: 1fr; } }
+.ct-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+.ct-card h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 800; color: #0f1c2c; display: flex; align-items: center; gap: 9px; }
+.ct-step { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 999px; background: #0f1c2c; color: #fff; font-size: 12px; font-weight: 800; }
+.ct-hint { margin: 0 0 14px; color: var(--vdb-muted); font-size: 12.5px; line-height: 1.55; }
+
+.ct-trames { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+.ct-trame { display: block; border: 1.5px solid var(--vdb-border); border-radius: 12px; padding: 13px 14px; cursor: pointer; background: #fff; transition: border-color .12s, box-shadow .12s; }
+.ct-trame:hover { border-color: #b9c6dd; }
+.ct-trame.sel { border-color: #24507e; box-shadow: 0 0 0 3px rgba(36,80,126,.11); }
+.ct-trame input { display: none; }
+.ct-trame .n { font-size: 13.5px; font-weight: 700; color: #0f1c2c; }
+.ct-trame .d { margin-top: 5px; color: var(--vdb-muted); font-size: 12px; line-height: 1.5; }
+.ct-trame .m { margin-top: 9px; display: flex; gap: 6px; flex-wrap: wrap; }
+.ct-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eef1f8; color: #475569; font-size: 10.5px; font-weight: 700; }
+.ct-tag.cat { background: #e7edf7; color: #24507e; }
+.ct-tag.warn { background: #fef3c7; color: #92400e; }
+.ct-more { margin-top: 12px; border: none; background: none; padding: 0; color: var(--vdb-accent); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+#ct-autres { margin-top: 12px; }
+
+.ct-sel { list-style: none; margin: 0; padding: 0; }
+.ct-sel li { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #eef1f8; font-size: 13px; }
+.ct-sel li:last-child { border-bottom: none; }
+.ct-sel .num { width: 22px; color: var(--vdb-muted); font-size: 11.5px; font-weight: 700; text-align: right; }
+.ct-sel .ti { flex: 1; min-width: 0; }
+.ct-sel .ti b { font-weight: 650; color: #0f1c2c; }
+.ct-sel .ti span { display: block; color: var(--vdb-muted); font-size: 11px; margin-top: 2px; }
+.ct-sel .btns { display: flex; gap: 4px; }
+.ct-mini { border: 1px solid var(--vdb-border); background: #fff; border-radius: 6px; width: 25px; height: 25px; font-size: 12px; line-height: 1; color: #475569; cursor: pointer; }
+.ct-mini:hover { border-color: #94a3b8; color: #0f1c2c; }
+.ct-mini.ko:hover { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+.ct-mini[disabled] { opacity: .3; cursor: default; }
+.ct-obl { font-size: 11px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 2px 8px; border: none; cursor: pointer; }
+.ct-obl.off { color: #64748b; background: #eef1f8; }
+.ct-lock { font-size: 10.5px; font-weight: 700; color: #15803d; background: #e7f6ec; border-radius: 999px; padding: 2px 8px; }
+.ct-vide { padding: 18px; text-align: center; color: var(--vdb-muted); font-size: 13px; }
+
+details.ct-cat { margin-top: 14px; border-top: 1px solid #eef1f8; padding-top: 12px; }
+details.ct-cat > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--vdb-accent); list-style: none; }
+details.ct-cat > summary::-webkit-details-marker { display: none; }
+#ct-search { width: 100%; margin: 12px 0; padding: 9px 12px; border: 1px solid var(--vdb-border); border-radius: 8px; font-size: 13px; font-family: inherit; }
+.ct-fam { margin-bottom: 14px; }
+.ct-fam h4 { margin: 0 0 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--vdb-muted); }
+.ct-cl { display: flex; align-items: flex-start; gap: 9px; padding: 6px 8px; border-radius: 7px; font-size: 12.5px; cursor: pointer; }
+.ct-cl:hover { background: #f9fafe; }
+.ct-cl input { margin-top: 2px; }
+.ct-cl .r { color: var(--vdb-muted); font-size: 11px; }
+
+.ct-tpl { margin-top: 10px; display: none; }
+.ct-tpl input[type=text], .ct-tpl textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--vdb-border); border-radius: 8px; font-size: 13px; font-family: inherit; margin-bottom: 9px; }
+.ct-check { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: #0f1c2c; cursor: pointer; }
+
+.ct-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ct-go { padding: 12px 22px; border: none; border-radius: 10px; background: linear-gradient(135deg,#24507e,#0f1c2c); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ct-go[disabled] { opacity: .55; cursor: default; }
+.ct-err { display: none; margin-top: 12px; padding: 11px 13px; border-radius: 9px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 12.5px; }
+
+.ct-aside dl { margin: 0; font-size: 12.5px; }
+.ct-aside dt { color: var(--vdb-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-top: 11px; }
+.ct-aside dt:first-child { margin-top: 0; }
+.ct-aside dd { margin: 3px 0 0; color: #0f1c2c; font-weight: 600; }
+.ct-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.ct-c-faible { background: #e7f6ec; color: #15803d; }
+.ct-c-moderee { background: #fef3c7; color: #b45309; }
+.ct-c-elevee { background: #ffedd5; color: #c2410c; }
+.ct-c-critique { background: #fee2e2; color: #b91c1c; }
+.ct-c-none { background: #eef1f8; color: #64748b; }
+.ct-imp { margin: 0; padding-left: 17px; font-size: 12.5px; color: #0f1c2c; }
+.ct-imp li { margin-bottom: 5px; }
+</style>
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>{{ titre_page }}</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <a class="ct-back" href="{{ retour }}">← {{ "Revenir au contrat" if mode == "contrat" else "Revenir à la demande" }}</a>
+
+      <div class="ct-grid">
+        <div>
+          {# 1 — La trame. Le choix par défaut est « aucune » : composer librement doit rester
+             aussi accessible que reprendre une trame, sinon la bibliothèque devient un passage
+             obligé alors qu'elle n'est qu'une aide. #}
+          <section class="ct-card">
+            <h3><span class="ct-step">1</span> Sur quelle trame partir ?</h3>
+            <p class="ct-hint">
+              {% if categorie %}Les trames de la catégorie <b>{{ categorie }}</b> d'abord.{% endif %}
+              Choisir une trame remplit le corps du contrat ; tout reste modifiable à l'étape 2.
+            </p>
+            <div class="ct-trames">
+              <label class="ct-trame sel" data-trame="">
+                <input type="radio" name="ct-trame" value="" checked>
+                <span class="n">Partir de zéro</span>
+                <span class="d">Aucune trame : le contrat se compose clause à clause depuis le catalogue.</span>
+              </label>
+              {% for t in trames_categorie %}
+              <label class="ct-trame" data-trame="{{ t.name }}">
+                <input type="radio" name="ct-trame" value="{{ t.name }}">
+                <span class="n">{{ t.nom }}</span>
+                {% if t.description %}<span class="d">{{ t.description }}</span>{% endif %}
+                <span class="m">
+                  <span class="ct-tag">{{ t.nb_clauses }} clause{{ "s" if t.nb_clauses > 1 else "" }}</span>
+                  {% if t.nb_obligatoires %}<span class="ct-tag">{{ t.nb_obligatoires }} obligatoire{{ "s" if t.nb_obligatoires > 1 else "" }}</span>{% endif %}
+                  {% if not t.validateur %}<span class="ct-tag warn">à viser</span>{% endif %}
+                </span>
+              </label>
+              {% endfor %}
+            </div>
+
+            {% if trames_autres %}
+            <button type="button" class="ct-more" id="ct-voir-autres">Voir les {{ trames_autres | length }} trames des autres catégories →</button>
+            <div id="ct-autres" hidden>
+              <div class="ct-trames">
+                {% for t in trames_autres %}
+                <label class="ct-trame" data-trame="{{ t.name }}">
+                  <input type="radio" name="ct-trame" value="{{ t.name }}">
+                  <span class="n">{{ t.nom }}</span>
+                  {% if t.description %}<span class="d">{{ t.description }}</span>{% endif %}
+                  <span class="m">
+                    <span class="ct-tag cat">{{ t.categorie_contrat }}</span>
+                    <span class="ct-tag">{{ t.nb_clauses }} clause{{ "s" if t.nb_clauses > 1 else "" }}</span>
+                  </span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </section>
+
+          {# 2 — Le corps du contrat. C'est la liste qui fera foi : l'ordre affiché est l'ordre des
+             articles au contrat. #}
+          <section class="ct-card">
+            <h3><span class="ct-step">2</span> Le corps du contrat <span class="ct-tag" id="ct-count">0 clause</span></h3>
+            <p class="ct-hint">L'ordre de cette liste est celui des articles du contrat. Le texte de
+              chaque clause est figé à la création, variables résolues : une clause du corpus qui
+              évolue ensuite ne réécrit pas un contrat déjà composé.</p>
+            <ul class="ct-sel" id="ct-sel"></ul>
+            <div class="ct-vide" id="ct-vide">Aucune clause retenue pour l'instant.</div>
+
+            <details class="ct-cat">
+              <summary>+ Ajouter une clause du catalogue ({{ nb_clauses }} disponibles)</summary>
+              <input type="text" id="ct-search" placeholder="Rechercher une clause (titre, code, famille)…">
+              {% for f in familles %}
+              <div class="ct-fam">
+                <h4>{{ f.categorie }}</h4>
+                {% for c in f.clauses %}
+                <label class="ct-cl" data-search="{{ ((c.titre or '') ~ ' ' ~ (c.code or '') ~ ' ' ~ (c.categorie or '') ~ ' ' ~ (c.sous_categorie or '')) | lower }}">
+                  <input type="checkbox" class="ct-pick" value="{{ c.name }}">
+                  <span>
+                    <b>{{ c.titre }}</b>
+                    <span class="r">{{ c.code }}{% if c.negociabilite %} · {{ c.negociabilite }}{% endif %}{% if c.niveau_risque %} · risque {{ c.niveau_risque | lower }}{% endif %}</span>
+                  </span>
+                </label>
+                {% endfor %}
+              </div>
+              {% endfor %}
+              <div id="ct-noresult" class="ct-vide" style="display:none;">Aucune clause ne correspond.</div>
+            </details>
+          </section>
+
+          {# 3 — Enrichir la bibliothèque. Quand aucune trame ne convient, la composition faite ici
+             n'a aucune raison de ne servir qu'une fois. #}
+          <section class="ct-card">
+            <h3><span class="ct-step">3</span> Garder cette composition comme modèle ?</h3>
+            <p class="ct-hint">Facultatif. Si aucune trame ne convenait, la composition ci-dessus
+              peut rejoindre la bibliothèque — en brouillon, à viser par un juriste avant d'être
+              proposée comme une trame validée.</p>
+            <label class="ct-check">
+              <input type="checkbox" id="ct-save-tpl">
+              <span>Enregistrer cette composition comme nouveau modèle{% if categorie %} de la catégorie « {{ categorie }} »{% endif %}</span>
+            </label>
+            <div class="ct-tpl" id="ct-tpl">
+              <input type="text" id="ct-tpl-nom" placeholder="Nom du modèle (ex. « {{ categorie or 'Prestation' }} - Renforcé data »)" maxlength="140">
+              <textarea id="ct-tpl-desc" rows="2" placeholder="À quoi sert cette trame : dans quel cas la choisir plutôt qu'une autre."></textarea>
+            </div>
+          </section>
+
+          <div class="ct-actions">
+            <button type="button" class="ct-go" id="ct-go">
+              {{ "Enregistrer la composition" if mode == "contrat" else "Prendre en charge et créer le contrat" }}
+            </button>
+            <a href="{{ retour }}" style="color:var(--vdb-muted);font-size:13px;font-weight:600;">Annuler</a>
+          </div>
+          <div class="ct-err" id="ct-err"></div>
+        </div>
+
+        <aside class="ct-aside">
+          <section class="ct-card">
+            <h3>Le besoin</h3>
+            {% if demande %}
+            <dl>
+              <dt>Demande</dt><dd><a href="/demande?name={{ demande.name }}" style="color:var(--vdb-accent);">{{ demande.name }}</a></dd>
+              <dt>Objet</dt><dd>{{ demande.objet or "—" }}</dd>
+              <dt>Tiers</dt><dd>{{ demande.tiers or "—" }}</dd>
+              <dt>Catégorie</dt><dd>{{ demande.categorie_contrat or "—" }}</dd>
+              <dt>Montant estimé</dt><dd>{{ montant_fmt }}</dd>
+              <dt>Durée souhaitée</dt><dd>{{ demande.duree_mois ~ " mois" if demande.duree_mois else "—" }}</dd>
+              <dt>Criticité</dt>
+              <dd><span class="ct-badge {{ {'Faible':'ct-c-faible','Modérée':'ct-c-moderee','Élevée':'ct-c-elevee','Critique':'ct-c-critique'}.get(demande.categorie_criticite, 'ct-c-none') }}">{{ demande.categorie_criticite or "—" }}</span></dd>
+            </dl>
+            {% else %}
+            <p class="ct-hint">Ce contrat n'est rattaché à aucune demande.</p>
+            {% endif %}
+          </section>
+
+          {% if imposees %}
+          <section class="ct-card">
+            <h3>Clauses imposées</h3>
+            <p class="ct-hint">Les règles contractuelles actives les imposent pour ce dossier :
+              elles sont déjà dans la composition et ne peuvent pas en être retirées.</p>
+            <ul class="ct-imp">
+              {% for c in imposees %}<li>{{ c.titre }}</li>{% endfor %}
+            </ul>
+          </section>
+          {% endif %}
+
+          {% if mode == "contrat" %}
+          <section class="ct-card">
+            <h3>Contrat</h3>
+            <dl>
+              <dt>Référence</dt><dd><a href="/contrat?name={{ contrat.name }}" style="color:var(--vdb-accent);">{{ contrat.name }}</a></dd>
+              <dt>Statut</dt><dd>{{ contrat.statut }}</dd>
+              {% if contrat.modele_source %}<dt>Modèle d'origine</dt><dd>{{ contrat.modele_source }}</dd>{% endif %}
+            </dl>
+          </section>
+          {% endif %}
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script type="application/json" id="ct-data">{{ data_json }}</script>
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger'), sidebar = document.getElementById('vdb-sidebar'), overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+
+  var DATA = JSON.parse(document.getElementById('ct-data').textContent);
+  var listeEl = document.getElementById('ct-sel'), videEl = document.getElementById('ct-vide'),
+      countEl = document.getElementById('ct-count'), errEl = document.getElementById('ct-err');
+
+  // Sélection courante : [{clause, obligatoire, origine, verrou, note}]. L'ordre de ce tableau est
+  // celui des articles au contrat — c'est lui qu'on envoie, tel quel.
+  var sel = [];
+
+  function titre(code) { var c = DATA.clauses[code]; return (c && c.titre) || code; }
+  function meta(code) {
+    var c = DATA.clauses[code] || {}, bouts = [];
+    if (c.categorie) bouts.push(c.categorie);
+    if (c.negociabilite) bouts.push(c.negociabilite);
+    return bouts.join(' · ');
+  }
+  function index(code) { for (var i = 0; i < sel.length; i++) if (sel[i].clause === code) return i; return -1; }
+  function estImposee(code) { return DATA.imposees.indexOf(code) !== -1; }
+
+  // Les clauses imposées par les règles et les clauses déjà négociées ne se retirent pas : les
+  // premières s'ajouteraient de toute façon à la création, les secondes sont un travail fait.
+  function verrouiller() {
+    DATA.imposees.forEach(function (code) {
+      var i = index(code);
+      if (i === -1) sel.push({ clause: code, obligatoire: 1, origine: 'Auto', verrou: 'imposée' });
+      else { sel[i].verrou = 'imposée'; sel[i].obligatoire = 1; }
+    });
+    (DATA.initiale || []).forEach(function (row) {
+      if (!row.negociee) return;
+      var i = index(row.clause);
+      if (i === -1) sel.push({ clause: row.clause, obligatoire: row.obligatoire, origine: row.origine, verrou: 'négociée' });
+      else sel[i].verrou = 'négociée';
+    });
+  }
+
+  function render() {
+    listeEl.innerHTML = '';
+    sel.forEach(function (row, i) {
+      var li = document.createElement('li');
+      var m = meta(row.clause);
+      li.innerHTML =
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<span class="ti"><b></b><span></span></span>' +
+        (row.verrou ? '<span class="ct-lock">' + row.verrou + '</span>' : '') +
+        '<button type="button" class="ct-obl' + (row.obligatoire ? '' : ' off') + '" data-i="' + i + '">' +
+          (row.obligatoire ? 'obligatoire' : 'facultative') + '</button>' +
+        '<span class="btns">' +
+          '<button type="button" class="ct-mini" data-up="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="ct-mini" data-down="' + i + '"' + (i === sel.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          (row.verrou ? '' : '<button type="button" class="ct-mini ko" data-del="' + i + '">✕</button>') +
+        '</span>';
+      li.querySelector('.ti b').textContent = titre(row.clause);
+      li.querySelector('.ti span').textContent = m;
+      listeEl.appendChild(li);
+    });
+    videEl.style.display = sel.length ? 'none' : 'block';
+    countEl.textContent = sel.length + ' clause' + (sel.length > 1 ? 's' : '');
+    // Le catalogue reflète toujours la sélection, quelle qu'en soit l'origine (trame ou clic).
+    Array.prototype.forEach.call(document.querySelectorAll('.ct-pick'), function (cb) {
+      cb.checked = index(cb.value) !== -1;
+      cb.disabled = cb.checked && !!(sel[index(cb.value)] || {}).verrou;
+    });
+  }
+
+  function appliquerTrame(nom) {
+    var lignes = (nom && DATA.trames[nom]) || [];
+    var negociees = sel.filter(function (r) { return r.verrou === 'négociée'; });
+    sel = lignes.map(function (l) {
+      return { clause: l.clause, obligatoire: l.obligatoire ? 1 : 0, origine: 'Auto' };
+    });
+    negociees.forEach(function (r) { if (index(r.clause) === -1) sel.push(r); });
+    verrouiller();
+    render();
+  }
+
+  // --- Choix de la trame ---
+  document.addEventListener('change', function (ev) {
+    var radio = ev.target.closest('input[name="ct-trame"]');
+    if (!radio) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.ct-trame'), function (el) {
+      el.classList.toggle('sel', el.dataset.trame === radio.value);
+    });
+    appliquerTrame(radio.value);
+  });
+
+  var voir = document.getElementById('ct-voir-autres');
+  if (voir) voir.addEventListener('click', function () {
+    var bloc = document.getElementById('ct-autres');
+    bloc.hidden = !bloc.hidden;
+    voir.textContent = bloc.hidden ? voir.textContent.replace('↑', '→') : voir.textContent.replace('→', '↑');
+  });
+
+  // --- Catalogue ---
+  document.addEventListener('change', function (ev) {
+    var cb = ev.target.closest('.ct-pick');
+    if (!cb) return;
+    var i = index(cb.value);
+    if (cb.checked && i === -1) sel.push({ clause: cb.value, obligatoire: 0, origine: 'Manuelle' });
+    else if (!cb.checked && i !== -1 && !sel[i].verrou) sel.splice(i, 1);
+    render();
+  });
+
+  var search = document.getElementById('ct-search'), noresult = document.getElementById('ct-noresult');
+  if (search) search.addEventListener('input', function () {
+    var q = (search.value || '').toLowerCase().trim(), visibles = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.ct-cl'), function (el) {
+      var ok = !q || el.dataset.search.indexOf(q) !== -1;
+      el.style.display = ok ? '' : 'none';
+      if (ok) visibles++;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.ct-fam'), function (fam) {
+      var reste = fam.querySelectorAll('.ct-cl:not([style*="none"])').length;
+      fam.style.display = reste ? '' : 'none';
+    });
+    if (noresult) noresult.style.display = visibles ? 'none' : 'block';
+  });
+
+  // --- Réordonner / retirer / (dé)clarer obligatoire ---
+  listeEl.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    var i;
+    if (b.dataset.up !== undefined) { i = +b.dataset.up; sel.splice(i - 1, 0, sel.splice(i, 1)[0]); }
+    else if (b.dataset.down !== undefined) { i = +b.dataset.down; sel.splice(i + 1, 0, sel.splice(i, 1)[0]); }
+    else if (b.dataset.del !== undefined) { sel.splice(+b.dataset.del, 1); }
+    else if (b.dataset.i !== undefined) {
+      i = +b.dataset.i;
+      if (sel[i].verrou === 'imposée') return;  // une clause imposée reste obligatoire
+      sel[i].obligatoire = sel[i].obligatoire ? 0 : 1;
+    }
+    render();
+  });
+
+  // --- Nouveau modèle ---
+  var saveTpl = document.getElementById('ct-save-tpl'), blocTpl = document.getElementById('ct-tpl');
+  saveTpl.addEventListener('change', function () {
+    blocTpl.style.display = saveTpl.checked ? 'block' : 'none';
+    if (saveTpl.checked) document.getElementById('ct-tpl-nom').focus();
+  });
+
+  // --- Envoi ---
+  var go = document.getElementById('ct-go');
+  go.addEventListener('click', function () {
+    if (!sel.length && !confirm("Aucune clause n'est retenue : le contrat sera créé sans corps. Continuer ?")) return;
+    var payload = {
+      modele: (document.querySelector('input[name="ct-trame"]:checked') || {}).value || '',
+      clauses: sel.map(function (r) { return { clause: r.clause, obligatoire: r.obligatoire }; })
+    };
+    if (DATA.mode === 'contrat') payload.contrat = DATA.contrat; else payload.demande = DATA.demande;
+    if (saveTpl.checked) {
+      var nom = (document.getElementById('ct-tpl-nom').value || '').trim();
+      if (!nom) {
+        errEl.textContent = 'Donnez un nom au nouveau modèle, ou décochez l’enregistrement.';
+        errEl.style.display = 'block';
+        return;
+      }
+      payload.nouveau_modele = { nom: nom, description: (document.getElementById('ct-tpl-desc').value || '').trim() };
+    }
+
+    go.disabled = true;
+    var libelle = go.textContent;
+    go.textContent = 'En cours…';
+    errEl.style.display = 'none';
+
+    var route = DATA.mode === 'contrat' ? 'composer_contrat' : 'prendre_en_charge';
+    fetch('/api/method/contract_te.api.' + route, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify(payload) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.message || !res.j.message.contrat) {
+          go.disabled = false; go.textContent = libelle;
+          var m = res.j && (res.j.exception || res.j.message);
+          try { m = JSON.parse(JSON.parse(res.j._server_messages)[0]).message; } catch (e) {}
+          errEl.innerHTML = (typeof m === 'string' && m) ? m : "L'opération a échoué.";
+          errEl.style.display = 'block';
+          return;
+        }
+        window.location.href = '/contrat?name=' + encodeURIComponent(res.j.message.contrat);
+      }).catch(function () {
+        go.disabled = false; go.textContent = libelle;
+        errEl.textContent = "Le serveur n'a pas répondu. Réessayez.";
+        errEl.style.display = 'block';
+      });
+  });
+
+  // État d'entrée : en reprise, la composition déjà au contrat ; sinon, ce que les règles imposent.
+  sel = (DATA.initiale || []).map(function (r) {
+    return { clause: r.clause, obligatoire: r.obligatoire ? 1 : 0, origine: r.origine };
+  });
+  verrouiller();
+  if (DATA.modele_initial) {
+    var radio = document.querySelector('input[name="ct-trame"][value="' + DATA.modele_initial + '"]');
+    if (radio) {
+      radio.checked = true;
+      var label = radio.closest('.ct-trame');
+      Array.prototype.forEach.call(document.querySelectorAll('.ct-trame'), function (el) { el.classList.remove('sel'); });
+      if (label) { label.classList.add('sel'); if (label.closest('#ct-autres')) label.closest('#ct-autres').hidden = false; }
+    }
+  }
+  render();
+})();
+</script>
+{% endblock %}

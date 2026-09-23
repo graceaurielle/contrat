@@ -1,0 +1,168 @@
+{#
+  Gabarit du document contractuel — rendu par contract_te.contract_te.document_engine.
+
+  Rendu deux fois pour deux usages : converti en PDF par frappe.utils.pdf.get_pdf à la transmission
+  pour signature, et affiché tel quel en aperçu à l'écran (/contrat, /signature-contrat). Un seul
+  gabarit, donc aucune divergence possible entre ce qu'on lit et ce qu'on signe.
+
+  Contraintes wkhtmltopdf : pas de flexbox ni de grid (moteur Qt WebKit), d'où les tableaux de mise
+  en page ; `page-break-inside: avoid` sur les articles pour ne pas couper une clause en deux.
+#}
+<style>
+  .ctd { font-family: "Times New Roman", Georgia, serif; color: #111; font-size: 11.5pt; line-height: 1.55; }
+  .ctd h1, .ctd h2, .ctd h3 { font-family: Helvetica, Arial, sans-serif; }
+
+  .ctd-entete { width: 100%; border-collapse: collapse; margin-bottom: 6mm; }
+  .ctd-entete td { vertical-align: top; }
+  .ctd-entete .logo img { max-height: 22mm; max-width: 60mm; }
+  .ctd-entete .ident { text-align: right; font-size: 9pt; line-height: 1.45; color: #333; }
+  .ctd-entete .ident b { font-size: 11pt; color: #0f1c2c; }
+
+  .ctd-titre { text-align: center; margin: 8mm 0 2mm; }
+  .ctd-titre h1 { margin: 0; font-size: 17pt; letter-spacing: .04em; text-transform: uppercase; color: #0f1c2c; }
+  .ctd-titre .objet { margin-top: 2mm; font-size: 12pt; font-style: italic; }
+  .ctd-titre .ref { margin-top: 3mm; font-size: 9.5pt; color: #555; letter-spacing: .08em; }
+  .ctd-regle { border: none; border-top: 2px solid #0f1c2c; margin: 4mm 0 7mm; }
+
+  .ctd h2.section { font-size: 11pt; text-transform: uppercase; letter-spacing: .06em;
+                    color: #0f1c2c; border-bottom: 1px solid #c9d4e4; padding-bottom: 1.5mm;
+                    margin: 7mm 0 3mm; }
+
+  .ctd-parties { width: 100%; border-collapse: collapse; }
+  .ctd-parties td { width: 50%; vertical-align: top; padding: 0 4mm 0 0; font-size: 10.5pt; }
+  .ctd-parties .qualite { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .07em; color: #667; }
+  .ctd-parties .nom { font-size: 12pt; font-weight: bold; color: #0f1c2c; }
+  .ctd-parties .l { color: #333; }
+
+  .ctd-recap { width: 100%; border-collapse: collapse; margin-top: 2mm; font-size: 10.5pt; }
+  .ctd-recap th { text-align: left; width: 42mm; font-weight: normal; color: #667; padding: 1.6mm 0; vertical-align: top; }
+  .ctd-recap td { padding: 1.6mm 0; color: #111; }
+
+  .ctd-art { page-break-inside: avoid; margin-bottom: 5mm; }
+  .ctd-art h3 { font-size: 11pt; margin: 0 0 1.5mm; color: #0f1c2c; }
+  .ctd-art .corps { text-align: justify; }
+  .ctd-art .corps p { margin: 0 0 2mm; }
+  .ctd-art .marque { font-family: Helvetica, Arial, sans-serif; font-size: 7.5pt; font-weight: bold;
+                     text-transform: uppercase; letter-spacing: .06em; color: #8a6d1f; }
+
+  .ctd-sign { width: 100%; border-collapse: collapse; margin-top: 6mm; page-break-inside: avoid; }
+  .ctd-sign td { width: 50%; vertical-align: top; padding-right: 6mm; }
+  .ctd-sign .cadre { border: 1px solid #98a6bb; height: 34mm; margin-top: 2mm; }
+  .ctd-sign .qui { font-size: 10.5pt; }
+  .ctd-sign .qui b { display: block; font-size: 11pt; }
+  .ctd-sign .role { font-size: 9pt; color: #556; }
+
+  .ctd-pied { margin-top: 8mm; border-top: 1px solid #c9d4e4; padding-top: 2mm;
+              font-family: Helvetica, Arial, sans-serif; font-size: 8pt; color: #667; }
+  .ctd-vide { font-style: italic; color: #777; }
+</style>
+
+<div class="ctd">
+
+  <table class="ctd-entete">
+    <tr>
+      <td class="logo">
+        {% if nous.logo %}<img src="{{ nous.logo }}" alt="">{% endif %}
+      </td>
+      <td class="ident">
+        <b>{{ nous.raison_sociale }}</b>{% if nous.forme_juridique %} — {{ nous.forme_juridique }}{% endif %}<br>
+        {% if nous.capital_social %}Capital social : {{ nous.capital_social }}<br>{% endif %}
+        {% if nous.rccm %}RCCM : {{ nous.rccm }}{% endif %}{% if nous.nif %} — NIF : {{ nous.nif }}{% endif %}
+        {% if nous.rccm or nous.nif %}<br>{% endif %}
+        {% if nous.siege_social %}{{ nous.siege_social }}{% if nous.ville %}, {{ nous.ville }}{% endif %}<br>{% endif %}
+        {% if nous.telephone %}{{ nous.telephone }}{% endif %}{% if nous.email %} — {{ nous.email }}{% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <div class="ctd-titre">
+    <h1>{{ categorie or "Contrat" }}</h1>
+    {% if objet %}<div class="objet">{{ objet }}</div>{% endif %}
+    <div class="ref">RÉFÉRENCE {{ reference }}</div>
+  </div>
+  <hr class="ctd-regle">
+
+  <h2 class="section">Entre les soussignés</h2>
+  <table class="ctd-parties">
+    <tr>
+      <td>
+        <div class="qualite">D'une part</div>
+        <div class="nom">{{ nous.raison_sociale }}</div>
+        <div class="l">
+          {% if nous.forme_juridique %}{{ nous.forme_juridique }}{% if nous.capital_social %} au capital de {{ nous.capital_social }}{% endif %},<br>{% endif %}
+          {% if nous.rccm %}immatriculée au RCCM sous le numéro {{ nous.rccm }},<br>{% endif %}
+          {% if nous.nif %}NIF {{ nous.nif }},<br>{% endif %}
+          {% if nous.siege_social %}dont le siège est sis {{ nous.siege_social }}{% if nous.ville %}, {{ nous.ville }}{% endif %}{% if nous.pays %} ({{ nous.pays }}){% endif %},<br>{% endif %}
+          ci-après désignée « <b>l'Entreprise</b> ».
+        </div>
+      </td>
+      <td>
+        <div class="qualite">D'autre part</div>
+        <div class="nom">{{ tiers.raison_sociale }}</div>
+        <div class="l">
+          {% if tiers.forme_juridique %}{{ tiers.forme_juridique }},<br>{% endif %}
+          {% if tiers.rccm %}immatriculée au RCCM sous le numéro {{ tiers.rccm }},<br>{% endif %}
+          {% if tiers.nif %}NIF {{ tiers.nif }},<br>{% endif %}
+          {% if tiers.pays %}établie en {{ tiers.pays }},<br>{% endif %}
+          {% if tiers.contact_nom %}représentée par {{ tiers.contact_nom }}{% if tiers.contact_fonction %}, {{ tiers.contact_fonction }}{% endif %},<br>{% endif %}
+          ci-après désignée « <b>le Cocontractant</b> ».
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <h2 class="section">Il a été convenu ce qui suit</h2>
+  <table class="ctd-recap">
+    <tr><th>Objet</th><td>{{ objet or "—" }}</td></tr>
+    {% if description_besoin %}<tr><th>Périmètre</th><td>{{ description_besoin }}</td></tr>{% endif %}
+    <tr><th>Nature</th><td>{{ categorie or "—" }}</td></tr>
+    {% if montant_fmt %}<tr><th>Montant</th><td>{{ montant_fmt }}</td></tr>{% endif %}
+    {% if duree_mois %}<tr><th>Durée</th><td>{{ duree_mois }} mois</td></tr>{% endif %}
+    {% if date_prise_effet %}<tr><th>Prise d'effet</th><td>{{ date_prise_effet }}</td></tr>{% endif %}
+    {% if date_expiration %}<tr><th>Échéance</th><td>{{ date_expiration }}</td></tr>{% endif %}
+  </table>
+
+  {% if articles %}
+    <h2 class="section">Clauses du contrat</h2>
+    {% for a in articles %}
+      <div class="ctd-art">
+        <h3>Article {{ a.numero }} — {{ a.titre }}
+          {% if a.negociee %}<span class="marque">négociée</span>{% endif %}
+        </h3>
+        <div class="corps">{{ a.texte }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <h2 class="section">Clauses du contrat</h2>
+    <p class="ctd-vide">Aucune clause n'a encore été composée pour ce contrat.</p>
+  {% endif %}
+
+  <h2 class="section">Signatures</h2>
+  <p>
+    Fait{% if nous.lieu_signature %} à {{ nous.lieu_signature }}{% endif %}{% if date_signature %}, le {{ date_signature }}{% endif %},
+    en deux exemplaires originaux, chacune des parties reconnaissant en avoir reçu un.
+  </p>
+  <table class="ctd-sign">
+    <tr>
+      <td>
+        <div class="role">Pour l'Entreprise</div>
+        {% for s in signataires_nous %}
+          <div class="qui"><b>{{ s.nom or nous.raison_sociale }}</b>{% if s.fonction %}{{ s.fonction }}{% endif %}</div>
+        {% endfor %}
+        <div class="cadre"></div>
+      </td>
+      <td>
+        <div class="role">Pour le Cocontractant</div>
+        {% for s in signataires_tiers %}
+          <div class="qui"><b>{{ s.nom or tiers.raison_sociale }}</b>{% if s.fonction %}{{ s.fonction }}{% endif %}</div>
+        {% endfor %}
+        <div class="cadre"></div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="ctd-pied">
+    {{ reference }} — {{ nous.raison_sociale }} · {{ tiers.raison_sociale }} — édité le {{ edite_le }}
+    {% if nous.mentions_pied %}<br>{{ nous.mentions_pied }}{% endif %}
+  </div>
+</div>

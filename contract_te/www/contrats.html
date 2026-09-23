@@ -21,6 +21,9 @@
 @media (max-width: 640px) { .ct-kpi-grid { grid-template-columns: repeat(2, 1fr); } .vdb-content { padding: 16px; } }
 
 .ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+/* Vue restreinte (demandeur métier) : la rangée n'a plus qu'une carte, elle prend toute la largeur
+   plutôt que de laisser une colonne vide à côté d'elle. */
+.ct-row.ct-row-solo { grid-template-columns: 1fr; }
 @media (max-width: 900px) { .ct-row { grid-template-columns: 1fr; } }
 .ct-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 20px 22px; margin-bottom: 24px; }
 .ct-card-title { font-size: 15px; font-weight: 700; color: var(--vdb-navy); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
@@ -68,6 +71,10 @@
         {% endfor %}
       </div>
 
+      {# Répartition du risque et portefeuille récent n'existent que pour la vue transverse : un
+         demandeur métier n'a accès ni à ces contrats ni à leur évaluation, le controller ne les
+         calcule même pas pour lui (cf. contrats._tableau_demandeur). #}
+      {% if vue_transverse %}
       <div class="ct-card">
         <div class="ct-card-title">Contrats par niveau de risque</div>
         <div class="ct-risk-bars">
@@ -80,8 +87,10 @@
           {% endfor %}
         </div>
       </div>
+      {% endif %}
 
-      <div class="ct-row">
+      <div class="ct-row{% if not vue_transverse %} ct-row-solo{% endif %}">
+        {% if vue_transverse %}
         <div class="ct-card">
           <div class="ct-card-title">Contrats récents</div>
           {% if contrats_recents %}
@@ -106,9 +115,10 @@
           <div class="ct-empty">Aucun contrat pour le moment.</div>
           {% endif %}
         </div>
+        {% endif %}
 
         <div class="ct-card">
-          <div class="ct-card-title">Demandes en cours</div>
+          <div class="ct-card-title">{{ titre_demandes }}</div>
           {% if demandes_recentes %}
           <table class="ct-table">
             <thead><tr><th>Référence</th><th>Objet</th><th>État</th><th>Criticité</th></tr></thead>
@@ -124,7 +134,7 @@
             </tbody>
           </table>
           {% else %}
-          <div class="ct-empty">Aucune demande en cours.</div>
+          <div class="ct-empty">{{ vide_demandes }}</div>
           {% endif %}
         </div>
       </div>

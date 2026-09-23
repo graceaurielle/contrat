@@ -14,6 +14,10 @@ def get_context(context):
 				"score_risque_courant", "date_expiration"],
 		order_by="modified desc", page_length=2000, ignore_permissions=True,
 	)
-	context.statuts = ["En préparation", "En cours d'exécution", "Suspendu", "En renouvellement",
-					   "Résilié", "Expiré", "Archivé"]
+	# Les 14 états du Contract Lifecycle Workflow : depuis la Phase 12 le contrat existe dès la
+	# prise en charge de la demande, la liste couvre donc aussi l'instruction et la rédaction.
+	context.statuts = ["En instruction", "Informations complémentaires demandées",
+					   "En rédaction", "En validation", "En attente de signature", "Signé",
+					   "En cours d'exécution", "Suspendu", "En renouvellement", "Résilié",
+					   "Expiré", "Archivé", "Rejeté"]
 	context.niveaux = ["Très faible", "Faible", "Modéré", "Élevé", "Critique"]

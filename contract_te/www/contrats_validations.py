@@ -15,28 +15,29 @@ _PILL_STATUT = {
 	"En cours": "cur", "En attente": "wait", "Ignoré": "skip",
 }
 
-# Colonnes reprises de la demande portée par chaque étape : le valideur décide au vu de l'objet et
-# de la criticité, les relire une par une sur la fiche demande serait inutilisable en liste.
-_CHAMPS_DEMANDE = ["objet", "tiers", "categorie_criticite", "score_criticite", "workflow_state"]
+# Colonnes reprises du contrat porté par chaque étape : depuis la Phase 12 la validation porte sur
+# un texte contractuel rédigé, pas sur une demande — c'est son intitulé et sa criticité que le
+# valideur doit voir en liste, les relire un par un sur chaque fiche serait inutilisable.
+_CHAMPS_CONTRAT = ["intitule_officiel", "tiers", "categorie_criticite", "score_criticite", "statut"]
 
 
 def _enrichir(etapes):
-	"""Complète chaque étape avec l'essentiel de sa demande (un seul aller-retour en base)."""
-	noms = list({e["contract_request"] for e in etapes})
+	"""Complète chaque étape avec l'essentiel de son contrat (un seul aller-retour en base)."""
+	noms = list({e["contrat"] for e in etapes if e.get("contrat")})
 	if not noms:
 		return etapes
-	demandes = {
-		d.name: d for d in frappe.get_all(
-			"Contract Request", filters={"name": ["in", noms]},
-			fields=["name"] + _CHAMPS_DEMANDE, ignore_permissions=True)
+	contrats = {
+		c.name: c for c in frappe.get_all(
+			"Contract", filters={"name": ["in", noms]},
+			fields=["name"] + _CHAMPS_CONTRAT, ignore_permissions=True)
 	}
 	for e in etapes:
-		d = demandes.get(e["contract_request"]) or {}
-		e["objet"] = d.get("objet")
-		e["tiers"] = d.get("tiers")
-		e["criticite"] = d.get("categorie_criticite")
-		e["score"] = d.get("score_criticite") or 0
-		e["etat_demande"] = d.get("workflow_state")
+		c = contrats.get(e.get("contrat")) or {}
+		e["objet"] = c.get("intitule_officiel")
+		e["tiers"] = c.get("tiers")
+		e["criticite"] = c.get("categorie_criticite")
+		e["score"] = c.get("score_criticite") or 0
+		e["etat_contrat"] = c.get("statut")
 		e["pill"] = _PILL_STATUT.get(e.get("statut"), "wait")
 	return etapes
 
@@ -53,8 +54,8 @@ def get_context(context):
 	if roles.intersection(_ROLES_SUIVI):
 		context.suivi = _enrichir(frappe.get_all(
 			"Contract Approval",
-			fields=["name", "contract_request", "ordre", "etape", "role", "valideur", "statut",
-					"avis", "argumentaire", "decideur", "date_decision"],
+			fields=["name", "contrat", "contract_request", "ordre", "etape", "role", "valideur",
+					"statut", "avis", "argumentaire", "decideur", "date_decision"],
 			order_by="modified desc", page_length=500, ignore_permissions=True,
 		))
 

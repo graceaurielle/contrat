@@ -4,6 +4,11 @@ Source : « Spécifications fonctionnelles du module gestion des contrats », Ve
 Christ YAO (Juriste TIC), AMOAMAN & ASSOCIÉS — 255 pages, 12 chapitres.
 Confronté au code de `contract_te` au 13 août 2026 (phases 1 à 8 livrées).
 
+> **Addendum du 22 août 2026 (Phase 16).** Une décision métier écarte volontairement le module de la
+> lettre du cahier de charge sur un point : **l'étape de due diligence sort du cycle contractuel**.
+> Elle est tracée en « **Divergences assumées** » en fin de document — ce n'est pas un écart à
+> résorber, c'est un arbitrage à confirmer.
+
 ---
 
 ## Verdict d'ensemble
@@ -36,7 +41,7 @@ La conclusion pratique est double : ce qui est construit est **juste**, et ce qu
 
 ## Tableau de conformité
 
-Légende : ✅ conforme · 🟡 partiel · ❌ absent
+Légende : ✅ conforme · 🟡 partiel · ❌ absent · ⚠️ divergence assumée
 
 | Ch. | Exigence du cahier de charge | État | Où, dans le code |
 |---|---|---|---|
@@ -46,7 +51,7 @@ Légende : ✅ conforme · 🟡 partiel · ❌ absent
 | 2 | Statuts du contrat (7) | ✅ | `Contract Lifecycle Workflow`, champ `statut` |
 | 2 | Assistant de création guidé multi-étapes, brouillon auto-sauvegardé | ❌ | `/contrat-nouveau` est un formulaire unique (É10) |
 | 2 | Scoring de criticité /100 du Juriste | ✅ | voir la vérification chiffrée ci-dessous |
-| 2 | Déclenchement de la due diligence, score DD pondéré | 🟡 | `integrations/due_diligence.py` + `Contract DD Mapping` ; la pondération DD reste côté `due_diligence` |
+| 2 | Déclenchement de la due diligence, score DD pondéré | ⚠️ | **Retiré sur décision métier (Phase 16)** — voir « Divergences assumées ». Le contrat n'ouvre plus de dossier et ne s'y arrête plus ; il en reçoit un *éclairage* en lecture (`integrations/due_diligence.dd_cloturees_pour_tiers`) |
 | 2 | Trois décisions : Valider / Rejeter / Valider sous réserve | ✅ | `approval_circuit._DECISIONS` ; rejet ⇒ argumentaire obligatoire ⇒ retour juriste |
 | 2 | La **réserve** est un objet suivi (motif, responsable, date limite, justificatifs) et **bloque la signature** | ❌ | aujourd'hui simple texte libre `argumentaire` (É5) |
 | 3 | Bibliothèque contractuelle, clause = objet versionné | 🟡 | `Contract Template`, `Contract Clause`, `Contract Clause Version`, `Contract Template Clause`, `Contract Imposed Clause` existent — **0 enregistrement** (É6) |
@@ -140,6 +145,48 @@ Le séquencement proposé pour résorber ces écarts est dans
 
 ---
 
+## Divergences assumées
+
+À distinguer des écarts ci-dessus : un écart est du périmètre non construit, une divergence est un
+choix métier de **ne pas** construire ce que le cahier de charge décrit.
+
+### D1 — L'étape de due diligence sort du cycle contractuel *(Ch. 2 et §5.3 — Phase 16)*
+
+**Ce que prévoit le cahier de charge.** Un état « En Due Diligence » dans le cycle du contrat,
+déclenché automatiquement par des seuils (montant d'engagement ≥ 50 M FCFA, tiers jamais
+contractualisé, durée supérieure à 5 ans), bloquant la rédaction tant que le dossier n'est pas
+clôturé, avec un **NO GO** bloquant définitivement sauf dérogation.
+
+**Ce qui est en place.** Rien de tout cela. Sur instruction métier — « *on ne fait pas d'analyse de
+due diligence dans le contrat* » — ont été supprimés : l'état, ses deux transitions, la condition
+`dd_requise` sur « Passer en rédaction », le champ `dd_requise` lui-même, le déclenchement
+automatique, le verrou de progression et les trois `Contract Rule` de seuil.
+
+**Ce qui le remplace.** Un **éclairage**, jamais un verrou :
+
+- sur `/demande?name=…`, une carte liste **tous** les dossiers de due diligence clôturés du
+  cocontractant, quels que soient leur type et leur criticité (décision, score résiduel, catégorie,
+  réserves, date de clôture) ;
+- à l'entrée de la demande en « Soumise au Juridique », une cloche et un e-mail préviennent les
+  `CT Juriste Senior` et `CT Manager Juridique` qu'un tel dossier existe.
+
+Le juriste se fait ainsi une idée ; la décision reste la sienne, et le contrat n'attend rien.
+
+**Ce qui subsiste du lien.** Un dossier peut toujours être **explicitement rattaché** à un contrat
+(`Contract.dd_request`) : la fiche l'affiche alors en lecture seule, sous la mention « information
+de conformité, reportée pour mémoire : elle ne conditionne aucune étape du contrat », et la règle
+« Clauses renforcées — GO sous réserve DD » continue de s'appliquer. Ce rattachement est manuel.
+
+**Deuxième motif, structurant.** Les deux applications doivent pouvoir s'installer séparément. Tant
+que le cycle contractuel contenait une étape de due diligence, `contract_te` seule était un produit
+incomplet. Elle ne l'est plus : tout accès à `due_diligence` passe par `is_available()` et se replie
+en silence.
+
+**À confirmer par le métier :** cette divergence est-elle définitive, ou faut-il réintroduire un
+déclenchement — éventuellement manuel, à l'initiative du juriste, plutôt qu'automatique par seuils ?
+
+---
+
 ## Ce qu'il faut retenir
 
 Le cœur métier — **le modèle d'objets, les deux cycles de vie, le scoring de criticité, le circuit
@@ -150,3 +197,6 @@ sept règles de criticité et les neuf pondérations de risque tombent exactemen
 Ce qui manque n'est pas une erreur de conception, c'est **du périmètre non encore construit** : le
 chaînon de bascule vers le contrat (É1, petit et bloquant), puis le grand chapitre absent de la
 négociation (É2).
+
+Et ce qui a été **retiré** l'a été sciemment : l'étape de due diligence (D1) n'est pas un oubli, c'est
+un arbitrage métier — le contrat s'éclaire de la conformité, il ne l'instruit pas.

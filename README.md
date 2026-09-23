@@ -1,6 +1,11 @@
 ### Contract Te
 
-appli de gestion des contrats en rapport avec la due_diligence
+Application de gestion du cycle de vie contractuel (CLM). Elle s'installe **seule** ou aux côtés de
+`due_diligence` : dans ce second cas elle en lit les dossiers clôturés pour éclairer le juriste,
+sans jamais en dépendre ni modifier un seul de ses fichiers.
+
+Documentation fonctionnelle : [`docs/`](docs/) — cycles de vie détaillés dans [`WORKFLOW.md`](WORKFLOW.md),
+journal de livraison dans [`PROGRESS.md`](PROGRESS.md).
 
 ### Installation
 

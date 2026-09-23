@@ -1,0 +1,290 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+{% include "contract_te/templates/includes/ct_client_style.html" %}
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Espace de signature</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip">
+          <div class="vdb-user-avatar">{{ user_initials }}</div>
+          <span>{{ user_full_name }}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <a class="ctc-retour" href="/signature-accueil">← Retour à mes contrats</a>
+      <h1 class="ctc-titre">{{ contrat.intitule_officiel or contrat.name }}</h1>
+      <p class="ctc-sous">
+        Référence {{ contrat.name }}{% if contrat.categorie_contrat %} · {{ contrat.categorie_contrat }}{% endif %}
+        {% if montant_fmt %} · Montant : {{ montant_fmt }}{% endif %}
+        {% if contrat.date_transmission_signature %} · Transmis le {{ frappe.utils.formatdate(contrat.date_transmission_signature, "dd/MM/yyyy") }}{% endif %}
+      </p>
+
+      <div class="ctc-note {{ etat[0] }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <div>{{ etat[1] }}</div>
+      </div>
+
+      <div class="ctc-cols">
+        <div>
+          {% if apercu %}
+            {# `safe` : l'aperçu est le rendu de notre propre gabarit PDF (contract_te/templates/pdf/contrat.html),
+               pas une saisie libre — l'échapper afficherait le HTML au lieu du contrat. #}
+            <div class="ctc-doc">{{ apercu | safe }}</div>
+          {% else %}
+            <div class="ctc-vide">L'aperçu du contrat n'a pas pu être affiché. Téléchargez le document pour le lire.</div>
+          {% endif %}
+        </div>
+
+        <div>
+          {% if contresigne_url %}
+            <div class="ctc-carte action">
+              <h3>Votre contrat signé des deux parties</h3>
+              <p class="ctc-aide">Nous avons contresigné l'exemplaire que vous nous avez retourné{% if contresigne_le %} et vous l'avons remis le {{ frappe.utils.formatdate(contresigne_le, "dd/MM/yyyy") }}{% endif %}. C'est le document à conserver : il porte votre signature et la nôtre.</p>
+              <div class="ctc-carte-pied">
+                <a class="ctc-btn primaire" href="{{ contresigne_url }}" target="_blank" rel="noopener">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Télécharger le contrat signé des deux parties
+                </a>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="ctc-carte">
+            <h3>Le document</h3>
+            <div class="ctc-carte-pied">
+              {% if pdf_url %}
+                <a class="ctc-btn primaire" href="{{ pdf_url }}" target="_blank" rel="noopener">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Télécharger le contrat
+                </a>
+              {% else %}
+                <button class="ctc-btn neutre" disabled>Document indisponible</button>
+              {% endif %}
+            </div>
+            {% if signe_url %}
+              <div class="ctc-carte-pied">
+                <a class="ctc-btn neutre" href="{{ signe_url }}" target="_blank" rel="noopener">Voir l'exemplaire signé déposé</a>
+              </div>
+            {% endif %}
+          </div>
+
+          {# Remarques (Phase 17) : la réponse d'un cocontractant n'est pas forcément une signature.
+             Placée AVANT le dépôt, dans l'ordre où le contrat se lit — on discute d'abord, on
+             s'engage ensuite. #}
+          {% if peut_remarquer or remarques %}
+            <div class="ctc-carte">
+              <h3>Vos remarques</h3>
+              {% if peut_remarquer %}
+              <p class="ctc-aide">Une clause à revoir, un montant à corriger, une date qui ne convient pas ? Écrivez-le ici : nous reprenons le contrat et vous recevez une nouvelle version, qui remplacera celle-ci.</p>
+              <textarea id="ct-remarque" rows="4" maxlength="{{ longueur_max_remarque }}" placeholder="Votre remarque sur le projet de contrat…"></textarea>
+              <div class="ctc-carte-pied">
+                <button class="ctc-btn neutre" id="ct-remarque-envoyer" disabled>Envoyer ma remarque</button>
+              </div>
+              <div id="ct-remarque-msg" style="font-size:12.5px;line-height:1.6;margin-top:4px"></div>
+              {% endif %}
+
+              {% if remarques %}
+              <ul class="ctc-remarques">
+                {% for r in remarques %}
+                <li class="ctc-remarque{% if r.obsolete %} traitee{% endif %}">
+                  <div class="ctc-remarque-tete">
+                    <span class="ctc-remarque-date">{{ frappe.utils.format_datetime(r.date_remarque, "dd/MM/yyyy HH:mm") if r.date_remarque else "" }}</span>
+                    <span class="ctc-remarque-etat etat-{{ r.statut | replace(' ', '-') | lower }}">{{ r.statut }}</span>
+                  </div>
+                  <div class="ctc-remarque-texte">{{ r.remarque }}</div>
+                  {% if r.obsolete %}<div class="ctc-remarque-note">Une nouvelle version du contrat a été établie depuis cette remarque.</div>{% endif %}
+                  {% if r.reponse %}
+                  <div class="ctc-remarque-reponse"><b>Notre réponse :</b> {{ r.reponse }}</div>
+                  {% endif %}
+                </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if peut_deposer %}
+            <div class="ctc-carte">
+              <h3>{{ "Remplacer l'exemplaire signé" if deja_depose else "Déposer le contrat signé" }}</h3>
+              <ol class="ctc-etapes">
+                <li>Téléchargez le contrat et lisez-le.</li>
+                <li>Imprimez-le, signez-le, puis numérisez-le (ou signez le PDF électroniquement).</li>
+                <li>Déposez le fichier ci-dessous.</li>
+              </ol>
+
+              <div class="ctc-depot" id="ct-zone">
+                <div class="nom" id="ct-nom">Cliquez ou déposez votre fichier ici</div>
+                <div class="aide">PDF, JPG ou PNG — {{ taille_max_mo }} Mo maximum</div>
+                <input type="file" id="ct-fichier" accept="{{ extensions }}" hidden>
+              </div>
+
+              <div class="ctc-carte-pied">
+                <button class="ctc-btn primaire" id="ct-envoyer" disabled>Envoyer le contrat signé</button>
+              </div>
+              <div id="ct-msg" style="font-size:12.5px;line-height:1.6;margin-top:4px"></div>
+            </div>
+          {% endif %}
+
+          <div class="ctc-carte">
+            <h3>Une question ?</h3>
+            <div class="ctc-meta" style="flex-direction:column;gap:5px">
+              <span><b>{{ nous.raison_sociale }}</b></span>
+              {% if nous.email %}<span><a href="mailto:{{ nous.email }}">{{ nous.email }}</a></span>{% endif %}
+              {% if nous.telephone %}<span>{{ nous.telephone }}</span>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger'),
+      sidebar = document.getElementById('vdb-sidebar'),
+      overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+})();
+</script>
+
+<script>
+// Envoi d'une remarque. Volontairement séparé du dépôt du fichier signé : les deux gestes sont
+// indépendants, et l'un ne doit pas cesser de fonctionner parce que l'autre est absent de la page.
+(function () {
+  var champ = document.getElementById('ct-remarque');
+  if (!champ) return;
+  var bouton = document.getElementById('ct-remarque-envoyer'),
+      msg = document.getElementById('ct-remarque-msg');
+
+  function dire(texte, couleur) { msg.textContent = texte; msg.style.color = couleur || 'var(--vdb-muted)'; }
+  function messageErreur(j) {
+    try {
+      var msgs = JSON.parse(j._server_messages || '[]');
+      if (msgs.length) { var m = JSON.parse(msgs[0]); return m.message || "L'envoi n'a pas abouti."; }
+    } catch (e) {}
+    return "L'envoi n'a pas abouti. Réessayez.";
+  }
+
+  champ.addEventListener('input', function () { bouton.disabled = !champ.value.trim(); });
+
+  bouton.addEventListener('click', function () {
+    var texte = champ.value.trim();
+    if (!texte) return;
+    bouton.disabled = true;
+    dire('Envoi en cours…');
+    fetch('/api/method/contract_te.api.deposer_remarque', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify({ contrat: {{ contrat.name | tojson }}, remarque: texte }) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok && res.j.message) {
+          dire('Remarque transmise. Nos équipes en ont été informées.', '#15803d');
+          // Rechargement plutôt que mise à jour partielle : la remarque rejoint la liste, le
+          // compteur et l'état de la page changent — le serveur reste seul à décider de l'affichage.
+          setTimeout(function () { window.location.reload(); }, 900);
+          return;
+        }
+        dire(messageErreur(res.j), 'var(--vdb-error)');
+        bouton.disabled = false;
+      }).catch(function () {
+        dire("L'envoi n'a pas abouti. Réessayez.", 'var(--vdb-error)');
+        bouton.disabled = false;
+      });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var zone = document.getElementById('ct-zone');
+  if (!zone) return;
+  var input = document.getElementById('ct-fichier');
+  var nom = document.getElementById('ct-nom');
+  var bouton = document.getElementById('ct-envoyer');
+  var msg = document.getElementById('ct-msg');
+  var maxi = {{ taille_max_mo }} * 1024 * 1024;
+  var choisi = null;
+
+  function dire(texte, couleur) { msg.textContent = texte; msg.style.color = couleur || 'var(--vdb-muted)'; }
+
+  // Le message du serveur (format refusé, contrat qui n'attend plus de signature) est celui qui dit
+  // au client quoi corriger : on le préfère à un libellé générique quand il existe.
+  function messageErreur(j) {
+    try {
+      var msgs = JSON.parse(j._server_messages || '[]');
+      if (msgs.length) { var m = JSON.parse(msgs[0]); return m.message || "L'envoi n'a pas abouti."; }
+    } catch (e) {}
+    return "L'envoi n'a pas abouti. Réessayez.";
+  }
+
+  function retenir(fichier) {
+    if (!fichier) return;
+    if (fichier.size > maxi) { dire('Fichier trop volumineux (maximum {{ taille_max_mo }} Mo).', 'var(--vdb-error)'); return; }
+    choisi = fichier;
+    nom.textContent = fichier.name;
+    bouton.disabled = false;
+    dire('');
+  }
+
+  zone.addEventListener('click', function () { input.click(); });
+  input.addEventListener('change', function () { retenir(input.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (e) {
+    zone.addEventListener(e, function (ev) { ev.preventDefault(); zone.classList.add('survol'); });
+  });
+  ['dragleave', 'drop'].forEach(function (e) {
+    zone.addEventListener(e, function (ev) { ev.preventDefault(); zone.classList.remove('survol'); });
+  });
+  zone.addEventListener('drop', function (ev) { retenir(ev.dataTransfer.files[0]); });
+
+  bouton.addEventListener('click', function () {
+    if (!choisi) return;
+    bouton.disabled = true;
+    dire('Envoi en cours…');
+    var lecteur = new FileReader();
+    lecteur.onload = function () {
+      fetch('/api/method/contract_te.api.deposer_contrat_signe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+        body: JSON.stringify({ data: JSON.stringify({
+          contrat: {{ contrat.name | tojson }}, nom_fichier: choisi.name, contenu: lecteur.result
+        }) })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.j.message) {
+            bouton.disabled = false;
+            dire(messageErreur(res.j), 'var(--vdb-error)');
+            return;
+          }
+          dire('Contrat signé reçu. Merci — nos équipes vous confirmeront la signature.', 'var(--vdb-success)');
+          setTimeout(function () { window.location.reload(); }, 1400);
+        }).catch(function () {
+          bouton.disabled = false;
+          dire("Le serveur n'a pas répondu. Réessayez.", 'var(--vdb-error)');
+        });
+    };
+    lecteur.onerror = function () { bouton.disabled = false; dire('Le fichier n\'a pas pu être lu.', 'var(--vdb-error)'); };
+    lecteur.readAsDataURL(choisi);
+  });
+})();
+</script>
+{% endblock %}

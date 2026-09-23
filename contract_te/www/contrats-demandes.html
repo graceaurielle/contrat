@@ -28,6 +28,16 @@
 .ct-c-critique { background: #fee2e2; color: #b91c1c; }
 .ct-c-none { background: #eef1f8; color: #64748b; }
 .ct-yes { color: #15803d; font-weight: 700; } .ct-no { color: #94a3b8; }
+.ct-attente { display: flex; align-items: center; gap: 10px; padding: 12px 16px; margin-bottom: 16px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 13.5px; font-weight: 600; }
+.ct-attente .ct-n { display: inline-flex; min-width: 26px; height: 26px; align-items: center; justify-content: center; padding: 0 8px; border-radius: 999px; background: #1d4ed8; color: #fff; font-size: 12.5px; font-weight: 800; }
+.ct-e-soumise { background: #dbeafe; color: #1d4ed8; }
+.ct-e-brouillon { background: #eef1f8; color: #64748b; }
+.ct-e-prise { background: #e7f6ec; color: #15803d; }
+.ct-e-rejetee { background: #fee2e2; color: #b91c1c; }
+.ct-e-infos { background: #fef3c7; color: #b45309; }
+tr.ct-urgent td { background: #fbfdff; }
+.ct-take { display: inline-block; padding: 6px 12px; border-radius: 7px; background: linear-gradient(135deg,#24507e,#0f1c2c); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ct-table a.ct-take { color: #fff; }
 .ct-empty, #ct-noresult { padding: 30px; text-align: center; color: var(--vdb-muted); font-size: 13.5px; }
 #ct-noresult { display: none; }
 </style>
@@ -37,45 +47,62 @@
   <div class="vdb-main">
     <header class="vdb-header">
       <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      <h2>Demandes contractuelles</h2>
+      <h2>{{ "Mes demandes" if demandeur_seul else "Demandes contractuelles" }}</h2>
       <div class="vdb-header-right">
         <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
       </div>
     </header>
 
     <div class="vdb-content">
+      {# La file du juridique : ce qui attend une prise en charge est ce qui compte, le reste est
+         de l'historique — le dossier vivant est le contrat (cf. /contrats). #}
+      {% if a_traiter %}
+      <div class="ct-attente"><span class="ct-n">{{ a_traiter }}</span>
+        {{ "demande soumise attend une prise en charge." if a_traiter == 1 else "demandes soumises attendent une prise en charge." }}</div>
+      {% endif %}
+
       <div class="ct-toptools">
         <div class="ct-toolbar">
           <input type="text" id="ct-search" placeholder="Rechercher (référence, objet, tiers)…">
           <select id="ct-f-etat"><option value="">Tous les états</option>{% for e in etats %}<option>{{ e }}</option>{% endfor %}</select>
           <select id="ct-f-crit"><option value="">Toutes les criticités</option>{% for c in criticites %}<option>{{ c }}</option>{% endfor %}</select>
         </div>
-        <a href="/contrat-nouveau" class="ct-new">+ Nouvelle demande</a>
+        {% if peut_creer_demande %}<a href="/contrat-nouveau" class="ct-new">+ Nouvelle demande</a>{% endif %}
       </div>
 
       <div class="ct-card">
         {% if demandes %}
         <table class="ct-table">
-          <thead><tr><th>Référence</th><th>Objet</th><th>Tiers</th><th>État</th><th>Criticité</th><th>DD</th></tr></thead>
+          <thead><tr><th>Référence</th><th>Objet</th><th>Tiers</th><th>État</th><th>Criticité</th><th>Contrat</th><th></th></tr></thead>
           <tbody id="ct-rows">
             {% for d in demandes %}
             {% set crit = d.categorie_criticite or "" %}
             {% set cls = {"Faible":"ct-c-faible","Modérée":"ct-c-moderee","Élevée":"ct-c-elevee","Critique":"ct-c-critique"}.get(crit, "ct-c-none") %}
-            <tr data-etat="{{ d.workflow_state or '' }}" data-crit="{{ crit }}"
+            {% set etat = d.workflow_state or "" %}
+            {% set ecls = {"Soumise au Juridique":"ct-e-soumise","Brouillon":"ct-e-brouillon","Prise en charge":"ct-e-prise","Rejetée":"ct-e-rejetee","Informations complémentaires demandées":"ct-e-infos"}.get(etat, "ct-c-none") %}
+            <tr data-etat="{{ etat }}" data-crit="{{ crit }}"
+                {% if etat == etat_a_traiter %}class="ct-urgent"{% endif %}
                 data-search="{{ (d.name ~ ' ' ~ (d.objet or '') ~ ' ' ~ (d.tiers or '')) | lower }}">
               <td><a href="/demande?name={{ d.name }}">{{ d.name }}</a></td>
               <td>{{ d.objet or "—" }}</td>
               <td>{{ d.tiers or "—" }}</td>
-              <td>{{ d.workflow_state or "—" }}</td>
+              <td><span class="ct-badge {{ ecls }}">{{ etat or "—" }}</span></td>
               <td><span class="ct-badge {{ cls }}">{{ crit or "—" }}</span></td>
-              <td>{% if d.dd_requise %}<span class="ct-yes">Oui</span>{% else %}<span class="ct-no">Non</span>{% endif %}</td>
+              {# Le contrat est l'écran de travail : dès qu'il existe, c'est là qu'on envoie. #}
+              <td>{% if d.contrat %}<a href="/contrat?name={{ d.contrat }}">{{ d.contrat }}</a>
+                  <div style="color:var(--vdb-muted);font-size:11.5px;">{{ d.contrat_statut or "" }}</div>
+                  {% else %}<span class="ct-no">—</span>{% endif %}</td>
+              {# Prendre en charge mène à l'écran de composition (Phase 13) : c'est là que le
+                 juriste choisit la trame dont le contrat sera fait, avant que celui-ci n'existe. #}
+              <td>{% if peut_prendre_en_charge and etat == etat_a_traiter %}
+                  <a class="ct-take" href="/contrat-preparer?demande={{ d.name }}">Prendre en charge →</a>{% endif %}</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
         <div id="ct-noresult">Aucune demande ne correspond aux filtres.</div>
         {% else %}
-        <div class="ct-empty">Aucune demande enregistrée. <a href="/contrat-nouveau" style="color:var(--vdb-accent);font-weight:600;">Créer la première →</a></div>
+        <div class="ct-empty">Aucune demande enregistrée.{% if peut_creer_demande %} <a href="/contrat-nouveau" style="color:var(--vdb-accent);font-weight:600;">Créer la première →</a>{% endif %}</div>
         {% endif %}
       </div>
     </div>
@@ -102,6 +129,7 @@
     if (noresult) noresult.style.display = (visible === 0 && rows.length) ? 'block' : 'none';
   }
   [search, fEtat, fCrit].forEach(function (el) { if (el) { el.addEventListener('input', apply); el.addEventListener('change', apply); } });
+
 })();
 </script>
 {% endblock %}

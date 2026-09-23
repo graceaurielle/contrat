@@ -83,7 +83,9 @@
         <div class="ct-todo-card" data-etape="{{ a.name }}">
           <div class="ct-todo-top">
             <div>
-              <div class="ct-todo-ref"><a href="/demande?name={{ a.contract_request }}">{{ a.contract_request }}</a></div>
+              {# Le lien mène au contrat : c'est le texte rédigé que le valideur doit lire avant
+                 de trancher, la demande d'origine n'en est plus que l'exposé du besoin. #}
+              <div class="ct-todo-ref"><a href="/contrat?name={{ a.contrat }}">{{ a.contrat }}</a></div>
               <div class="ct-todo-objet">{{ a.objet or "—" }}</div>
               <div class="ct-todo-meta">
                 {{ a.tiers or "Tiers non renseigné" }} · Étape {{ a.ordre }} :
@@ -96,7 +98,7 @@
           <div class="ct-decision">
             <textarea placeholder="Argumentaire — obligatoire pour des réserves ou un refus"></textarea>
             <div class="ct-decision-hint">
-              Votre décision est horodatée et signée à votre nom. Un refus rejette la demande et clôt
+              Votre décision est horodatée et signée à votre nom. Un refus rejette le contrat et clôt
               les étapes restantes.
             </div>
             <div class="ct-btns">
@@ -118,20 +120,20 @@
       {% if suivi %}
       <div class="ct-section-title">Suivi des circuits</div>
       <div class="ct-toolbar">
-        <input type="text" id="ct-search" placeholder="Rechercher (demande, objet, étape, décideur)…">
+        <input type="text" id="ct-search" placeholder="Rechercher (contrat, objet, étape, décideur)…">
         <select id="ct-f-statut"><option value="">Tous les statuts</option>{% for s in statuts %}<option>{{ s }}</option>{% endfor %}</select>
       </div>
       <div class="ct-card">
         <table class="ct-table">
           <thead><tr>
-            <th>Demande</th><th>Objet</th><th>Étape</th><th>Rôle</th>
+            <th>Contrat</th><th>Objet</th><th>Étape</th><th>Rôle</th>
             <th>Statut</th><th>Décideur</th><th>Date</th>
           </tr></thead>
           <tbody id="ct-rows">
             {% for a in suivi %}
             <tr data-statut="{{ a.statut or '' }}"
-                data-search="{{ (a.contract_request ~ ' ' ~ (a.objet or '') ~ ' ' ~ (a.etape or '') ~ ' ' ~ (a.decideur or '')) | lower }}">
-              <td><a href="/demande?name={{ a.contract_request }}">{{ a.contract_request }}</a></td>
+                data-search="{{ ((a.contrat or '') ~ ' ' ~ (a.objet or '') ~ ' ' ~ (a.etape or '') ~ ' ' ~ (a.decideur or '')) | lower }}">
+              <td><a href="/contrat?name={{ a.contrat }}">{{ a.contrat }}</a></td>
               <td>{{ a.objet or "—" }}</td>
               <td>{{ a.ordre }}. {{ a.etape }}</td>
               <td>{{ a.role }}</td>
@@ -189,7 +191,7 @@
         texte.focus();
         return;
       }
-      if (avis === 'Refuser' && !window.confirm("Refuser cette étape rejette la demande. Confirmer ?")) return;
+      if (avis === 'Refuser' && !window.confirm("Refuser cette étape rejette le contrat. Confirmer ?")) return;
 
       err.style.display = 'none';
       var libelle = btn.textContent;
@@ -211,7 +213,7 @@
           return;
         }
         // La décision déplace l'étape suivante dans « À traiter » (parfois pour cet utilisateur) et
-        // change l'état de la demande : on recharge plutôt que de rafistoler la liste.
+        // change l'état du contrat : on recharge plutôt que de rafistoler la liste.
         window.location.reload();
       }).catch(function () {
         btn.textContent = libelle;

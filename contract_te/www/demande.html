@@ -16,12 +16,11 @@
 .ct-head-ref { font-size: 13px; color: var(--vdb-muted); font-weight: 600; }
 .ct-head-title { font-size: 22px; font-weight: 700; color: var(--vdb-navy); letter-spacing: -.02em; margin-top: 2px; }
 .ct-head-sub { font-size: 13px; color: var(--vdb-muted); margin-top: 6px; }
-.ct-head-sub a { color: var(--vdb-accent); font-weight: 600; }
 .ct-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; }
 
 /* Stepper (défilement horizontal si étroit) */
 .ct-stepper-wrap { overflow-x: auto; margin: 24px -4px 4px; }
-.ct-stepper { display: flex; min-width: 640px; padding: 0 4px; }
+.ct-stepper { display: flex; min-width: 420px; padding: 0 4px; }
 .ct-step { flex: 1; text-align: center; position: relative; }
 .ct-step::before { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 3px; background: var(--vdb-border); z-index: 0; }
 .ct-step:first-child::before { display: none; }
@@ -34,34 +33,54 @@
 .ct-exceptionnel { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; }
 .ct-exceptionnel.rej { background: #fee2e2; border: 1px solid #fecaca; color: #b91c1c; }
 .ct-exceptionnel.info { background: #fff4ed; border: 1px solid #fed7aa; color: #c2410c; }
+.ct-exceptionnel.attente { background: #fef3c7; border: 1px solid #fde68a; color: #b45309; }
+.ct-motif { margin-top: 10px; font-weight: 400; color: #78350f; white-space: pre-wrap; }
+.ct-motif-meta { margin-top: 6px; font-size: 12px; font-weight: 400; color: #a16207; }
+.ct-motif-saisie { width: 100%; margin-top: 10px; }
+.ct-motif-saisie textarea { width: 100%; min-height: 80px; border: 1px solid #d8dee9; border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 13px; resize: vertical; }
+.ct-motif-saisie .ct-motif-aide { font-size: 12px; color: #64748b; margin: 6px 0 0; }
+
+/* Renvoi vers le contrat : c'est là que le dossier se joue une fois pris en charge. */
+.ct-relais { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+             margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+             background: #f2f7ff; border: 1px solid #d6e4fb; }
+.ct-relais-txt { font-size: 13px; color: #1e3a5f; }
+.ct-relais-txt b { color: var(--vdb-navy); }
+.ct-relais-lien { background: var(--vdb-navy); color: #fff; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ct-relais-lien:hover { opacity: .9; color: #fff; }
 
 .ct-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; align-items: start; }
 @media (max-width: 900px) { .ct-grid { grid-template-columns: 1fr; } }
 .ct-card { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 20px 22px; margin-bottom: 22px; }
 .ct-card-title { font-size: 15px; font-weight: 700; color: var(--vdb-navy); margin-bottom: 16px; }
+.ct-card-note { font-size: 12px; color: var(--vdb-muted); margin: -10px 0 14px; }
 
-/* Timeline circuit */
-.ct-timeline { position: relative; padding-left: 22px; }
-.ct-timeline::before { content: ""; position: absolute; left: 6px; top: 4px; bottom: 4px; width: 2px; background: var(--vdb-border); }
-.ct-tl-item { position: relative; padding-bottom: 18px; }
-.ct-tl-item:last-child { padding-bottom: 0; }
-.ct-tl-dot { position: absolute; left: -22px; top: 2px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid #fff; background: #cbd5e1; }
-.ct-tl-dot.ok { background: #16a34a; } .ct-tl-dot.ko { background: #dc2626; }
-.ct-tl-dot.cur { background: #0f1c2c; } .ct-tl-dot.wait { background: #cbd5e1; } .ct-tl-dot.skip { background: #e2e8f0; }
-.ct-tl-etape { font-size: 13.5px; font-weight: 700; color: var(--vdb-navy); }
-.ct-tl-meta { font-size: 12px; color: var(--vdb-muted); margin-top: 2px; }
-.ct-tl-arg { font-size: 12.5px; color: var(--vdb-text); margin-top: 5px; background: #f7f9fc; border-radius: 6px; padding: 7px 10px; }
-.ct-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-.ct-pill.ok { background: #dcfce7; color: #15803d; } .ct-pill.ko { background: #fee2e2; color: #b91c1c; }
-.ct-pill.cur { background: #e2e8f0; color: #0f1c2c; } .ct-pill.wait { background: #eef1f8; color: #64748b; } .ct-pill.skip { background: #f1f5f9; color: #94a3b8; }
+/* Éclairage due diligence : lisible d'un coup d'œil, mais visuellement en retrait — c'est un
+   renseignement sur le tiers, pas un verrou du dossier. */
+.ct-eclairage { border-left: 3px solid #7c3aed; }
+.ct-ecl-item { padding: 10px 0; border-top: 1px solid var(--vdb-border); }
+.ct-ecl-item:first-of-type { border-top: 0; }
+.ct-ecl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ct-ecl-dossier { font-weight: 600; font-size: 13px; }
+.ct-ecl-dec { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: #ede9fe; color: #5b21b6; white-space: nowrap; }
+.ct-ecl-go { background: #dcfce7; color: #166534; }
+.ct-ecl-no-go { background: #fee2e2; color: #991b1b; }
+.ct-ecl-go-sous-réserve { background: #fef3c7; color: #92400e; }
+.ct-ecl-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px;
+  font-size: 12px; color: var(--vdb-muted); }
+.ct-reserves { margin-top: 7px; padding: 8px 10px; border-radius: 6px; background: var(--vdb-soft, #f8fafc);
+  font-size: 12px; line-height: 1.5; }
 
-.ct-info-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #eef1f8; font-size: 13px; }
+.ct-info-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eef1f8; font-size: 13px; }
 .ct-info-row:last-child { border-bottom: none; }
 .ct-info-k { color: var(--vdb-muted); } .ct-info-v { font-weight: 600; text-align: right; }
+.ct-besoin { font-size: 13.5px; line-height: 1.65; color: var(--vdb-text); white-space: pre-wrap; }
 .ct-crit-item { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0; border-bottom: 1px dashed #eef1f8; }
 .ct-crit-item:last-child { border-bottom: none; }
 .ct-crit-pts { font-weight: 700; color: var(--vdb-navy); }
 .ct-empty { padding: 16px; text-align: center; color: var(--vdb-muted); font-size: 13px; }
+.ct-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .ct-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eef1f8; color: #475569; }
 
 /* Barre d'actions de workflow */
@@ -73,15 +92,6 @@
 .ct-act.danger:hover { background: #fee2e2; opacity: 1; }
 .ct-act[disabled] { opacity: .5; cursor: not-allowed; }
 .ct-act-err { width: 100%; font-size: 13px; color: #b91c1c; background: #fee2e2; border: 1px solid #fecaca; border-radius: 8px; padding: 9px 12px; }
-
-/* Panneau de décision du valideur (rendu uniquement si l'étape active lui revient) */
-.ct-decision { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--vdb-border); }
-.ct-decision-titre { font-size: 13px; font-weight: 700; color: var(--vdb-navy); margin-bottom: 10px; }
-.ct-decision textarea { width: 100%; min-height: 62px; padding: 10px 12px; border: 1px solid var(--vdb-border); border-radius: 8px; font-size: 13px; font-family: inherit; resize: vertical; background: #fff; }
-.ct-decision-hint { font-size: 11.5px; color: var(--vdb-muted); margin: 6px 2px 10px; }
-.ct-btns { display: flex; flex-wrap: wrap; gap: 10px; }
-.ct-act.soft { background: #fff; border-color: var(--vdb-border); color: #b45309; }
-.ct-act.soft:hover { background: #fff8ed; opacity: 1; }
 </style>
 
 <div class="vdb-layout">
@@ -89,7 +99,7 @@
   <div class="vdb-main">
     <header class="vdb-header">
       <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      <h2>Détail de la demande</h2>
+      <h2>Fiche de besoin</h2>
       <div class="vdb-header-right">
         <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
       </div>
@@ -104,8 +114,7 @@
             <div class="ct-head-ref">{{ cr.name }}</div>
             <div class="ct-head-title">{{ cr.objet or "—" }}</div>
             <div class="ct-head-sub">
-              {{ cr.tiers or "Tiers non renseigné" }}
-              {% if contrat_lie %} · Contrat : <a href="/contrat?name={{ contrat_lie }}">{{ contrat_lie }}</a>{% endif %}
+              {{ cr.tiers or "Tiers non renseigné" }} · Demandé par {{ cr.demandeur or "—" }}
             </div>
           </div>
           <span class="ct-badge" style="background: {{ criticite_color }};">Criticité : {{ criticite or "—" }}</span>
@@ -122,9 +131,33 @@
           </div>
         </div>
         {% if exceptionnel == 'Rejetée' %}
-        <div class="ct-exceptionnel rej">⛔ Demande rejetée</div>
+        <div class="ct-exceptionnel rej">⛔ Demande rejetée par le juridique</div>
+        {% elif etat_infos %}
+        {# Le juridique a rendu la main au demandeur : la demande n'avance plus tant qu'elle n'est
+           pas complétée, et le motif dit exactement ce qui manque. #}
+        <div class="ct-exceptionnel attente">
+          ⏳ Le service juridique attend des informations complémentaires avant d'instruire.
+          {% if motif_infos %}
+          <div class="ct-motif">{{ motif_infos.motif }}</div>
+          <div class="ct-motif-meta">Demandé par {{ motif_infos.auteur }} le {{ motif_infos.date }}</div>
+          {% endif %}
+        </div>
         {% elif exceptionnel %}
-        <div class="ct-exceptionnel info">ⓘ {{ exceptionnel }}</div>
+        <div class="ct-exceptionnel info">ⓘ État hérité : {{ exceptionnel }}</div>
+        {% endif %}
+
+        {# Une fois la demande prise en charge, le dossier vit sur le contrat : la fiche de besoin
+           n'est plus qu'un point de départ, et la page le dit au lieu de laisser l'utilisateur le
+           deviner (§12.4). #}
+        {% if contrat_lie %}
+        <div class="ct-relais">
+          <div class="ct-relais-txt">
+            Cette demande est prise en charge : le dossier se poursuit sur le contrat
+            <b>{{ contrat_lie }}</b>{% if contrat_statut %} — actuellement « {{ contrat_statut }} »{% endif %}.
+            C'est là que se jouent la Due Diligence, la rédaction, la validation et la signature.
+          </div>
+          <a href="/contrat?name={{ contrat_lie }}" class="ct-relais-lien">Ouvrir le contrat →</a>
+        </div>
         {% endif %}
 
         {# Actions de workflow : seules celles réellement ouvertes au rôle de l'utilisateur dans
@@ -134,72 +167,78 @@
           <span class="ct-actions-label">Actions</span>
           <div id="ct-actions-btns" style="display:flex;flex-wrap:wrap;gap:10px;">
             {% for t in transitions %}
+            {# La prise en charge ne s'applique plus d'un clic : depuis la Phase 13 elle passe par
+               l'écran de composition, où le juriste choisit la trame dont le contrat sera fait.
+               C'est cet écran qui rejoue la transition (api.prendre_en_charge). #}
+            {% if t.action == "Prendre en charge" %}
+            <a class="ct-act" href="/contrat-preparer?demande={{ cr.name }}">{{ t.action }} →</a>
+            {% else %}
             <button type="button" class="ct-act{% if t.danger %} danger{% endif %}"
                     data-action="{{ t.action }}">{{ t.action }}</button>
+            {% endif %}
             {% endfor %}
+          </div>
+          {# Le renvoi pour complément se fait en deux temps : le bouton ouvre cette zone, un
+             second clic envoie. Sans motif, le demandeur ne saurait pas quoi corriger — le serveur
+             le refuse d'ailleurs (api.avancer_demande). #}
+          <div class="ct-motif-saisie" id="ct-motif-bloc" hidden>
+            <textarea id="ct-motif" placeholder="Ce qui manque au dossier pour pouvoir l'instruire…"></textarea>
+            <p class="ct-motif-aide">Ce texte est adressé au demandeur et reste au dossier.</p>
           </div>
           <div class="ct-act-err" id="ct-act-err" style="display:none;"></div>
         </div>
 
-        {# Bascule vers le contrat (Phase 9) : bouton distinct de la barre de workflow ci-dessus —
-           ce n'est pas une transition de la demande, c'est la naissance d'un autre objet. N'est
-           rendu que si l'état le permet et qu'aucun contrat n'est encore lié (cf. demande.py). #}
+        {# Reprise de la fiche de besoin (Phase 17) : le contract manager et le manager juridique
+           corrigent une demande même déjà soumise, sur le formulaire de dépôt lui-même — mêmes
+           champs, même écran, la catégorie de contrat en moins. #}
+        {% if peut_modifier_demande %}
+        <div class="ct-actions" id="ct-modif-bar">
+          <span class="ct-actions-label">Fiche de besoin</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="ct-act" href="/contrat-nouveau?demande={{ cr.name }}">Modifier la demande →</a>
+          </div>
+        </div>
+        {% endif %}
+
+        {# Rattrapage : la prise en charge crée le contrat d'elle-même, ce lien ne sert qu'aux
+           demandes prises en charge restées sans contrat (cf. demande.py). Il mène au même écran
+           de composition que la prise en charge — un contrat rattrapé se compose comme un autre. #}
         {% if peut_generer_contrat %}
         <div class="ct-actions" id="ct-gen-contrat-bar">
           <span class="ct-actions-label">Contrat</span>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button type="button" class="ct-act" id="ct-gen-contrat-btn">Générer le contrat</button>
+            <a class="ct-act" href="/contrat-preparer?demande={{ cr.name }}">Composer le contrat →</a>
           </div>
-          <div class="ct-act-err" id="ct-gen-contrat-err" style="display:none;"></div>
         </div>
         {% endif %}
       </div>
 
       <div class="ct-grid">
         <div class="ct-card">
-          <div class="ct-card-title">Circuit de validation</div>
-          {% if approvals %}
-          <div class="ct-timeline">
-            {% for a in approvals %}
-            <div class="ct-tl-item">
-              <span class="ct-tl-dot {{ a.pill }}"></span>
-              <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-                <span class="ct-tl-etape">{{ a.ordre }}. {{ a.etape }}</span>
-                <span class="ct-pill {{ a.pill }}">{{ a.statut }}</span>
-              </div>
-              <div class="ct-tl-meta">
-                Rôle : {{ a.role }}{% if a.decideur %} · Décidé par {{ a.decideur }}{% endif %}
-                {% if a.date_decision %} · {{ a.date_decision }}{% endif %}
-              </div>
-              {% if a.argumentaire %}<div class="ct-tl-arg">{{ a.argumentaire }}</div>{% endif %}
-            </div>
-            {% endfor %}
-          </div>
+          <div class="ct-card-title">Le besoin exprimé</div>
+          <div class="ct-card-note">Tel que déclaré par le demandeur. Figé dès la soumission au juridique.</div>
+          {% if cr.description_besoin %}
+          <div class="ct-besoin">{{ cr.description_besoin }}</div>
           {% else %}
-          <div class="ct-empty">Le circuit de validation n'est pas encore généré (il l'est à l'entrée en « En validation »).</div>
+          <div class="ct-empty">Aucune description du besoin n'a été fournie.</div>
           {% endif %}
 
-          {# Décision rendue ici même quand l'utilisateur est le valideur de l'étape active : sans
-             cela, le circuit ne se dénouait qu'au Desk et « Transmettre à la signature » restait
-             indéfiniment bloqué par le verrou de ContractRequest._verrou_circuit_validation. #}
-          {% if ma_validation %}
-          <div class="ct-decision">
-            <div class="ct-decision-titre">Votre décision — étape {{ ma_validation.ordre }} : {{ ma_validation.etape }}</div>
-            <textarea id="ct-argumentaire" placeholder="Argumentaire — obligatoire pour des réserves ou un refus"></textarea>
-            <div class="ct-decision-hint">Horodatée et signée à votre nom. Un refus rejette la demande et clôt les étapes restantes.</div>
-            <div class="ct-btns" id="ct-decision-btns" data-etape="{{ ma_validation.name }}">
-              <button type="button" class="ct-act" data-avis="Valider">Valider</button>
-              <button type="button" class="ct-act soft" data-avis="Valider sous réserves">Valider sous réserves</button>
-              <button type="button" class="ct-act danger" data-avis="Refuser">Refuser</button>
-            </div>
-            <div class="ct-act-err" id="ct-decision-err" style="display:none;margin-top:10px;"></div>
+          <div style="margin-top:18px;">
+            <div class="ct-info-row"><span class="ct-info-k">Catégorie</span><span class="ct-info-v">{{ cr.categorie_contrat or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Montant estimé</span><span class="ct-info-v">{{ montant_fmt }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Durée souhaitée</span><span class="ct-info-v">{% if cr.duree_mois %}{{ cr.duree_mois }} mois{% else %}—{% endif %}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Début souhaité</span><span class="ct-info-v">{{ cr.date_debut_souhaitee or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Fin souhaitée</span><span class="ct-info-v">{{ cr.date_fin_souhaitee or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Urgence</span><span class="ct-info-v">{{ cr.niveau_urgence or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Criticité métier</span><span class="ct-info-v">{{ cr.criticite_metier or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Impact opérationnel</span><span class="ct-info-v">{{ cr.impact_operationnel or "—" }}</span></div>
           </div>
-          {% endif %}
         </div>
 
         <div>
           <div class="ct-card">
             <div class="ct-card-title">Criticité ({{ score_criticite }}/100)</div>
+            <div class="ct-card-note">Calculée sur cette fiche, puis reportée sur le contrat — c'est elle qui détermine le circuit de validation.</div>
             {% if criteres_appliques %}
               {% for c in criteres_appliques %}
               <div class="ct-crit-item"><span>{{ c.libelle }}</span><span class="ct-crit-pts">+{{ c.points }}</span></div>
@@ -210,39 +249,48 @@
           </div>
 
           <div class="ct-card">
-            <div class="ct-card-title">Informations clés</div>
-            <div class="ct-info-row"><span class="ct-info-k">État</span><span class="ct-info-v">{{ etat }}</span></div>
-            <div class="ct-info-row"><span class="ct-info-k">Catégorie</span><span class="ct-info-v">{{ cr.categorie_contrat or "—" }}</span></div>
-            <div class="ct-info-row"><span class="ct-info-k">Montant</span><span class="ct-info-v">{{ montant_fmt }}</span></div>
-            <div class="ct-info-row"><span class="ct-info-k">DD requise</span><span class="ct-info-v">{{ "Oui" if dd_requise else "Non" }}</span></div>
-            {% if dd_requise %}
-            <div class="ct-info-row"><span class="ct-info-k">Décision DD</span><span class="ct-info-v">{{ dd_decision or "En cours" }}</span></div>
-            <div class="ct-info-row"><span class="ct-info-k">Score résiduel DD</span><span class="ct-info-v">{{ dd_score if dd_score is not none else "—" }}</span></div>
-            {% endif %}
+            <div class="ct-card-title">Données et conformité</div>
+            <div class="ct-info-row"><span class="ct-info-k">Pays d'hébergement</span><span class="ct-info-v">{{ cr.pays_hebergement or "—" }}</span></div>
+            <div class="ct-info-row"><span class="ct-info-k">Transferts internationaux</span><span class="ct-info-v">{{ "Oui" if cr.transferts_internationaux else "Non" }}</span></div>
+            <div class="ct-info-row">
+              <span class="ct-info-k">Catégories de données</span>
+              <span class="ct-info-v"><span class="ct-tags">
+                {% for c in categories_donnees %}<span class="ct-tag">{{ c }}</span>{% else %}—{% endfor %}
+              </span></span>
+            </div>
+            <div class="ct-info-row">
+              <span class="ct-info-k">Réglementations</span>
+              <span class="ct-info-v"><span class="ct-tags">
+                {% for r in reglementations %}<span class="ct-tag">{{ r }}</span>{% else %}—{% endfor %}
+              </span></span>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div class="ct-card">
-        <div class="ct-card-title">Clauses imposées</div>
-        {% if clauses %}
-        <table style="width:100%;border-collapse:collapse;font-size:13px;">
-          <thead><tr>
-            <th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--vdb-border);font-size:11px;text-transform:uppercase;color:var(--vdb-muted);">Clause</th>
-            <th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--vdb-border);font-size:11px;text-transform:uppercase;color:var(--vdb-muted);">Origine</th>
-            <th style="text-align:left;padding:8px 10px;border-bottom:1px solid var(--vdb-border);font-size:11px;text-transform:uppercase;color:var(--vdb-muted);">Obligatoire</th>
-          </tr></thead>
-          <tbody>
-            {% for c in clauses %}
-            <tr>
-              <td style="padding:10px;border-bottom:1px solid #eef1f8;">{{ c.clause or "—" }}</td>
-              <td style="padding:10px;border-bottom:1px solid #eef1f8;"><span class="ct-tag">{{ c.origine or "—" }}</span></td>
-              <td style="padding:10px;border-bottom:1px solid #eef1f8;">{{ "Oui" if c.obligatoire else "Non" }}</td>
-            </tr>
+          {# Éclairage due diligence — hors du contrat, et volontairement en dernier : c'est une
+             information sur le cocontractant, pas une étape du dossier. Elle n'existe que si l'app
+             due_diligence est installée et qu'un dossier clôturé porte sur ce tiers. #}
+          {% if eclairage_dd %}
+          <div class="ct-card ct-eclairage">
+            <div class="ct-card-title">Éclairage due diligence</div>
+            <div class="ct-card-note">Ce cocontractant a déjà été instruit par la conformité. Aide à l'instruction : rien ici ne conditionne l'avancement du contrat.</div>
+            {% for d in eclairage_dd %}
+            <div class="ct-ecl-item">
+              <div class="ct-ecl-head">
+                <span class="ct-ecl-dossier">{{ d.name }}</span>
+                <span class="ct-ecl-dec ct-ecl-{{ (d.decision or '')|replace(' ', '-')|lower }}">{{ d.decision or "—" }}</span>
+              </div>
+              <div class="ct-ecl-meta">
+                <span>{{ d.dd_type or "Type non précisé" }}</span>
+                <span>Risque : {{ d.categorie_risque or "—" }}</span>
+                <span>Score : {{ d.score_residuel if d.score_residuel is not none else "—" }}</span>
+                {% if d.date_decision %}<span>Clôturé le {{ frappe.utils.formatdate(d.date_decision) }}</span>{% endif %}
+              </div>
+              {% if d.reserves %}<div class="ct-reserves"><b>Réserves :</b> {{ d.reserves }}</div>{% endif %}
+            </div>
             {% endfor %}
-          </tbody>
-        </table>
-        {% else %}<div class="ct-empty">Aucune clause imposée.</div>{% endif %}
+          </div>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>
@@ -264,12 +312,15 @@
   var barre = document.getElementById('ct-actions'),
       zoneBtns = document.getElementById('ct-actions-btns'),
       err = document.getElementById('ct-act-err'),
+      blocMotif = document.getElementById('ct-motif-bloc'),
+      champMotif = document.getElementById('ct-motif'),
+      ACTION_INFOS = {{ action_infos | tojson }},
       demande = {{ cr.name | tojson }};
   if (!barre || !zoneBtns) return;
 
   // Frappe renvoie ses erreurs métier (frappe.throw) dans _server_messages, une liste de chaînes
   // JSON ; on en extrait le message pour ne pas afficher un « erreur serveur » opaque à la place
-  // du vrai motif (« Due Diligence en cours », « Validation incomplète »…).
+  // du vrai motif (« Qualification des données incomplète »…).
   function messageErreur(j, defaut) {
     try {
       var msgs = JSON.parse(j._server_messages || '[]');
@@ -287,6 +338,25 @@
     if (!btn || btn.disabled) return;
 
     err.style.display = 'none';
+
+    // Renvoi pour complément : premier clic = ouvrir la saisie, second = envoyer. La zone reste
+    // ouverte tant que le motif est vide, plutôt que de partir au serveur pour se faire refuser.
+    var motif = null;
+    if (btn.dataset.action === ACTION_INFOS) {
+      if (blocMotif.hidden) {
+        blocMotif.hidden = false;
+        champMotif.focus();
+        return;
+      }
+      motif = champMotif.value.trim();
+      if (!motif) {
+        champMotif.focus();
+        err.textContent = "Précisez les informations que le demandeur doit compléter.";
+        err.style.display = 'block';
+        return;
+      }
+    }
+
     verrouiller(true);
     var libelle = btn.textContent;
     btn.textContent = 'En cours…';
@@ -294,7 +364,7 @@
     fetch('/api/method/contract_te.api.avancer_demande', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
-      body: JSON.stringify({ data: JSON.stringify({ name: demande, action: btn.dataset.action }) })
+      body: JSON.stringify({ data: JSON.stringify({ name: demande, action: btn.dataset.action, motif: motif }) })
     }).then(function (r) {
       return r.json().then(function (j) { return { ok: r.ok, j: j }; });
     }).then(function (res) {
@@ -305,8 +375,12 @@
         err.style.display = 'block';
         return;
       }
-      // L'état, le stepper, le circuit de validation et la criticité changent tous en même temps :
-      // on recharge plutôt que de rafistoler la page morceau par morceau.
+      // Une prise en charge fait naître le contrat : on emmène directement le juriste sur l'écran
+      // où il va effectivement travailler, plutôt que de le laisser sur une fiche devenue passive.
+      if (res.j.message.contrat) {
+        window.location.href = '/contrat?name=' + encodeURIComponent(res.j.message.contrat);
+        return;
+      }
       window.location.reload();
     }).catch(function () {
       btn.textContent = libelle;
@@ -317,111 +391,5 @@
   });
 })();
 
-// ── Génération du contrat (Phase 9) ─────────────────────────────────────────────
-(function () {
-  var btn = document.getElementById('ct-gen-contrat-btn');
-  if (!btn) return;
-  var err = document.getElementById('ct-gen-contrat-err'),
-      demande = {{ cr.name | tojson }};
-
-  function messageErreur(j, defaut) {
-    try {
-      var msgs = JSON.parse(j._server_messages || '[]');
-      if (msgs.length) { var m = JSON.parse(msgs[0]); return m.message || defaut; }
-    } catch (e) {}
-    return (j && j.exc_type === 'PermissionError') ? "Vous n'êtes pas autorisé à générer ce contrat." : defaut;
-  }
-
-  btn.addEventListener('click', function () {
-    if (btn.disabled) return;
-    err.style.display = 'none';
-    btn.disabled = true;
-    var libelle = btn.textContent;
-    btn.textContent = 'Génération…';
-
-    fetch('/api/method/contract_te.api.generer_contrat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
-      body: JSON.stringify({ data: JSON.stringify({ name: demande }) })
-    }).then(function (r) {
-      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
-    }).then(function (res) {
-      if (!res.ok || !res.j.message) {
-        btn.textContent = libelle;
-        btn.disabled = false;
-        err.textContent = messageErreur(res.j, "Le contrat n'a pas pu être généré.");
-        err.style.display = 'block';
-        return;
-      }
-      // Le contrat existe désormais : direction sa fiche, où tout est déjà prêt à l'affichage.
-      window.location.href = '/contrat?name=' + encodeURIComponent(res.j.message.name);
-    }).catch(function () {
-      btn.textContent = libelle;
-      btn.disabled = false;
-      err.textContent = "Le serveur n'a pas répondu. Réessayez.";
-      err.style.display = 'block';
-    });
-  });
-})();
-
-// ── Décision du valideur sur l'étape active ────────────────────────────────────
-(function () {
-  var zone = document.getElementById('ct-decision-btns');
-  if (!zone) return;
-  var err = document.getElementById('ct-decision-err'),
-      texte = document.getElementById('ct-argumentaire'),
-      etape = zone.dataset.etape;
-
-  function messageErreur(j, defaut) {
-    try {
-      var msgs = JSON.parse(j._server_messages || '[]');
-      if (msgs.length) { var m = JSON.parse(msgs[0]); return m.message || defaut; }
-    } catch (e) {}
-    return (j && j.exc_type === 'PermissionError') ? "Vous n'êtes pas autorisé à rendre cette décision." : defaut;
-  }
-
-  zone.addEventListener('click', function (ev) {
-    var btn = ev.target.closest('button[data-avis]');
-    if (!btn || btn.disabled) return;
-
-    var avis = btn.dataset.avis, argumentaire = (texte.value || '').trim();
-    // Même règle que ContractApproval.validate() : contrôlée ici pour éviter un aller-retour sur
-    // une omission que l'utilisateur corrige en deux secondes.
-    if (avis !== 'Valider' && !argumentaire) {
-      err.textContent = "Un argumentaire est obligatoire pour « " + avis + " ».";
-      err.style.display = 'block';
-      texte.focus();
-      return;
-    }
-    if (avis === 'Refuser' && !window.confirm("Refuser cette étape rejette la demande. Confirmer ?")) return;
-
-    err.style.display = 'none';
-    var libelle = btn.textContent, boutons = Array.prototype.slice.call(zone.querySelectorAll('button'));
-    boutons.forEach(function (b) { b.disabled = true; });
-    btn.textContent = 'En cours…';
-
-    fetch('/api/method/contract_te.api.rendre_decision', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
-      body: JSON.stringify({ data: JSON.stringify({ name: etape, avis: avis, argumentaire: argumentaire }) })
-    }).then(function (r) {
-      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
-    }).then(function (res) {
-      if (!res.ok || !res.j.message) {
-        btn.textContent = libelle;
-        boutons.forEach(function (b) { b.disabled = false; });
-        err.textContent = messageErreur(res.j, "La décision n'a pas pu être enregistrée.");
-        err.style.display = 'block';
-        return;
-      }
-      window.location.reload();
-    }).catch(function () {
-      btn.textContent = libelle;
-      boutons.forEach(function (b) { b.disabled = false; });
-      err.textContent = "Le serveur n'a pas répondu. Réessayez.";
-      err.style.display = 'block';
-    });
-  });
-})();
 </script>
 {% endblock %}

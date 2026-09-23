@@ -41,10 +41,29 @@
 .ct-ok { display: none; margin-top: 8px; font-size: 12.5px; color: #15803d; font-weight: 600; }
 .ct-tiers-row { display: flex; gap: 10px; margin-bottom: 8px; }
 .ct-tiers-search { flex: 1; }
+.ct-combo-list { list-style: none; margin: 0; padding: 4px; max-height: 210px; overflow-y: auto; border: 1px solid var(--vdb-border); border-radius: 8px; background: #fff; }
+.ct-combo-item { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 6px; font-size: 13.5px; color: var(--vdb-text); cursor: pointer; }
+.ct-combo-item:hover { background: #eef1f8; }
+.ct-combo-item.actif { background: #e2e7f3; }
+.ct-combo-item.on { background: var(--vdb-navy); color: #fff; font-weight: 600; }
+.ct-combo-item.attente { opacity: .55; cursor: progress; }
+.ct-combo-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; white-space: nowrap; }
+.ct-combo-item.on .ct-combo-tag { background: rgba(255,255,255,.22); color: #fff; }
+.ct-choix { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--vdb-navy); border-radius: 8px; background: #f4f6fb; font-size: 14px; color: var(--vdb-text); }
+.ct-choix strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vdb-navy); }
+.ct-choix-x { flex-shrink: 0; width: 24px; height: 24px; border: none; border-radius: 999px; background: #e2e7f3; color: var(--vdb-navy); font-size: 12px; line-height: 1; cursor: pointer; }
+.ct-choix-x:hover { background: var(--vdb-navy); color: #fff; }
+/* `display: flex` d'un style d'auteur l'emporte sur la règle [hidden] de la feuille du navigateur :
+   sans ces lignes, masquer un item filtré ou le rappel du choix n'a aucun effet visible. */
+.ct-combo-item[hidden], .ct-choix[hidden], #ct-tiers-picker[hidden] { display: none; }
+.ct-field input[readonly] { background: #f4f6fb; color: var(--vdb-muted); cursor: default; }
+.ct-field input.ct-invalide { border-color: #dc2626; box-shadow: 0 0 0 2px rgba(220,38,38,.12); }
+.ct-hint-err { margin: 6px 0 0; font-size: 12.5px; color: #b91c1c; font-weight: 600; }
 .ct-btn-inline { flex-shrink: 0; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--vdb-border); background: #eef1f8; color: var(--vdb-navy); font-size: 13px; font-weight: 700; cursor: pointer; }
 .ct-btn-inline:hover { background: #e2e7f3; }
 .ct-subform { display: none; margin-top: 14px; padding: 18px 20px; border: 1px dashed var(--vdb-border); border-radius: 11px; background: #f8fafc; }
 .ct-subform.open { display: block; }
+.ct-bandeau { margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; background: #fef9c3; border: 1px solid #fde68a; color: #713f12; font-size: 13px; line-height: 1.5; }
 </style>
 
 <div class="vdb-layout">
@@ -52,48 +71,87 @@
   <div class="vdb-main">
     <header class="vdb-header">
       <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      <h2>Nouvelle demande contractuelle</h2>
+      <h2>{% if mode_modification %}Modifier la demande{% else %}Nouvelle demande contractuelle{% endif %}</h2>
       <div class="vdb-header-right">
         <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
       </div>
     </header>
 
     <div class="vdb-content">
+      {% if mode_modification %}
+      <a href="/demande?name={{ demande.name }}" class="ct-back">← Retour à la demande {{ demande.name }}</a>
+      <div class="ct-bandeau">Vous reprenez une demande déjà déposée par <strong>{{ demande.demandeur }}</strong>. Tout est modifiable, sauf la catégorie de contrat — elle a déterminé la trame, les clauses obligatoires et le circuit de validation du dossier.</div>
+      {% else %}
       <a href="/contrats" class="ct-back">← Retour au tableau de bord</a>
+      {% endif %}
 
       <form id="ct-form" onsubmit="return false;">
         <div class="ct-form-card">
           <div class="ct-form-sec">Objet</div>
           <div class="ct-fg">
-            <div class="ct-field full"><label>Objet de la demande <span class="req">*</span></label><input type="text" id="f-objet" required></div>
-            <div class="ct-field full"><label>Description du besoin</label><textarea id="f-description"></textarea></div>
+            <div class="ct-field full"><label>Objet de la demande <span class="req">*</span></label><input type="text" id="f-objet" required value="{{ valeurs.objet or '' }}"></div>
+            <div class="ct-field full"><label>Description du besoin</label><textarea id="f-description">{{ valeurs.description_besoin or '' }}</textarea></div>
             <div class="ct-field"><label>Catégorie de contrat <span class="req">*</span></label>
-              <select id="f-categorie" required>
+              {# Figée en reprise : la changer ne corrigerait pas la demande, elle en ferait une
+                 autre sous le même numéro. Le champ reste affiché — le juriste doit voir sur quoi
+                 le dossier repose — mais désactivé, et l'API refuse toute autre valeur. #}
+              <select id="f-categorie" required {% if mode_modification %}disabled{% endif %}>
                 <option value="">— Choisir —</option>
-                {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                {% for c in categories %}<option value="{{ c }}" {% if valeurs.categorie_contrat == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
               </select>
+              {% if mode_modification %}<p class="ct-hint">Non modifiable : un besoin d'une autre catégorie fait l'objet d'une nouvelle demande.</p>{% endif %}
             </div>
             <div class="ct-field full">
               <label>Tiers (client / cocontractant)</label>
+              {# Deux états qui s'excluent : tant qu'aucun tiers n'est retenu, on cherche et on
+                 choisit ; dès qu'il l'est, le sélecteur s'efface et le nom retenu prend sa place,
+                 avec une croix pour revenir en arrière. Le rendu serveur pose déjà le bon état
+                 (reprise d'une demande) pour éviter un saut à l'affichage. #}
+              <input type="hidden" id="f-tiers" value="{{ valeurs.tiers or '' }}">
+              <div class="ct-choix" id="ct-tiers-choix" {% if not valeurs.tiers %}hidden{% endif %}>
+                <strong id="ct-tiers-choix-nom">{{ valeurs.tiers or '' }}</strong>
+                <button type="button" class="ct-choix-x" id="ct-tiers-clear" aria-label="Retirer le tiers" title="Changer de tiers">✕</button>
+              </div>
+              <div id="ct-tiers-picker" {% if valeurs.tiers %}hidden{% endif %}>
               <div class="ct-tiers-row">
                 <input type="text" id="f-tiers-search" class="ct-tiers-search" placeholder="Rechercher un tiers…" autocomplete="off">
                 {% if peut_creer_tiers %}
                 <button type="button" class="ct-btn-inline" id="ct-tiers-toggle">+ Nouveau tiers</button>
                 {% endif %}
               </div>
-              <select id="f-tiers" size="1">
-                <option value="">— Aucun tiers —</option>
-                {% for t in tiers %}<option value="{{ t.name }}">{{ t.raison_sociale }}</option>{% endfor %}
-                {# Clients connus des due diligences : le préfixe dd:: signale au JS qu'il faut d'abord
-                   les importer au référentiel contractuel (cf. contract_te.api.importer_tiers_dd).
-                   La valeur porte l'e-mail (clé stable), le libellé le nom du client. #}
-                {% for t in tiers_dd %}<option value="dd::{{ t.email }}">{{ t.nom }} — client des due diligences</option>{% endfor %}
-              </select>
-              {% if not tiers and not tiers_dd %}
+              {# Le choix du tiers est porté par le champ caché et la liste est faite de <li>
+                 cliquables, pas d'un <select>. Le sélecteur natif était reconstruit à chaque frappe
+                 dans le champ de recherche (options détachées puis réinsérées, `size` recalculé) :
+                 le clic partait sur un nœud qui n'existait plus au relâchement, et la sélection ne
+                 tenait pas. Ici la liste ne se reconstruit jamais, elle se masque et se démasque. #}
+              <ul class="ct-combo-list" id="ct-tiers-list" role="listbox" aria-label="Tiers">
+                {% for t in tiers %}
+                <li class="ct-combo-item" role="option" data-value="{{ t.name }}" data-nom="{{ t.raison_sociale }}">{{ t.raison_sociale }}</li>
+                {% endfor %}
+                {# Cocontractants déjà connus du portail (rôle CT Client) : le préfixe cli:: signale
+                   au JS qu'il faut d'abord les importer au référentiel contractuel
+                   (cf. contract_te.api.importer_tiers_client). La valeur porte l'e-mail (clé stable),
+                   le libellé le nom du client. #}
+                {% for t in tiers_clients %}
+                <li class="ct-combo-item" role="option" data-value="cli::{{ t.email }}" data-nom="{{ t.nom }}">{{ t.nom }} <span class="ct-combo-tag">cocontractant déjà connu</span></li>
+                {% endfor %}
+              </ul>
+              <p class="ct-hint" id="ct-tiers-aucun" hidden>Aucun tiers ne correspond à cette recherche.</p>
+              {% if not tiers and not tiers_clients %}
               <p class="ct-hint" id="ct-tiers-vide">Aucun tiers enregistré pour l'instant{% if peut_creer_tiers %} — créez-en un avec « + Nouveau tiers »{% endif %}.</p>
               {% endif %}
+              </div>
               <p class="ct-ok" id="ct-tiers-ok"></p>
-              <label class="ct-check" style="margin-top:8px;"><input type="checkbox" id="f-tiers-nouveau"> Tiers nouveau (jamais contractualisé)</label>
+              {# « Tiers nouveau » n'est plus une case à cocher mais un constat que le serveur rend
+                 (cf. contract_te.api.statut_tiers) : d'où le `disabled`, et d'où le fait que le bloc
+                 n'existe à l'écran qu'une fois un tiers désigné — avant cela il n'y a rien à
+                 constater. La valeur enregistrée est de toute façon recalculée à la soumission
+                 (api._tiers_nouveau), la case ne fait qu'annoncer ce qui sera retenu. #}
+              <div id="ct-tiers-nouveau-bloc" style="margin-top:8px;" hidden>
+                <label class="ct-check"><input type="checkbox" id="f-tiers-nouveau" disabled>
+                  <span id="ct-tiers-nouveau-txt">Tiers nouveau (jamais contractualisé)</span></label>
+                <p class="ct-hint" id="ct-tiers-nouveau-hint"></p>
+              </div>
 
               {% if peut_creer_tiers %}
               <div class="ct-subform" id="ct-tiers-form">
@@ -125,14 +183,19 @@
         <div class="ct-form-card">
           <div class="ct-form-sec">Financier & calendrier</div>
           <div class="ct-fg">
-            <div class="ct-field"><label>Montant estimé</label><input type="number" id="f-montant" min="0" step="any"></div>
-            <div class="ct-field"><label>Devise</label><input type="text" id="f-devise" value="XOF"></div>
-            <div class="ct-field"><label>Durée (mois)</label><input type="number" id="f-duree" min="0"></div>
+            <div class="ct-field"><label>Montant estimé</label><input type="number" id="f-montant" min="0" step="any" value="{{ valeurs.montant_estime or '' }}"></div>
+            <div class="ct-field"><label>Devise</label><input type="text" id="f-devise" value="{{ valeurs.devise or 'XOF' }}"></div>
             <div class="ct-field"><label>Niveau d'urgence</label>
-              <select id="f-urgence"><option value="">—</option>{% for u in urgences %}<option>{{ u }}</option>{% endfor %}</select>
+              <select id="f-urgence"><option value="">—</option>{% for u in urgences %}<option {% if valeurs.niveau_urgence == u %}selected{% endif %}>{{ u }}</option>{% endfor %}</select>
             </div>
-            <div class="ct-field"><label>Date de début souhaitée</label><input type="date" id="f-debut"></div>
-            <div class="ct-field"><label>Date de fin souhaitée</label><input type="date" id="f-fin"></div>
+            {# Les deux dates se bornent l'une l'autre (min/max posés par le JS, et vérifiés à la
+               soumission — le navigateur laisse taper une date hors bornes) ; la durée ne se saisit
+               jamais à la main : grisée d'emblée, elle se déduit des deux dates et reste vide sinon.
+               Le serveur rejoue les deux règles (ContractRequest._verrou_calendrier). #}
+            <div class="ct-field"><label>Date de début souhaitée</label><input type="date" id="f-debut" value="{{ valeurs.date_debut_souhaitee or '' }}"></div>
+            <div class="ct-field"><label>Date de fin souhaitée</label><input type="date" id="f-fin" value="{{ valeurs.date_fin_souhaitee or '' }}"></div>
+            <div class="ct-field full" id="ct-dates-err-wrap" hidden><p class="ct-hint-err" id="ct-dates-err">La date de fin souhaitée doit être postérieure à la date de début souhaitée.</p></div>
+            <div class="ct-field"><label>Durée (mois)</label><input type="number" id="f-duree" min="0" readonly tabindex="-1" value="{{ valeurs.duree_mois or '' }}"></div>
           </div>
         </div>
 
@@ -140,35 +203,38 @@
           <div class="ct-form-sec">Qualification</div>
           <div class="ct-fg">
             <div class="ct-field"><label>Criticité métier</label>
-              <select id="f-criticite"><option value="">—</option>{% for c in criticites_metier %}<option>{{ c }}</option>{% endfor %}</select>
+              <select id="f-criticite"><option value="">—</option>{% for c in criticites_metier %}<option {% if valeurs.criticite_metier == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
             </div>
             <div class="ct-field"><label>Impact opérationnel si non signé</label>
-              <select id="f-impact"><option value="">—</option>{% for i in impacts %}<option>{{ i }}</option>{% endfor %}</select>
+              <select id="f-impact"><option value="">—</option>{% for i in impacts %}<option {% if valeurs.impact_operationnel == i %}selected{% endif %}>{{ i }}</option>{% endfor %}</select>
             </div>
             <div class="ct-field"><label>Pays d'hébergement des données</label>
-              <input type="text" id="f-pays" list="pays-list" placeholder="Rechercher un pays…">
+              <input type="text" id="f-pays" list="pays-list" placeholder="Rechercher un pays…" value="{{ valeurs.pays_hebergement or '' }}">
               <datalist id="pays-list">{% for p in pays %}<option value="{{ p }}">{% endfor %}</datalist>
             </div>
             <div class="ct-field"><label>&nbsp;</label>
-              <label class="ct-check"><input type="checkbox" id="f-transferts"> Transferts internationaux de données</label>
+              <label class="ct-check"><input type="checkbox" id="f-transferts" {% if valeurs.transferts_internationaux %}checked{% endif %}> Transferts internationaux de données</label>
             </div>
-            <div class="ct-field full"><label>Catégories de données traitées</label>
+            <div class="ct-field full"><label>Catégories de données traitées <span class="req" id="req-donnees" style="display:none;">*</span></label>
               <div class="ct-chips" id="f-donnees">
-                {% for d in data_categories %}<label class="ct-chip"><input type="checkbox" value="{{ d }}">{{ d }}</label>{% endfor %}
+                {% for d in data_categories %}<label class="ct-chip"><input type="checkbox" value="{{ d }}" {% if d in valeurs.categories_donnees %}checked{% endif %}>{{ d }}</label>{% endfor %}
               </div>
             </div>
-            <div class="ct-field full"><label>Réglementations applicables</label>
+            <div class="ct-field full"><label>Réglementations applicables <span class="req" id="req-reglementations" style="display:none;">*</span></label>
               <div class="ct-chips" id="f-reglementations">
-                {% for r in reglementations %}<label class="ct-chip"><input type="checkbox" value="{{ r }}">{{ r }}</label>{% endfor %}
+                {% for r in reglementations %}<label class="ct-chip"><input type="checkbox" value="{{ r }}" {% if r in valeurs.reglementations %}checked{% endif %}>{{ r }}</label>{% endfor %}
               </div>
+            </div>
+            <div class="ct-field full" id="ct-hint-qualif" style="display:none;">
+              <small style="color:var(--vdb-muted,#6b7280);">Une demande déclarant des transferts internationaux ou un pays d'hébergement des données doit préciser les réglementations applicables et les catégories de données traitées.</small>
             </div>
           </div>
         </div>
 
         <div class="ct-error" id="ct-error"></div>
         <div class="ct-actions">
-          <a href="/contrats" class="ct-btn ct-btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a>
-          <button type="button" class="ct-btn ct-btn-primary" id="ct-submit">Créer la demande</button>
+          <a href="{% if mode_modification %}/demande?name={{ demande.name }}{% else %}/contrats{% endif %}" class="ct-btn ct-btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Annuler</a>
+          <button type="button" class="ct-btn ct-btn-primary" id="ct-submit">{% if mode_modification %}Enregistrer les modifications{% else %}Créer la demande{% endif %}</button>
         </div>
       </form>
     </div>
@@ -185,9 +251,14 @@
   if (burger) burger.addEventListener('click', toggle);
   if (overlay) overlay.addEventListener('click', toggle);
 
+  // La pastille est un <label> : c'est le navigateur qui coche la case, pas nous. Intercepter le
+  // clic du label pour inverser `checked` à la main l'inversait deux fois (une fois ici, une fois
+  // par l'activation native du label) et la case retombait décochée. On n'écoute donc que `change`.
   document.querySelectorAll('.ct-chip').forEach(function (chip) {
     var cb = chip.querySelector('input');
-    chip.addEventListener('click', function (e) { if (e.target !== cb) cb.checked = !cb.checked; chip.classList.toggle('on', cb.checked); });
+    if (!cb) return;
+    chip.classList.toggle('on', cb.checked);
+    cb.addEventListener('change', function () { chip.classList.toggle('on', cb.checked); });
   });
 
   function collectChips(id) {
@@ -209,57 +280,158 @@
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
   }
 
-  // ── Tiers : filtre de la liste existante + création inline (si le profil y est habilité) ──
-  var selTiers = document.getElementById('f-tiers'),
+  // ── Tiers : liste cliquable filtrée + création inline (si le profil y est habilité) ──
+  // `f-tiers` est un champ caché : c'est lui qui porte le choix et que lit la soumission. La liste
+  // visible n'est qu'un moyen de le remplir, ce qui la rend insensible aux aléas du <select> natif.
+  var champTiers = document.getElementById('f-tiers'),
+      listeTiers = document.getElementById('ct-tiers-list'),
       rechTiers = document.getElementById('f-tiers-search'),
+      aucunTiers = document.getElementById('ct-tiers-aucun'),
+      choixTiers = document.getElementById('ct-tiers-choix'),
+      choixNom = document.getElementById('ct-tiers-choix-nom'),
+      pickerTiers = document.getElementById('ct-tiers-picker'),
       okTiers = document.getElementById('ct-tiers-ok'),
-      toutesOptions = Array.prototype.slice.call(selTiers.options);
+      blocNouveau = document.getElementById('ct-tiers-nouveau-bloc'),
+      caseNouveau = document.getElementById('f-tiers-nouveau'),
+      txtNouveau = document.getElementById('ct-tiers-nouveau-txt'),
+      hintNouveau = document.getElementById('ct-tiers-nouveau-hint'),
+      // Demande en cours de reprise : le contrat qu'elle a elle-même produit ne doit pas la faire
+      // passer pour une relation ancienne (cf. api.historique_tiers, paramètre `sauf_demande`).
+      demandeStatutTiers = {{ (demande.name | tojson) if mode_modification else 'null' }},
+      // Dernier tiers interrogé : évite de redemander au serveur ce qu'on vient d'afficher —
+      // marquerTiers() est appelée à chaque rendu du sélecteur, pas seulement aux changements.
+      tiersInterroge = null;
 
-  // Réaffiche la liste filtrée sur la recherche, en conservant la sélection courante.
-  function rendreTiers() {
-    var q = rechTiers ? rechTiers.value.trim().toLowerCase() : '',
-        selection = selTiers.value;
-    selTiers.innerHTML = '';
-    toutesOptions.forEach(function (o) {
-      if (!o.value || o.text.toLowerCase().indexOf(q) !== -1) selTiers.appendChild(o);
+  function itemsTiers() { return Array.prototype.slice.call(listeTiers.children); }
+  function nomTiers(li) { return li.getAttribute('data-nom') || li.textContent.trim(); }
+
+  // Reflète le champ caché à l'écran : tiers retenu → le sélecteur (recherche + liste) s'efface
+  // et le nom prend sa place ; aucun tiers → le sélecteur revient. Un seul des deux se voit.
+  function marquerTiers() {
+    var v = champTiers.value, retenu = null;
+    itemsTiers().forEach(function (li) {
+      var on = !!v && li.getAttribute('data-value') === v;
+      li.classList.toggle('on', on);
+      li.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) retenu = li;
     });
-    selTiers.value = selection;
-    selTiers.size = (!q || selTiers.options.length <= 1) ? 1 : Math.min(selTiers.options.length, 6);
+    // Tiers est nommé par sa raison sociale : à défaut d'item (tiers supprimé du référentiel
+    // depuis le dépôt), la valeur elle-même reste lisible.
+    choixNom.textContent = retenu ? nomTiers(retenu) : v;
+    choixTiers.hidden = !v;
+    pickerTiers.hidden = !!v;
+    majTiersNouveau();
   }
-  if (rechTiers) rechTiers.addEventListener('input', rendreTiers);
 
-  // Un client proposé par les due diligences (option « dd::e-mail ») n'existe pas encore au
-  // référentiel contractuel : on le matérialise en Tiers à la sélection, l'option devient ordinaire.
-  selTiers.addEventListener('change', function () {
-    var valeur = selTiers.value;
-    if (valeur.indexOf('dd::') !== 0) { okTiers.style.display = 'none'; return; }
+  // Interroge le serveur sur l'historique contractuel du tiers retenu, et rend le constat.
+  function majTiersNouveau() {
+    var v = champTiers.value;
+    // Aucun tiers, ou cocontractant pas encore matérialisé au référentiel (« cli::… ») : il n'y a
+    // pas encore de tiers sur lequel constater quoi que ce soit. choisirTiers() rappellera ceci
+    // une fois l'import fait, avec la vraie valeur.
+    if (!v || v.indexOf('cli::') === 0) {
+      blocNouveau.hidden = true;
+      caseNouveau.checked = false;
+      tiersInterroge = null;
+      return;
+    }
+    if (v === tiersInterroge) return;
+    tiersInterroge = v;
+    poster('contract_te.api.statut_tiers', { tiers: v, demande: demandeStatutTiers })
+      .then(function (res) {
+        // Le choix a pu changer pendant l'aller-retour : une réponse périmée ne doit pas écraser
+        // l'affichage du tiers réellement sélectionné.
+        if (champTiers.value !== v || !(res.ok && res.j.message)) return;
+        var st = res.j.message;
+        caseNouveau.checked = !!st.nouveau;
+        txtNouveau.textContent = st.nouveau
+          ? 'Tiers nouveau (jamais contractualisé)'
+          : 'Tiers déjà contractualisé';
+        hintNouveau.textContent = st.nouveau
+          ? "Aucun contrat n'a encore été établi avec ce tiers : la demande sera évaluée sans historique, ce qui en relève la criticité."
+          : (st.contrats === 1
+             ? '1 contrat a déjà été établi avec ce tiers.'
+             : st.contrats + ' contrats ont déjà été établis avec ce tiers.');
+        blocNouveau.hidden = false;
+      }).catch(function () { tiersInterroge = null; });
+  }
 
-    var opt = toutesOptions.filter(function (o) { return o.value === valeur; })[0],
+  function filtrerTiers() {
+    var q = rechTiers ? rechTiers.value.trim().toLowerCase() : '', visibles = 0;
+    itemsTiers().forEach(function (li) {
+      var ok = !q || nomTiers(li).toLowerCase().indexOf(q) !== -1;
+      li.hidden = !ok;
+      li.classList.remove('actif');
+      if (ok) visibles++;
+    });
+    aucunTiers.hidden = visibles > 0;
+  }
+
+  // Un cocontractant déjà connu du portail (valeur « cli::e-mail ») n'existe pas encore au
+  // référentiel contractuel : on le matérialise en Tiers à la sélection, l'item devient ordinaire.
+  function choisirTiers(li) {
+    var valeur = li.getAttribute('data-value'),
         errImport = document.getElementById('ct-error');
     okTiers.style.display = 'none';
-    selTiers.disabled = true;
-    poster('contract_te.api.importer_tiers_dd', { email: valeur.slice(4) })
+    if (valeur.indexOf('cli::') !== 0) { champTiers.value = valeur; marquerTiers(); return; }
+
+    li.classList.add('attente');
+    poster('contract_te.api.importer_tiers_client', { email: valeur.slice(5) })
       .then(function (res) {
-        selTiers.disabled = false;
+        li.classList.remove('attente');
         if (!(res.ok && res.j.message && res.j.message.name)) {
-          selTiers.value = '';
-          errImport.textContent = messageErreur(res.j, "Impossible de reprendre ce client depuis les due diligences.");
+          errImport.textContent = messageErreur(res.j, "Impossible de reprendre ce cocontractant au référentiel.");
           errImport.style.display = 'block';
           return;
         }
-        opt.value = res.j.message.name;
-        opt.text = res.j.message.raison_sociale;
-        rendreTiers();
-        selTiers.value = opt.value;
-        okTiers.textContent = 'Tiers « ' + opt.text + ' » repris des due diligences et sélectionné.';
+        li.setAttribute('data-value', res.j.message.name);
+        li.setAttribute('data-nom', res.j.message.raison_sociale);
+        li.textContent = res.j.message.raison_sociale;
+        champTiers.value = res.j.message.name;
+        marquerTiers();
+        okTiers.textContent = 'Tiers « ' + res.j.message.raison_sociale + ' » repris des cocontractants connus et sélectionné.';
         okTiers.style.display = 'block';
       }).catch(function () {
-        selTiers.disabled = false;
-        selTiers.value = '';
+        li.classList.remove('attente');
         errImport.textContent = 'Erreur réseau. Réessayez.';
         errImport.style.display = 'block';
       });
+  }
+
+  listeTiers.addEventListener('click', function (e) {
+    var li = e.target;
+    while (li && li !== listeTiers && li.className.indexOf('ct-combo-item') === -1) li = li.parentNode;
+    if (li && li !== listeTiers && !li.hidden && !li.classList.contains('attente')) choisirTiers(li);
   });
+
+  document.getElementById('ct-tiers-clear').addEventListener('click', function () {
+    champTiers.value = '';
+    okTiers.style.display = 'none';
+    marquerTiers();
+    if (rechTiers) { rechTiers.value = ''; filtrerTiers(); rechTiers.focus(); }
+  });
+
+  if (rechTiers) {
+    rechTiers.addEventListener('input', filtrerTiers);
+    // Clavier : on parcourt la liste depuis le champ de recherche et on valide sans la souris.
+    rechTiers.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
+      var visibles = itemsTiers().filter(function (li) { return !li.hidden; });
+      if (!visibles.length) return;
+      var i = visibles.findIndex(function (li) { return li.classList.contains('actif'); });
+      if (e.key === 'Enter') {
+        if (i === -1) return;
+        e.preventDefault(); choisirTiers(visibles[i]); return;
+      }
+      e.preventDefault();
+      i = e.key === 'ArrowDown' ? (i + 1) % visibles.length : (i <= 0 ? visibles.length : i) - 1;
+      visibles.forEach(function (li) { li.classList.remove('actif'); });
+      visibles[i].classList.add('actif');
+      visibles[i].scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  marquerTiers();
 
   var tiersForm = document.getElementById('ct-tiers-form');
   if (tiersForm) {
@@ -295,20 +467,25 @@
           ntErr.textContent = messageErreur(res.j, 'Erreur lors de la création du tiers.');
           ntErr.style.display = 'block'; return;
         }
-        // Le nouveau tiers rejoint la liste (triée) et devient la sélection courante.
-        var opt = document.createElement('option');
-        opt.value = res.j.message.name; opt.text = res.j.message.raison_sociale;
-        toutesOptions.push(opt);
-        toutesOptions.sort(function (a, b) {
-          if (!a.value || !b.value) return a.value ? 1 : -1;
-          return a.text.localeCompare(b.text);
-        });
+        // Le nouveau tiers rejoint la liste (triée) et devient le choix courant.
+        var li = document.createElement('li');
+        li.className = 'ct-combo-item';
+        li.setAttribute('role', 'option');
+        li.setAttribute('data-value', res.j.message.name);
+        li.setAttribute('data-nom', res.j.message.raison_sociale);
+        li.textContent = res.j.message.raison_sociale;
+        var suivant = itemsTiers().filter(function (autre) {
+          return nomTiers(autre).localeCompare(li.getAttribute('data-nom')) > 0;
+        })[0];
+        listeTiers.insertBefore(li, suivant || null);
         if (rechTiers) rechTiers.value = '';
-        rendreTiers();
-        selTiers.value = opt.value;
+        filtrerTiers();
+        champTiers.value = res.j.message.name;
+        marquerTiers();
+        li.scrollIntoView({ block: 'nearest' });
         var vide = document.getElementById('ct-tiers-vide');
         if (vide) vide.style.display = 'none';
-        okTiers.textContent = 'Tiers « ' + opt.text + ' » créé et sélectionné.';
+        okTiers.textContent = 'Tiers « ' + res.j.message.raison_sociale + ' » créé et sélectionné.';
         okTiers.style.display = 'block';
         fermerTiersForm();
       }).catch(function () {
@@ -318,20 +495,119 @@
     });
   }
 
+  // ── Calendrier : les deux dates se bornent l'une l'autre, la durée se déduit des dates ──
+  var champDebut = document.getElementById('f-debut'), champFin = document.getElementById('f-fin'),
+      champDuree = document.getElementById('f-duree'),
+      datesErr = document.getElementById('ct-dates-err-wrap');
+
+  // Les <input type="date"> parlent en ISO (AAAA-MM-JJ) ; on les lit sans passer par Date.parse,
+  // qui interpréterait la chaîne en UTC et décalerait le jour selon le fuseau.
+  function dateLocale(iso) {
+    var p = (iso || '').split('-');
+    return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null;
+  }
+  function iso(d) {
+    var m = d.getMonth() + 1, j = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (j < 10 ? '0' : '') + j;
+  }
+  // Même clampage que relativedelta côté serveur : 31 janvier + 1 mois = 28/29 février.
+  function ajouteMois(d, m) {
+    var mois = d.getMonth() + m, dernier = new Date(d.getFullYear(), mois + 1, 0).getDate();
+    return new Date(d.getFullYear(), mois, Math.min(d.getDate(), dernier));
+  }
+  function ajouteJours(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  // Nombre de mois au plus près : les mois entiers, plus un si le reliquat dépasse la moitié du
+  // mois entamé (10/02 → 26/08 : 6 mois et 16 jours → 7). Identique à ContractRequest.duree_en_mois.
+  function dureeMois(debut, fin) {
+    var m = (fin.getFullYear() - debut.getFullYear()) * 12 + (fin.getMonth() - debut.getMonth());
+    if (ajouteMois(debut, m) > fin) m--;
+    var ancre = ajouteMois(debut, m), suivant = ajouteMois(debut, m + 1);
+    return m + ((fin - ancre) * 2 >= (suivant - ancre) ? 1 : 0);
+  }
+  function datesCoherentes() {
+    var d = dateLocale(champDebut.value), f = dateLocale(champFin.value);
+    return !(d && f) || f > d;
+  }
+  function majCalendrier() {
+    var d = dateLocale(champDebut.value), f = dateLocale(champFin.value), ok = datesCoherentes();
+    // Bornes croisées : le sélecteur natif n'offre plus les jours interdits. Strictement
+    // postérieure : la fin ne peut pas être le jour du début.
+    champFin.min = d ? iso(ajouteJours(d, 1)) : '';
+    champDebut.max = f ? iso(ajouteJours(f, -1)) : '';
+    champDebut.classList.toggle('ct-invalide', !ok);
+    champFin.classList.toggle('ct-invalide', !ok);
+    datesErr.hidden = ok;
+    // La durée (champ grisé) n'a qu'une source : les deux dates. Sans elles, ou incohérentes, elle
+    // reste vide plutôt que d'afficher un chiffre qui ne correspondrait plus à rien.
+    champDuree.value = (d && f && ok) ? dureeMois(d, f) : '';
+  }
+  ['input', 'change'].forEach(function (ev) {
+    champDebut.addEventListener(ev, majCalendrier);
+    champFin.addEventListener(ev, majCalendrier);
+  });
+  majCalendrier();
+
+  // Qualification des données personnelles : transferts internationaux OU pays d'hébergement rendent
+  // obligatoires les réglementations ET les catégories de données. Le serveur applique la même règle
+  // (ContractRequest._verrou_qualification_donnees) — ici on ne fait qu'éviter l'aller-retour.
+  var champPays = document.getElementById('f-pays'), champTransferts = document.getElementById('f-transferts');
+  function qualificationRequise() {
+    return !!(val('f-pays') || champTransferts.checked);
+  }
+  function majQualification() {
+    var requis = qualificationRequise() ? '' : 'none';
+    document.getElementById('req-donnees').style.display = requis;
+    document.getElementById('req-reglementations').style.display = requis;
+    document.getElementById('ct-hint-qualif').style.display = qualificationRequise() ? 'block' : 'none';
+  }
+  champPays.addEventListener('input', majQualification);
+  champPays.addEventListener('change', majQualification);
+  champTransferts.addEventListener('change', majQualification);
+  majQualification();
+
+  // Deux gestes, un seul formulaire : la reprise d'une demande existante (modification) ou son
+  // dépôt (création). Tout ce qui change tient dans ces trois valeurs.
+  var demandeExistante = {{ (demande.name | tojson) if mode_modification else 'null' }};
+  var methode = demandeExistante ? 'contract_te.api.modifier_demande' : 'contract_te.api.creer_demande';
+  var libelleBouton = demandeExistante ? 'Enregistrer les modifications' : 'Créer la demande';
+
   var btn = document.getElementById('ct-submit'), errBox = document.getElementById('ct-error');
   btn.addEventListener('click', function () {
     errBox.style.display = 'none';
-    if (!val('f-objet') || !val('f-categorie')) {
-      errBox.textContent = "L'objet et la catégorie de contrat sont obligatoires.";
+    // En reprise, la catégorie est figée (select désactivé) : elle n'est plus à saisir, et l'API
+    // la refuserait si elle changeait. Seul l'objet reste exigé à l'écran.
+    if (!val('f-objet') || (!demandeExistante && !val('f-categorie'))) {
+      errBox.textContent = demandeExistante
+        ? "L'objet de la demande est obligatoire."
+        : "L'objet et la catégorie de contrat sont obligatoires.";
       errBox.style.display = 'block'; return;
     }
-    // Garde-fou : soumission pendant la reprise d'un tiers issu des due diligences.
-    if (val('f-tiers').indexOf('dd::') === 0) {
+    if (!datesCoherentes()) {
+      errBox.textContent = 'La date de fin souhaitée doit être postérieure à la date de début souhaitée.';
+      errBox.style.display = 'block'; champFin.focus(); return;
+    }
+    if (qualificationRequise()) {
+      var manquants = [];
+      if (!collectChips('f-reglementations').length) manquants.push('Réglementations applicables');
+      if (!collectChips('f-donnees').length) manquants.push('Catégories de données traitées');
+      if (manquants.length) {
+        errBox.textContent = 'La demande déclare ' +
+          (champTransferts.checked ? 'des transferts internationaux de données' : "un pays d'hébergement des données") +
+          '. Merci de renseigner : ' + manquants.join(', ') + '.';
+        errBox.style.display = 'block'; return;
+      }
+    }
+    // Garde-fou : soumission pendant la reprise d'un cocontractant connu au référentiel. Le
+    // préfixe était resté « dd:: », hérité d'avant la Phase 16 : il ne correspondait plus à rien et
+    // laissait partir « cli::adresse » dans le champ Link, refusé par le serveur sans que l'écran
+    // sache dire pourquoi.
+    if (val('f-tiers').indexOf('cli::') === 0) {
       errBox.textContent = 'Reprise du tiers en cours, réessayez dans un instant.';
       errBox.style.display = 'block'; return;
     }
-    btn.disabled = true; btn.textContent = 'Création…';
+    btn.disabled = true; btn.textContent = demandeExistante ? 'Enregistrement…' : 'Création…';
     var payload = {
+      name: demandeExistante,
       objet: val('f-objet'), description_besoin: val('f-description'), categorie_contrat: val('f-categorie'),
       tiers: val('f-tiers'), tiers_nouveau: document.getElementById('f-tiers-nouveau').checked,
       montant_estime: val('f-montant'), devise: val('f-devise'), duree_mois: val('f-duree'),
@@ -340,18 +616,19 @@
       pays_hebergement: val('f-pays'), transferts_internationaux: document.getElementById('f-transferts').checked,
       categories_donnees: collectChips('f-donnees'), reglementations: collectChips('f-reglementations')
     };
-    poster('contract_te.api.creer_demande', payload)
+    poster(methode, payload)
       .then(function (res) {
         if (res.ok && res.j.message && res.j.message.name) {
           window.location.href = '/demande?name=' + encodeURIComponent(res.j.message.name);
         } else {
-          errBox.textContent = messageErreur(res.j, 'Erreur lors de la création.');
+          errBox.textContent = messageErreur(res.j, demandeExistante
+            ? "Erreur lors de l'enregistrement." : 'Erreur lors de la création.');
           errBox.style.display = 'block';
-          btn.disabled = false; btn.textContent = 'Créer la demande';
+          btn.disabled = false; btn.textContent = libelleBouton;
         }
       }).catch(function () {
         errBox.textContent = 'Erreur réseau. Réessayez.'; errBox.style.display = 'block';
-        btn.disabled = false; btn.textContent = 'Créer la demande';
+        btn.disabled = false; btn.textContent = libelleBouton;
       });
   });
 })();

@@ -1,0 +1,1035 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+{% include "contract_te/templates/includes/ct_liste_style.html" %}
+
+<style>
+/* Bandeau d'avertissement : le corpus est une base de travail produite par l'outil. Il est en tête
+   de page et non en bas parce que c'est la première chose à savoir avant d'utiliser une trame. */
+.ct-avert { display: flex; gap: 12px; align-items: flex-start; background: #fff4ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 13px 16px; margin-bottom: 18px; font-size: 13px; line-height: 1.6; color: #7c2d12; }
+.ct-avert strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.ct-avert svg { flex: none; margin-top: 2px; color: #c2410c; }
+
+.ct-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--vdb-border); margin-bottom: 18px; }
+.ct-tab { border: none; background: none; padding: 10px 16px; font-size: 13.5px; font-weight: 700; color: var(--vdb-muted); cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; }
+.ct-tab.on { color: var(--vdb-navy); border-bottom-color: var(--vdb-accent); }
+.ct-panneau { display: none; } .ct-panneau.on { display: block; }
+
+/* Création dans la bibliothèque : repliée par défaut. L'écran reste d'abord un écran de lecture —
+   on consulte le corpus bien plus souvent qu'on ne l'enrichit. */
+.ct-creer { margin-bottom: 18px; border: 1px solid var(--vdb-border); border-radius: 10px;
+  background: var(--vdb-card, #fff); overflow: hidden; }
+.ct-creer > summary { cursor: pointer; list-style: none; padding: 12px 16px; font-weight: 600;
+  font-size: 13.5px; display: flex; align-items: center; gap: 9px; }
+.ct-creer > summary::-webkit-details-marker { display: none; }
+.ct-creer > summary::before { content: "+"; display: inline-flex; align-items: center;
+  justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #0d1b2a;
+  color: #fff; font-size: 15px; line-height: 1; }
+.ct-creer[open] > summary::before { content: "\2212"; }
+.ct-creer-corps { padding: 4px 16px 16px; border-top: 1px solid var(--vdb-border); }
+.ct-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+  margin-top: 14px; }
+.ct-champ { display: flex; flex-direction: column; gap: 5px; }
+.ct-champ.ct-large { grid-column: 1 / -1; }
+.ct-champ label { font-size: 12px; font-weight: 600; color: var(--vdb-muted); }
+.ct-champ input, .ct-champ select, .ct-champ textarea { padding: 8px 10px; font: inherit;
+  font-size: 13px; border: 1px solid var(--vdb-border); border-radius: 6px;
+  background: var(--vdb-bg, #fff); color: inherit; }
+.ct-champ textarea { min-height: 96px; resize: vertical; }
+.ct-champ .ct-aide { font-size: 11.5px; color: var(--vdb-muted); }
+.ct-actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.ct-btn { padding: 9px 18px; border: 0; border-radius: 6px; background: #0d1b2a; color: #fff;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ct-btn[disabled] { opacity: .55; cursor: default; }
+.ct-msg { font-size: 12.5px; }
+.ct-msg.ok { color: #166534; } .ct-msg.ko { color: #991b1b; }
+.ct-compo { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto;
+  border: 1px solid var(--vdb-border); border-radius: 6px; padding: 10px; }
+.ct-compo-ligne { display: flex; align-items: center; gap: 9px; font-size: 12.5px; }
+.ct-compo-ligne .ct-compo-cat { color: var(--vdb-muted); font-size: 11.5px; margin-left: auto; }
+.ct-src { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: #eef2ff;
+  color: #3730a3; white-space: nowrap; }
+.ct-btn-sec { background: #eef1f8; color: #0d1b2a; }
+.ct-sous { margin-top: 8px; border: 1px dashed var(--vdb-border); border-radius: 6px; }
+.ct-sous > summary { cursor: pointer; padding: 8px 12px; font-size: 12.5px; font-weight: 600; color: #24507e; }
+.ct-sous-corps { padding: 0 12px 12px; }
+.ct-oblig-form { border: 1px solid var(--vdb-border); border-radius: 6px; padding: 12px; }
+.ct-oblig-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ct-oblig-liste li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;
+  padding: 8px 10px; border: 1px solid var(--vdb-border); border-radius: 6px; background: var(--vdb-card); }
+.ct-oblig-liste .ct-oblig-lib { font-weight: 600; color: var(--vdb-navy); flex: 1; min-width: 160px; }
+.ct-oblig-liste .ct-oblig-meta { color: var(--vdb-muted); font-size: 11.5px; }
+.ct-oblig-liste button { border: 0; background: transparent; color: #991b1b; cursor: pointer; font-size: 14px; }
+.ct-trame-oblig { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--vdb-muted); }
+
+/* Import d'un contrat-type (Phase 17). L'écran de relecture est volontairement dense : le juriste
+   doit pouvoir juger vingt articles d'un coup d'œil, sinon il ne relit pas et le corpus se remplit
+   sans que personne n'en réponde. */
+.ct-depot { margin-top: 14px; border: 2px dashed var(--vdb-border); border-radius: 10px;
+  padding: 22px 16px; text-align: center; cursor: pointer; background: var(--vdb-bg, #fff); }
+.ct-depot.survol { border-color: var(--vdb-accent); background: #f3f7fd; }
+.ct-depot .nom { font-size: 13.5px; font-weight: 600; color: var(--vdb-navy); }
+.ct-depot .aide { font-size: 11.5px; color: var(--vdb-muted); margin-top: 5px; line-height: 1.55; }
+.ct-bilan { margin-top: 16px; padding: 11px 14px; border-radius: 9px; background: #f6f8fc;
+  border: 1px solid var(--vdb-border); font-size: 12.5px; line-height: 1.6; }
+.ct-bilan b { color: var(--vdb-navy); }
+.ct-bilan ul { margin: 7px 0 0; padding-left: 18px; color: #9a3412; }
+.ct-import-articles { display: flex; flex-direction: column; gap: 8px; max-height: 420px;
+  overflow-y: auto; border: 1px solid var(--vdb-border); border-radius: 8px; padding: 10px; }
+.ct-import-art { border-left: 3px solid var(--vdb-accent); padding: 8px 0 8px 11px; }
+.ct-import-art.hors { border-left-color: var(--vdb-border); opacity: .5; }
+.ct-import-art-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.ct-import-art-tete input[type="text"] { flex: 1 1 220px; padding: 6px 9px; font: inherit;
+  font-size: 12.5px; border: 1px solid var(--vdb-border); border-radius: 6px;
+  background: var(--vdb-bg, #fff); color: inherit; }
+.ct-import-art-tete select { padding: 6px 9px; font: inherit; font-size: 12.5px;
+  border: 1px solid var(--vdb-border); border-radius: 6px; background: var(--vdb-bg, #fff); color: inherit; }
+.ct-import-art-tete label { display: flex; align-items: center; gap: 4px; font-size: 11.5px;
+  color: var(--vdb-muted); white-space: nowrap; }
+.ct-import-art-src { margin-top: 5px; font-size: 11.5px; color: var(--vdb-muted); }
+.ct-import-art-existe { margin-top: 5px; font-size: 11.5px; color: #3730a3; display: flex;
+  align-items: center; gap: 5px; }
+.ct-import-art-apercu { margin-top: 5px; font-size: 12px; line-height: 1.55; color: var(--vdb-text); }
+
+.ct-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.ct-trame { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; }
+.ct-trame h3 { font-size: 14.5px; font-weight: 800; color: var(--vdb-navy); margin: 0 0 6px; letter-spacing: -.01em; }
+.ct-trame-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ct-trame-desc { font-size: 12.5px; line-height: 1.6; color: var(--vdb-muted); margin-bottom: 12px; flex: 1; }
+.ct-var-simplifie { background: #eef1f8; color: #64748b; }
+.ct-var-standard { background: #e0eaf7; color: #24507e; }
+.ct-var-renforce { background: #ffedd5; color: #c2410c; }
+
+details.ct-depli { border-top: 1px solid #eef1f8; padding-top: 10px; }
+details.ct-depli > summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--vdb-accent); list-style: none; }
+details.ct-depli > summary::-webkit-details-marker { display: none; }
+details.ct-depli > summary::before { content: "▸ "; }
+details.ct-depli[open] > summary::before { content: "▾ "; }
+
+.ct-articles { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: art; }
+.ct-articles li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #f4f6fb; font-size: 12.5px; }
+.ct-articles li:last-child { border-bottom: none; }
+.ct-articles li::before { counter-increment: art; content: "Art. " counter(art); flex: none; width: 48px; font-size: 10.5px; font-weight: 700; color: var(--vdb-muted); text-transform: uppercase; }
+.ct-art-titre { flex: 1; color: var(--vdb-text); }
+.ct-opt { font-size: 10.5px; font-weight: 700; color: var(--vdb-muted); }
+
+.ct-famille { margin-bottom: 22px; }
+.ct-famille > h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--vdb-muted); font-weight: 800; margin: 0 0 10px; }
+.ct-clause { background: var(--vdb-card); border: 1px solid var(--vdb-border); border-radius: 12px; margin-bottom: 8px; }
+.ct-clause > summary { cursor: pointer; padding: 13px 16px; list-style: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ct-clause > summary::-webkit-details-marker { display: none; }
+.ct-clause-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--vdb-muted); background: #eef1f8; border-radius: 6px; padding: 2px 7px; }
+.ct-clause-titre { font-size: 13.5px; font-weight: 700; color: var(--vdb-navy); flex: 1; min-width: 180px; }
+.ct-clause-corps { padding: 0 16px 16px; border-top: 1px solid #eef1f8; margin-top: 2px; }
+.ct-clause-role { font-size: 12.5px; line-height: 1.6; color: var(--vdb-muted); padding: 12px 0; }
+.ct-texte { font-size: 13px; line-height: 1.75; color: var(--vdb-text); background: #fbfcfe; border: 1px solid #eef1f8; border-radius: 10px; padding: 14px 16px; }
+.ct-texte p { margin: 0 0 10px; } .ct-texte p:last-child { margin-bottom: 0; }
+.ct-legende { font-size: 11.5px; color: var(--vdb-muted); margin: 12px 0 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.ct-jetons { display: flex; gap: 6px; flex-wrap: wrap; }
+.ct-jeton { font-size: 11px; background: #eef1f8; color: #475569; border-radius: 999px; padding: 2px 9px; }
+
+.ct-viser { font-size: 11px; font-weight: 700; color: #c2410c; background: #fff4ed; border: 1px solid #fed7aa; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.ct-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #24507e; }
+@media (max-width: 720px) { .ct-grille { grid-template-columns: 1fr; } }
+</style>
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Bibliothèque contractuelle</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip"><div class="vdb-user-avatar">{{ user_initials }}</div><span>{{ user_full_name }}</span></div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <div class="ct-avert">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div>
+          <strong>Base de travail, pas un conseil juridique.</strong>
+          Les textes de cette bibliothèque sont des trames rédigées par l'outil. Chaque clause doit être
+          relue, visée par un juriste et adaptée à l'opération avant d'être versée à un contrat. Les
+          clauses portant la mention <span class="ct-viser">à faire viser</span> n'ont encore reçu aucun
+          validateur.
+        </div>
+      </div>
+
+      <div class="ct-kpis">
+        <div class="ct-kpi"><div class="ct-kpi-val">{{ trames | length }}</div><div class="ct-kpi-lab">Modèles de contrat</div></div>
+        <div class="ct-kpi"><div class="ct-kpi-val">{{ nb_clauses }}</div><div class="ct-kpi-lab">Clauses au corpus</div></div>
+        <div class="ct-kpi"><div class="ct-kpi-val">{{ categories | length }}</div><div class="ct-kpi-lab">Catégories couvertes</div></div>
+        <div class="ct-kpi"><div class="ct-kpi-val">{{ vocabulaire | length }}</div><div class="ct-kpi-lab">Variables disponibles</div></div>
+      </div>
+
+      <div class="ct-tabs">
+        <button type="button" class="ct-tab on" data-panneau="p-trames">Modèles</button>
+        <button type="button" class="ct-tab" data-panneau="p-clauses">Clauses</button>
+        <button type="button" class="ct-tab" data-panneau="p-variables">Variables</button>
+      </div>
+
+      <!-- ─────────────────────────────────────────────────────────── Modèles -->
+      <div class="ct-panneau on" id="p-trames">
+        {# Création réservée aux juristes et au contract manager. Le bloc n'est pas rendu du tout
+           pour les autres profils — et `api.creer_trame` revérifie de toute façon côté serveur. #}
+        {% if peut_editer %}
+        <details class="ct-creer" id="ct-creer-trame">
+          <summary>Créer un modèle de contrat</summary>
+          <div class="ct-creer-corps">
+            <p class="ct-legende" style="margin:12px 0 0;">La trame naît en brouillon, à votre nom, et sans visa : composez-la, faites-la viser ensuite. L'ordre de sélection des clauses fait l'ordre des articles.</p>
+            <div class="ct-champs">
+              <div class="ct-champ">
+                <label for="t-nom">Nom du modèle</label>
+                <input type="text" id="t-nom" placeholder="Prestation de services - Standard">
+                <span class="ct-aide">La variante (Simplifié / Standard / Renforcé) se lit dans le nom.</span>
+              </div>
+              <div class="ct-champ">
+                <label for="t-cat">Catégorie de contrat</label>
+                <select id="t-cat"><option value="">—</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+              </div>
+              <div class="ct-champ ct-large">
+                <label for="t-desc">À quoi sert cette trame</label>
+                <textarea id="t-desc" style="min-height:56px;" placeholder="Dans quels cas l'utiliser, et ce qu'elle couvre."></textarea>
+              </div>
+              <div class="ct-champ ct-large">
+                <label>Clauses à inclure <span class="ct-aide">— cochez « oblig. » pour une clause que la rédaction ne pourra pas retirer</span></label>
+                <input type="text" id="t-filtre" placeholder="Filtrer les clauses…" style="margin-bottom:8px;">
+                <div class="ct-compo" id="t-clauses">
+                  {% for c in codes_clauses %}
+                  <label class="ct-compo-ligne" data-search="{{ ((c.code ~ ' ' ~ c.titre ~ ' ' ~ c.categorie) | lower) }}">
+                    <input type="checkbox" value="{{ c.code }}" data-role="inclure">
+                    <span class="ct-mono">{{ c.code }}</span>
+                    <span>{{ c.titre }}</span>
+                    <label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--vdb-muted);">
+                      <input type="checkbox" data-role="oblig" data-code="{{ c.code }}"> oblig.
+                    </label>
+                    <span class="ct-compo-cat">{{ c.categorie or "—" }}</span>
+                  </label>
+                  {% endfor %}
+                </div>
+
+                {# Clause manquante au corpus : on la rédige ici, elle est créée (brouillon, à faire
+                   viser) et cochée dans la liste ci-dessus sans quitter le formulaire du modèle. #}
+                <details class="ct-sous" id="t-clause-inline">
+                  <summary>Rédiger une clause manquante et l'inclure</summary>
+                  <div class="ct-sous-corps">
+                    <div class="ct-champs" style="margin-top:8px;">
+                      <div class="ct-champ">
+                        <label for="tc-code">Code</label>
+                        <input type="text" id="tc-code" placeholder="RESIL-ANTICIPEE" style="text-transform:uppercase;">
+                      </div>
+                      <div class="ct-champ">
+                        <label for="tc-titre">Titre</label>
+                        <input type="text" id="tc-titre" placeholder="Résiliation anticipée">
+                      </div>
+                      <div class="ct-champ">
+                        <label for="tc-cat">Catégorie</label>
+                        <select id="tc-cat"><option value="">—</option>{% for c in categories_clause %}<option>{{ c }}</option>{% endfor %}</select>
+                      </div>
+                      <div class="ct-champ">
+                        <label for="tc-nego">Négociabilité</label>
+                        <select id="tc-nego"><option value="">—</option>{% for n in negociabilites %}<option>{{ n }}</option>{% endfor %}</select>
+                      </div>
+                      <div class="ct-champ ct-large">
+                        <label for="tc-texte">Texte de la clause</label>
+                        <textarea id="tc-texte" style="min-height:72px;" placeholder="Variables entre doubles accolades, comme dans l'onglet « Variables »."></textarea>
+                      </div>
+                    </div>
+                    <div class="ct-actions" style="margin-top:10px;">
+                      <button type="button" class="ct-btn ct-btn-sec" id="tc-ok">Créer la clause et l'inclure</button>
+                      <span class="ct-msg" id="tc-msg"></span>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              {# Obligations d'exécution portées par le modèle : elles sont créées d'office sur chaque
+                 contrat activé depuis lui, datées depuis sa prise d'effet. Rien n'est envoyé avant
+                 « Créer le modèle » : la liste vit dans la page. #}
+              <div class="ct-champ ct-large">
+                <label>Obligations du modèle <span class="ct-aide">— créées sur chaque contrat activé depuis ce modèle, à suivre dans l'exécution</span></label>
+                <div class="ct-oblig-form">
+                  <div class="ct-champs" style="margin-top:0;">
+                    <div class="ct-champ ct-large">
+                      <label for="to-libelle">Libellé</label>
+                      <input type="text" id="to-libelle" placeholder="Remettre la garantie bancaire à première demande">
+                    </div>
+                    <div class="ct-champ">
+                      <label for="to-partie">Partie tenue</label>
+                      <select id="to-partie">{% for x in parties_obligation %}<option {% if x == "Cocontractant" %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+                    </div>
+                    <div class="ct-champ">
+                      <label for="to-clause">Clause source <span class="ct-aide">(parmi les clauses cochées)</span></label>
+                      <select id="to-clause"><option value="">—</option></select>
+                    </div>
+                    <div class="ct-champ">
+                      <label for="to-freq">Fréquence</label>
+                      <select id="to-freq">{% for x in frequences_obligation %}<option>{{ x }}</option>{% endfor %}</select>
+                    </div>
+                    <div class="ct-champ">
+                      <label for="to-crit">Criticité</label>
+                      <select id="to-crit">{% for x in criticites_obligation %}<option>{{ x }}</option>{% endfor %}</select>
+                    </div>
+                    <div class="ct-champ">
+                      <label for="to-delai">Délai <span class="ct-aide">(jours après la prise d'effet)</span></label>
+                      <input type="number" id="to-delai" min="0" value="30">
+                    </div>
+                    <div class="ct-champ ct-large">
+                      <label for="to-preuves">Preuves attendues</label>
+                      <input type="text" id="to-preuves" placeholder="Attestation, procès-verbal, rapport…">
+                    </div>
+                  </div>
+                  <div class="ct-actions" style="margin-top:10px;">
+                    <button type="button" class="ct-btn ct-btn-sec" id="to-ajouter">Ajouter l'obligation au modèle</button>
+                    <span class="ct-msg" id="to-msg"></span>
+                  </div>
+                </div>
+                <ul class="ct-oblig-liste" id="t-obligations"></ul>
+              </div>
+            </div>
+            <div class="ct-actions">
+              <button type="button" class="ct-btn" id="t-ok">Créer le modèle</button>
+              <span class="ct-msg" id="t-msg"></span>
+            </div>
+          </div>
+        </details>
+
+        {# Import d'un contrat-type existant. Deux temps assumés : on analyse, puis on relit avant
+           de créer quoi que ce soit. Le bouton final ne crée que ce qui reste coché à l'écran. #}
+        <details class="ct-creer" id="ct-importer-trame">
+          <summary>Créer un modèle à partir d'un document (PDF ou Word)</summary>
+          <div class="ct-creer-corps">
+            <p class="ct-legende" style="margin:12px 0 0;">Déposez un contrat-type : ses articles vous sont proposés découpés, titrés et rangés par famille. Rien n'est créé avant que vous n'ayez relu le découpage — corrigez les intitulés, écartez ce qui n'est pas une clause, rattachez au corpus ce qui y figure déjà.</p>
+
+            <div class="ct-depot" id="i-zone">
+              <div class="nom" id="i-nom">Cliquez ou déposez votre contrat-type ici</div>
+              <div class="aide">PDF ou Word (.docx) — 15 Mo maximum.<br>
+                Le format .doc (Word 97-2003) et les PDF scannés ne peuvent pas être lus : réenregistrez le document en .docx, ou fournissez le PDF d'origine.</div>
+              <input type="file" id="i-fichier" accept=".pdf,.docx" hidden>
+            </div>
+            <div class="ct-actions">
+              <button type="button" class="ct-btn" id="i-analyser" disabled>Analyser le document</button>
+              <span class="ct-msg" id="i-msg"></span>
+            </div>
+
+            <div id="i-resultat" style="display:none;">
+              <div class="ct-bilan" id="i-bilan"></div>
+              <div class="ct-champs">
+                <div class="ct-champ">
+                  <label for="i-nom-modele">Nom du modèle</label>
+                  <input type="text" id="i-nom-modele" placeholder="Prestation de services - Standard">
+                  <span class="ct-aide">La variante (Simplifié / Standard / Renforcé) se lit dans le nom.</span>
+                </div>
+                <div class="ct-champ">
+                  <label for="i-cat">Catégorie de contrat</label>
+                  <select id="i-cat"><option value="">—</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+                </div>
+                <div class="ct-champ ct-large">
+                  <label for="i-desc">À quoi sert cette trame</label>
+                  <textarea id="i-desc" style="min-height:56px;" placeholder="Dans quels cas l'utiliser, et ce qu'elle couvre."></textarea>
+                </div>
+                <div class="ct-champ ct-large">
+                  <label>Articles trouvés <span class="ct-aide">— décochez ce qui n'est pas une clause, cochez « oblig. » pour ce que la rédaction ne pourra pas retirer</span></label>
+                  <div class="ct-import-articles" id="i-articles"></div>
+                </div>
+              </div>
+              <div class="ct-actions">
+                <button type="button" class="ct-btn" id="i-creer">Créer le modèle et ses clauses</button>
+                <span class="ct-msg" id="i-msg2"></span>
+              </div>
+            </div>
+          </div>
+        </details>
+        {% endif %}
+        {% if trames %}
+        <div class="ct-toptools">
+          <div class="ct-toolbar">
+            <input type="text" id="ct-q-trames" placeholder="Rechercher un modèle (nom, catégorie, usage)…">
+            <select data-lib="p-trames" data-champ="cat"><option value="">Toutes les catégories</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+            <select data-lib="p-trames" data-champ="var"><option value="">Toutes les variantes</option>{% for v in variantes %}<option>{{ v }}</option>{% endfor %}</select>
+          </div>
+        </div>
+
+        <div class="ct-grille" data-liste="p-trames">
+          {% for t in trames %}
+          <article class="ct-trame" data-cat="{{ t.categorie_contrat or '' }}" data-var="{{ t.variante }}"
+                   data-search="{{ ((t.nom or '') ~ ' ' ~ (t.categorie_contrat or '') ~ ' ' ~ (t.description or '')) | lower }}">
+            <h3>{{ t.nom }}</h3>
+            <div class="ct-trame-meta">
+              {% set cls = {"Simplifié":"ct-var-simplifie","Standard":"ct-var-standard","Renforcé":"ct-var-renforce"}.get(t.variante, "ct-c-none") %}
+              <span class="ct-badge {{ cls }}">{{ t.variante or "—" }}</span>
+              <span class="ct-badge ct-c-none">{{ t.categorie_contrat or "—" }}</span>
+              <span class="ct-pill wait">{{ t.clauses | length }} clauses · {{ t.nb_obligatoires }} obligatoires</span>
+              {% if t.obligations %}<span class="ct-pill wait">{{ t.obligations | length }} obligation{{ 's' if t.obligations | length > 1 else '' }}</span>{% endif %}
+              {% if t.a_viser %}<span class="ct-viser">à faire viser</span>{% endif %}
+            </div>
+            <p class="ct-trame-desc">{{ t.description }}</p>
+            <details class="ct-depli">
+              <summary>Voir le sommaire des articles</summary>
+              <ul class="ct-articles">
+                {% for c in t.clauses %}
+                <li>
+                  <span class="ct-art-titre">{{ c.titre }}</span>
+                  {% if c.obligatoire %}<span class="ct-pill ko">obligatoire</span>{% else %}<span class="ct-opt">facultative</span>{% endif %}
+                </li>
+                {% endfor %}
+              </ul>
+              {% if t.obligations %}
+              <div class="ct-legende" style="margin-top:10px;font-weight:600;">Obligations créées à l'activation</div>
+              <ul class="ct-trame-oblig">
+                {% for o in t.obligations %}
+                <li>{{ o.libelle }} — {{ o.partie }}, {{ o.frequence | lower }}, criticité {{ o.criticite | lower }}, J+{{ o.delai_jours }}{% if o.clause_source %} (clause {{ o.clause_source }}){% endif %}</li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </details>
+          </article>
+          {% endfor %}
+        </div>
+        <div class="ct-card" data-vide="p-trames" style="display:none;">
+          <div class="ct-empty">Aucun modèle ne correspond aux filtres.</div>
+        </div>
+        {% else %}
+        <div class="ct-card"><div class="ct-empty">La bibliothèque ne contient encore aucun modèle.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- ─────────────────────────────────────────────────────────── Clauses -->
+      <div class="ct-panneau" id="p-clauses">
+        {% if peut_editer %}
+        <details class="ct-creer" id="ct-creer-clause">
+          <summary>Rédiger une nouvelle clause</summary>
+          <div class="ct-creer-corps">
+            <p class="ct-legende" style="margin:12px 0 0;">La clause naît en brouillon, à votre nom, et sans visa : elle apparaîtra « à faire viser » au corpus tant qu'un juriste ne l'a pas validée. Vous pouvez y placer les variables de l'onglet « Variables ».</p>
+            <div class="ct-champs">
+              <div class="ct-champ">
+                <label for="c-code">Code</label>
+                <input type="text" id="c-code" placeholder="RESIL-ANTICIPEE" style="text-transform:uppercase;">
+                <span class="ct-aide">Identifiant court et stable : c'est lui que citent les trames.</span>
+              </div>
+              <div class="ct-champ">
+                <label for="c-titre">Titre</label>
+                <input type="text" id="c-titre" placeholder="Résiliation anticipée">
+              </div>
+              <div class="ct-champ">
+                <label for="c-cat">Catégorie</label>
+                <select id="c-cat"><option value="">—</option>{% for c in categories_clause %}<option>{{ c }}</option>{% endfor %}</select>
+              </div>
+              <div class="ct-champ">
+                <label for="c-sous">Sous-catégorie</label>
+                <input type="text" id="c-sous" placeholder="Facultatif">
+              </div>
+              <div class="ct-champ">
+                <label for="c-nego">Négociabilité</label>
+                <select id="c-nego"><option value="">—</option>{% for n in negociabilites %}<option>{{ n }}</option>{% endfor %}</select>
+              </div>
+              <div class="ct-champ">
+                <label for="c-risque">Niveau de risque</label>
+                <select id="c-risque"><option value="">—</option>{% for n in niveaux_risque %}<option>{{ n }}</option>{% endfor %}</select>
+              </div>
+              <div class="ct-champ ct-large">
+                <label for="c-role">Description fonctionnelle</label>
+                <textarea id="c-role" style="min-height:56px;" placeholder="Ce que la clause protège, et dans quel cas l'insérer."></textarea>
+              </div>
+              <div class="ct-champ ct-large">
+                <label for="c-texte">Texte de la clause</label>
+                <textarea id="c-texte" placeholder="Le présent contrat pourra être résilié par {{ '{{ entreprise }}' }} moyennant un préavis de {{ '{{ preavis_jours }}' }} jours…"></textarea>
+                <span class="ct-aide">Écrivez les variables entre doubles accolades, exactement comme elles figurent dans l'onglet « Variables ».</span>
+              </div>
+            </div>
+            <div class="ct-actions">
+              <button type="button" class="ct-btn" id="c-ok">Créer la clause</button>
+              <span class="ct-msg" id="c-msg"></span>
+            </div>
+          </div>
+        </details>
+        {% endif %}
+        <div class="ct-toptools">
+          <div class="ct-toolbar">
+            <input type="text" id="ct-q-clauses" placeholder="Rechercher une clause (code, titre, rôle)…">
+            <select data-lib="p-clauses" data-champ="nego"><option value="">Toutes les négociabilités</option>
+              <option>Non négociable</option><option>Négociable sous conditions</option><option>Librement négociable</option>
+            </select>
+            <select data-lib="p-clauses" data-champ="risque"><option value="">Tous les niveaux de risque</option>
+              <option>Faible</option><option>Moyen</option><option>Élevé</option><option>Critique</option>
+            </select>
+          </div>
+        </div>
+
+        <div data-liste="p-clauses">
+          {% for f in familles %}
+          <section class="ct-famille" data-famille="{{ f.categorie }}">
+            <h3>{{ f.categorie }} — {{ f.clauses | length }} clauses</h3>
+            {% for c in f.clauses %}
+            <details class="ct-clause" data-nego="{{ c.negociabilite or '' }}" data-risque="{{ c.niveau_risque or '' }}"
+                     data-search="{{ ((c.code or '') ~ ' ' ~ (c.titre or '') ~ ' ' ~ (c.description_fonctionnelle or '')) | lower }}">
+              <summary>
+                <span class="ct-clause-code">{{ c.code }}</span>
+                <span class="ct-clause-titre">{{ c.titre }}</span>
+                {% if c.niveau_risque %}<span class="ct-badge {{ c.classe_risque }}">{{ c.niveau_risque }}</span>{% endif %}
+                {% if c.negociabilite %}<span class="ct-pill {{ c.classe_nego }}">{{ c.negociabilite }}</span>{% endif %}
+                {% if c.a_viser %}<span class="ct-viser">à faire viser</span>{% endif %}
+              </summary>
+              <div class="ct-clause-corps">
+                {% if c.description_fonctionnelle %}<div class="ct-clause-role">{{ c.description_fonctionnelle }}</div>{% endif %}
+                {# `texte` est un Text Editor : son HTML est assaini par Frappe à l'enregistrement
+                   (base_document._sanitize_content), il est donc rendu et non échappé. #}
+                <div class="ct-texte">{{ c.apercu | safe }}</div>
+                {% if c.variables %}
+                <div class="ct-legende">Renseigné automatiquement depuis le contrat</div>
+                <div class="ct-jetons">{% for v in c.variables %}<span class="ct-jeton">{{ v }}</span>{% endfor %}</div>
+                {% endif %}
+              </div>
+            </details>
+            {% endfor %}
+          </section>
+          {% endfor %}
+        </div>
+        <div class="ct-card" data-vide="p-clauses" style="display:none;">
+          <div class="ct-empty">Aucune clause ne correspond aux filtres.</div>
+        </div>
+      </div>
+
+      <!-- ───────────────────────────────────────────────────────── Variables -->
+      <div class="ct-panneau" id="p-variables">
+        <div class="ct-avert" style="background:#f4f7fd;border-color:#dbe4f3;color:#24507e;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            Les textes de clause sont rendus avec les données du contrat au moment où ils y sont versés.
+            Les valeurs ci-dessous ne servent qu'à l'aperçu de cet écran. Une variable ne peut être
+            utilisée que si elle figure dans ce tableau — toute autre resterait affichée telle quelle
+            dans le contrat.
+          </div>
+        </div>
+        {% if peut_editer %}
+        <details class="ct-creer" id="ct-creer-variable">
+          <summary>Ajouter une variable</summary>
+          <div class="ct-creer-corps">
+            <p class="ct-legende" style="margin:12px 0 0;">Une variable désigne soit une valeur fixe (même texte dans tous les contrats), soit un champ du contrat, de la demande ou du tiers. Le champ est vérifié à l'enregistrement : une variable ne peut pas pointer vers un champ inexistant, qui laisserait un vide invisible au milieu d'un contrat.</p>
+            <div class="ct-champs">
+              <div class="ct-champ">
+                <label for="v-nom">Nom de la variable</label>
+                <input type="text" id="v-nom" placeholder="lieu_juridiction" style="text-transform:lowercase;">
+                <span class="ct-aide">S'écrira {{ '{{ lieu_juridiction }}' }} dans les clauses. Minuscules, chiffres et tirets bas.</span>
+              </div>
+              <div class="ct-champ">
+                <label for="v-libelle">Libellé affiché</label>
+                <input type="text" id="v-libelle" placeholder="Lieu de juridiction">
+              </div>
+              <div class="ct-champ">
+                <label for="v-source">Origine de la valeur</label>
+                <select id="v-source">{% for s in sources_variable %}<option>{{ s }}</option>{% endfor %}</select>
+              </div>
+              <div class="ct-champ" id="v-bloc-fixe">
+                <label for="v-fixe">Valeur fixe</label>
+                <input type="text" id="v-fixe" placeholder="Tribunal de commerce d'Abidjan">
+              </div>
+              <div class="ct-champ" id="v-bloc-champ" style="display:none;">
+                <label for="v-champ">Champ source</label>
+                <input type="text" id="v-champ" placeholder="montant_engage">
+                <span class="ct-aide">Nom technique du champ, tel qu'il figure au modèle.</span>
+              </div>
+              <div class="ct-champ">
+                <label for="v-exemple">Valeur d'aperçu</label>
+                <input type="text" id="v-exemple" placeholder="Facultatif — sert l'aperçu de cet écran">
+              </div>
+            </div>
+            <div class="ct-actions">
+              <button type="button" class="ct-btn" id="v-ok">Ajouter la variable</button>
+              <span class="ct-msg" id="v-msg"></span>
+            </div>
+          </div>
+        </details>
+        {% endif %}
+
+        <div class="ct-card">
+          <table class="ct-table">
+            <thead><tr><th>Variable</th><th>Donnée reprise</th><th>Valeur d'aperçu</th><th>Origine</th></tr></thead>
+            <tbody>
+              {% for nom, libelle, exemple, native in vocabulaire %}
+              <tr><td class="ct-mono">{{ '{{ ' ~ nom ~ ' }}' }}</td><td>{{ libelle }}</td><td>{{ exemple }}</td>
+                  <td>{% if native %}<span class="ct-src">Native</span>{% else %}<span class="ct-src" style="background:#fef3c7;color:#92400e;">Ajoutée</span>{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+// ── Barre latérale (mobile) ───────────────────────────────────────────────────
+// Repris de ct_liste_script, non inclus ici : cet écran n'a ni tableau #ct-rows ni changement de
+// statut en ligne, les deux autres blocs de ce fragment n'auraient rien à faire.
+(function () {
+  var burger = document.getElementById('ct-hamburger'),
+      sidebar = document.getElementById('vdb-sidebar'),
+      overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+})();
+
+// ── Onglets ───────────────────────────────────────────────────────────────────
+(function () {
+  var onglets = Array.prototype.slice.call(document.querySelectorAll('.ct-tab'));
+  onglets.forEach(function (b) {
+    b.addEventListener('click', function () {
+      onglets.forEach(function (o) { o.classList.toggle('on', o === b); });
+      document.querySelectorAll('.ct-panneau').forEach(function (p) {
+        p.classList.toggle('on', p.id === b.dataset.panneau);
+      });
+    });
+  });
+})();
+
+// ── Filtrage client, panneau par panneau ──────────────────────────────────────
+// Un panneau = une zone [data-liste], ses <select data-lib> et son champ de recherche. Les éléments
+// filtrés sont les enfants directs porteurs d'un data-search, ce qui couvre aussi bien les cartes de
+// modèle que les clauses rangées par famille.
+(function () {
+  ['p-trames', 'p-clauses'].forEach(function (cle) {
+    var zone = document.querySelector('[data-liste="' + cle + '"]');
+    if (!zone) return;
+    var recherche = document.getElementById('ct-q-' + cle.split('-')[1]),
+        selects = Array.prototype.slice.call(document.querySelectorAll('select[data-lib="' + cle + '"]')),
+        elements = Array.prototype.slice.call(zone.querySelectorAll('[data-search]')),
+        familles = Array.prototype.slice.call(zone.querySelectorAll('[data-famille]')),
+        vide = document.querySelector('[data-vide="' + cle + '"]');
+
+    function appliquer() {
+      var q = recherche ? (recherche.value || '').toLowerCase().trim() : '', visibles = 0;
+      elements.forEach(function (el) {
+        var ok = !q || (el.dataset.search || '').indexOf(q) !== -1;
+        selects.forEach(function (sel) {
+          if (ok && sel.value) ok = el.dataset[sel.dataset.champ] === sel.value;
+        });
+        el.style.display = ok ? '' : 'none';
+        if (ok) visibles++;
+      });
+      // Une famille dont toutes les clauses sont masquées ne doit pas laisser son titre orphelin.
+      familles.forEach(function (f) {
+        var reste = Array.prototype.slice.call(f.querySelectorAll('[data-search]'))
+          .some(function (el) { return el.style.display !== 'none'; });
+        f.style.display = reste ? '' : 'none';
+      });
+      if (vide) vide.style.display = visibles === 0 ? 'block' : 'none';
+    }
+    if (recherche) recherche.addEventListener('input', appliquer);
+    selects.forEach(function (s) { s.addEventListener('change', appliquer); });
+  });
+})();
+
+// ── Enrichissement du corpus (juristes et contract manager) ───────────────────
+// Les trois formulaires ne sont rendus que pour les profils habilités ; ce bloc ne s'installe donc
+// que s'il trouve ses éléments. L'habilitation est de toute façon revérifiée côté serveur — le
+// masquage n'est qu'un confort, jamais la sécurité.
+(function () {
+  function poster(methode, payload) {
+    return fetch('/api/method/' + methode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': frappe.csrf_token || 'fetch' },
+      body: JSON.stringify({ data: JSON.stringify(payload) })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+
+  // Message d'erreur lisible : Frappe renvoie ses throw() dans `_server_messages`, une chaîne JSON
+  // contenant elle-même des objets JSON. Sans ce dépliage, l'écran n'afficherait qu'« Erreur ».
+  function messageErreur(j, repli) {
+    try {
+      var msgs = JSON.parse(j._server_messages || '[]');
+      if (msgs.length) {
+        var m = JSON.parse(msgs[0]);
+        return (m.message || m).toString().replace(/<[^>]*>/g, '');
+      }
+    } catch (e) { /* on retombe sur le repli */ }
+    return repli;
+  }
+
+  function afficher(el, texte, classe) {
+    if (!el) return;
+    el.textContent = texte;
+    el.className = 'ct-msg ' + (classe || '');
+  }
+
+  // Un envoi réussi recharge la page : la bibliothèque doit montrer le corpus tel qu'il est
+  // désormais (compteurs, familles, aperçus rendus), ce qu'un ajout au DOM ne saurait pas refaire.
+  function envoyer(bouton, msg, methode, payload, succes) {
+    bouton.disabled = true;
+    afficher(msg, 'Enregistrement…', '');
+    poster(methode, payload).then(function (res) {
+      if (!res.ok || !res.j.message) {
+        bouton.disabled = false;
+        afficher(msg, messageErreur(res.j, "L'enregistrement a échoué."), 'ko');
+        return;
+      }
+      afficher(msg, succes(res.j.message), 'ok');
+      setTimeout(function () { window.location.reload(); }, 900);
+    }).catch(function () {
+      bouton.disabled = false;
+      afficher(msg, 'Le serveur est injoignable.', 'ko');
+    });
+  }
+
+  // ── Nouvelle clause ────────────────────────────────────────────────────────
+  var cOk = document.getElementById('c-ok');
+  if (cOk) {
+    cOk.addEventListener('click', function () {
+      var msg = document.getElementById('c-msg'),
+          code = document.getElementById('c-code').value.trim().toUpperCase(),
+          titre = document.getElementById('c-titre').value.trim();
+      if (!code || !titre) { afficher(msg, 'Le code et le titre sont obligatoires.', 'ko'); return; }
+      envoyer(cOk, msg, 'contract_te.api.creer_clause', {
+        code: code, titre: titre,
+        categorie: document.getElementById('c-cat').value,
+        sous_categorie: document.getElementById('c-sous').value,
+        negociabilite: document.getElementById('c-nego').value,
+        niveau_risque: document.getElementById('c-risque').value,
+        description_fonctionnelle: document.getElementById('c-role').value,
+        texte: document.getElementById('c-texte').value
+      }, function (r) { return 'Clause « ' + r.code + ' » créée.'; });
+    });
+  }
+
+  // ── Nouveau modèle ─────────────────────────────────────────────────────────
+  var tOk = document.getElementById('t-ok');
+  if (tOk) {
+    var filtre = document.getElementById('t-filtre'),
+        compo = document.getElementById('t-clauses');
+
+    if (filtre) {
+      filtre.addEventListener('input', function () {
+        var q = filtre.value.trim().toLowerCase();
+        compo.querySelectorAll('[data-search]').forEach(function (l) {
+          l.style.display = (!q || l.dataset.search.indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    }
+
+    // Cocher « oblig. » implique d'inclure la clause : l'inverse n'aurait aucun sens et la trame
+    // partirait sans elle.
+    compo.addEventListener('change', function (e) {
+      if (e.target.dataset.role !== 'oblig' || !e.target.checked) return;
+      var ligne = e.target.closest('[data-search]');
+      var inclure = ligne && ligne.querySelector('[data-role="inclure"]');
+      if (inclure) inclure.checked = true;
+    });
+
+    // ── Clause rédigée depuis le formulaire du modèle ─────────────────────────
+    // Créée au corpus tout de suite (elle existe indépendamment du modèle), puis cochée en tête de
+    // la liste : pas de rechargement, le juriste garde ce qu'il a déjà saisi.
+    var tcOk = document.getElementById('tc-ok');
+    function echapperHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function ajouterLigneClause(code, titre, cat) {
+      var ligne = document.createElement('label');
+      ligne.className = 'ct-compo-ligne';
+      ligne.dataset.search = (code + ' ' + titre + ' ' + (cat || '')).toLowerCase();
+      ligne.innerHTML =
+        '<input type="checkbox" value="' + echapperHtml(code) + '" data-role="inclure" checked>' +
+        '<span class="ct-mono">' + echapperHtml(code) + '</span>' +
+        '<span>' + echapperHtml(titre) + '</span>' +
+        '<label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--vdb-muted);">' +
+        '<input type="checkbox" data-role="oblig" data-code="' + echapperHtml(code) + '"> oblig.</label>' +
+        '<span class="ct-compo-cat">' + echapperHtml(cat || '—') + '</span>';
+      compo.insertBefore(ligne, compo.firstChild);
+      rafraichirClausesSource();
+    }
+    if (tcOk) {
+      tcOk.addEventListener('click', function () {
+        var msg = document.getElementById('tc-msg'),
+            code = document.getElementById('tc-code').value.trim().toUpperCase(),
+            titre = document.getElementById('tc-titre').value.trim(),
+            cat = document.getElementById('tc-cat').value;
+        if (!code || !titre) { afficher(msg, 'Le code et le titre sont obligatoires.', 'ko'); return; }
+        tcOk.disabled = true;
+        afficher(msg, 'Création…', '');
+        poster('contract_te.api.creer_clause', {
+          code: code, titre: titre, categorie: cat,
+          negociabilite: document.getElementById('tc-nego').value,
+          texte: document.getElementById('tc-texte').value
+        }).then(function (res) {
+          tcOk.disabled = false;
+          if (!res.ok || !res.j.message) { afficher(msg, messageErreur(res.j, 'La clause n\'a pas pu être créée.'), 'ko'); return; }
+          ajouterLigneClause(res.j.message.code, res.j.message.titre, cat);
+          ['tc-code', 'tc-titre', 'tc-texte'].forEach(function (id) { document.getElementById(id).value = ''; });
+          afficher(msg, 'Clause « ' + res.j.message.code + ' » créée et incluse (à faire viser).', 'ok');
+        }).catch(function () { tcOk.disabled = false; afficher(msg, 'Le serveur est injoignable.', 'ko'); });
+      });
+    }
+
+    // ── Obligations du modèle ─────────────────────────────────────────────────
+    // La clause source se choisit parmi les clauses cochées : une obligation ne s'adosse pas à un
+    // article que le contrat n'aura pas (le serveur le revérifie).
+    var obligations = [],
+        listeOblig = document.getElementById('t-obligations'),
+        selClause = document.getElementById('to-clause');
+    function rafraichirClausesSource() {
+      if (!selClause) return;
+      var courant = selClause.value;
+      selClause.innerHTML = '<option value="">—</option>';
+      compo.querySelectorAll('[data-role="inclure"]:checked').forEach(function (cb) {
+        var o = document.createElement('option');
+        o.value = cb.value;
+        o.textContent = cb.value + ' — ' + cb.closest('[data-search]').children[2].textContent;
+        selClause.appendChild(o);
+      });
+      selClause.value = courant;
+    }
+    function rendreObligations() {
+      listeOblig.innerHTML = '';
+      obligations.forEach(function (o, i) {
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="ct-oblig-lib">' + echapperHtml(o.libelle) + '</span>' +
+          '<span class="ct-oblig-meta">' + echapperHtml(o.partie) + ' · ' + echapperHtml(o.frequence.toLowerCase()) +
+          ' · criticité ' + echapperHtml(o.criticite.toLowerCase()) + ' · J+' + o.delai_jours +
+          (o.clause_source ? ' · clause ' + echapperHtml(o.clause_source) : '') + '</span>' +
+          '<button type="button" title="Retirer" data-i="' + i + '">&times;</button>';
+        listeOblig.appendChild(li);
+      });
+    }
+    compo.addEventListener('change', rafraichirClausesSource);
+    rafraichirClausesSource();
+    listeOblig.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-i]');
+      if (!b) return;
+      obligations.splice(parseInt(b.dataset.i, 10), 1);
+      rendreObligations();
+    });
+    document.getElementById('to-ajouter').addEventListener('click', function () {
+      var msg = document.getElementById('to-msg'),
+          libelle = document.getElementById('to-libelle').value.trim();
+      if (!libelle) { afficher(msg, 'Le libellé de l\'obligation est obligatoire.', 'ko'); return; }
+      var delai = parseInt(document.getElementById('to-delai').value, 10);
+      obligations.push({
+        libelle: libelle,
+        partie: document.getElementById('to-partie').value,
+        clause_source: selClause.value,
+        frequence: document.getElementById('to-freq').value,
+        criticite: document.getElementById('to-crit').value,
+        delai_jours: isNaN(delai) || delai < 0 ? 30 : delai,
+        preuves_attendues: document.getElementById('to-preuves').value.trim()
+      });
+      rendreObligations();
+      document.getElementById('to-libelle').value = '';
+      document.getElementById('to-preuves').value = '';
+      afficher(msg, obligations.length + ' obligation(s) au modèle.', 'ok');
+    });
+
+    tOk.addEventListener('click', function () {
+      var msg = document.getElementById('t-msg'),
+          nom = document.getElementById('t-nom').value.trim();
+      if (!nom) { afficher(msg, 'Le nom du modèle est obligatoire.', 'ko'); return; }
+
+      // L'ordre d'affichage fait l'ordre des articles : on lit les cases dans l'ordre du DOM.
+      var clauses = [], obligatoires = [];
+      compo.querySelectorAll('[data-role="inclure"]:checked').forEach(function (cb) {
+        clauses.push(cb.value);
+      });
+      compo.querySelectorAll('[data-role="oblig"]:checked').forEach(function (cb) {
+        obligatoires.push(cb.dataset.code);
+      });
+      if (!clauses.length) { afficher(msg, 'Sélectionnez au moins une clause.', 'ko'); return; }
+
+      envoyer(tOk, msg, 'contract_te.api.creer_trame', {
+        nom: nom,
+        categorie_contrat: document.getElementById('t-cat').value,
+        description: document.getElementById('t-desc').value,
+        clauses: clauses, obligatoires: obligatoires,
+        obligations: obligations
+      }, function (r) { return 'Modèle « ' + r.nom + ' » créé.'; });
+    });
+  }
+
+  // ── Modèle importé d'un document ───────────────────────────────────────────
+  // Le fichier reste dans le navigateur entre les deux appels : l'analyse n'écrit rien en base, et
+  // renvoyer le document à la création est ce qui permet de l'attacher à la trame — sans lui,
+  // personne ne pourrait plus dire d'où vient le texte des clauses.
+  var iAnalyser = document.getElementById('i-analyser');
+  if (iAnalyser) {
+    var iZone = document.getElementById('i-zone'),
+        iInput = document.getElementById('i-fichier'),
+        iNom = document.getElementById('i-nom'),
+        iMsg = document.getElementById('i-msg'),
+        iResultat = document.getElementById('i-resultat'),
+        iBilan = document.getElementById('i-bilan'),
+        iListe = document.getElementById('i-articles'),
+        iCreer = document.getElementById('i-creer'),
+        categoriesClause = {{ categories_clause | tojson }},
+        fichier = null, base64 = null, articles = [];
+
+    function echapper(t) {
+      return (t == null ? '' : String(t)).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    function retenirFichier(f) {
+      if (!f) return;
+      if (f.size > 15 * 1024 * 1024) { afficher(iMsg, 'Fichier trop volumineux (maximum 15 Mo).', 'ko'); return; }
+      fichier = f; base64 = null;
+      iNom.textContent = f.name;
+      iAnalyser.disabled = false;
+      afficher(iMsg, '', '');
+      iResultat.style.display = 'none';
+      // Le nom du fichier est le meilleur point de départ pour le nom du modèle, et reste modifiable.
+      document.getElementById('i-nom-modele').value = f.name.replace(/\.(pdf|docx)$/i, '');
+    }
+
+    iZone.addEventListener('click', function () { iInput.click(); });
+    iInput.addEventListener('change', function () { retenirFichier(iInput.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (e) {
+      iZone.addEventListener(e, function (ev) { ev.preventDefault(); iZone.classList.add('survol'); });
+    });
+    ['dragleave', 'drop'].forEach(function (e) {
+      iZone.addEventListener(e, function (ev) { ev.preventDefault(); iZone.classList.remove('survol'); });
+    });
+    iZone.addEventListener('drop', function (ev) { retenirFichier(ev.dataTransfer.files[0]); });
+
+    function ligneArticle(a) {
+      var options = categoriesClause.map(function (c) {
+        return '<option' + (c === a.categorie ? ' selected' : '') + '>' + echapper(c) + '</option>';
+      }).join('');
+      var existe = a.clause_existante
+        ? '<div class="ct-import-art-existe"><label><input type="checkbox" data-role="reutiliser" checked> '
+          + 'Rattacher à la clause « ' + echapper(a.clause_existante) + ' », déjà au corpus'
+          + '</label></div>'
+        : '';
+      return '<div class="ct-import-art" data-rang="' + a.rang + '">'
+        + '<div class="ct-import-art-tete">'
+        +   '<label><input type="checkbox" data-role="retenir" checked> retenir</label>'
+        +   '<input type="text" data-role="titre" value="' + echapper(a.titre) + '">'
+        +   '<select data-role="cat">' + options + '</select>'
+        +   '<label><input type="checkbox" data-role="oblig"> oblig.</label>'
+        + '</div>'
+        + '<div class="ct-import-art-src">Dans le document : « ' + echapper(a.intitule_source) + ' » · '
+        +   a.nb_caracteres + ' caractères</div>'
+        + existe
+        + '<div class="ct-import-art-apercu">' + echapper(a.apercu) + '</div>'
+        + '</div>';
+    }
+
+    // Décocher « retenir » ne supprime pas la ligne : le juriste doit pouvoir revenir sur son geste
+    // sans relancer l'analyse.
+    iListe.addEventListener('change', function (ev) {
+      if (ev.target.dataset.role !== 'retenir') return;
+      ev.target.closest('.ct-import-art').classList.toggle('hors', !ev.target.checked);
+    });
+
+    iAnalyser.addEventListener('click', function () {
+      if (!fichier) return;
+      iAnalyser.disabled = true;
+      afficher(iMsg, 'Lecture du document…', '');
+      var lecteur = new FileReader();
+      lecteur.onload = function () {
+        base64 = lecteur.result;
+        poster('contract_te.api.analyser_document_modele', {
+          nom_fichier: fichier.name, contenu: base64
+        }).then(function (res) {
+          iAnalyser.disabled = false;
+          if (!res.ok || !res.j.message) {
+            afficher(iMsg, messageErreur(res.j, "Le document n'a pas pu être analysé."), 'ko');
+            iResultat.style.display = 'none';
+            return;
+          }
+          var r = res.j.message;
+          articles = r.articles;
+          afficher(iMsg, '', '');
+          iBilan.innerHTML = '<b>' + articles.length + ' article(s)</b> trouvé(s) dans '
+            + echapper(r.fichier) + ' — ' + echapper(r.format)
+            + (r.pages ? ', ' + r.pages + ' page(s)' : '') + '.'
+            + (r.avertissements && r.avertissements.length
+                ? '<ul><li>' + r.avertissements.map(echapper).join('</li><li>') + '</li></ul>' : '');
+          iListe.innerHTML = articles.map(ligneArticle).join('');
+          iResultat.style.display = '';
+        }).catch(function () {
+          iAnalyser.disabled = false;
+          afficher(iMsg, 'Le serveur est injoignable.', 'ko');
+        });
+      };
+      lecteur.onerror = function () {
+        iAnalyser.disabled = false;
+        afficher(iMsg, "Le fichier n'a pas pu être lu.", 'ko');
+      };
+      lecteur.readAsDataURL(fichier);
+    });
+
+    iCreer.addEventListener('click', function () {
+      var msg = document.getElementById('i-msg2'),
+          nom = document.getElementById('i-nom-modele').value.trim();
+      if (!nom) { afficher(msg, 'Le nom du modèle est obligatoire.', 'ko'); return; }
+
+      // L'ordre du DOM fait l'ordre des articles, comme pour un modèle composé à la main.
+      var retenus = [];
+      iListe.querySelectorAll('.ct-import-art').forEach(function (ligne) {
+        if (!ligne.querySelector('[data-role="retenir"]').checked) return;
+        var source = articles[parseInt(ligne.dataset.rang, 10) - 1] || {},
+            reutiliser = ligne.querySelector('[data-role="reutiliser"]');
+        retenus.push({
+          titre: ligne.querySelector('[data-role="titre"]').value.trim(),
+          categorie: ligne.querySelector('[data-role="cat"]').value,
+          obligatoire: ligne.querySelector('[data-role="oblig"]').checked ? 1 : 0,
+          texte: source.texte || '',
+          clause_existante: (reutiliser && reutiliser.checked) ? source.clause_existante : ''
+        });
+      });
+      if (!retenus.length) { afficher(msg, 'Retenez au moins un article.', 'ko'); return; }
+
+      envoyer(iCreer, msg, 'contract_te.api.importer_modele_document', {
+        nom: nom,
+        categorie_contrat: document.getElementById('i-cat').value,
+        description: document.getElementById('i-desc').value,
+        nom_fichier: fichier ? fichier.name : null,
+        contenu: base64,
+        articles: retenus
+      }, function (r) {
+        return 'Modèle « ' + r.nom + ' » créé : ' + r.creees.length + ' clause(s) ajoutée(s) au corpus, '
+          + r.reutilisees.length + ' réutilisée(s).';
+      });
+    });
+  }
+
+  // ── Nouvelle variable ──────────────────────────────────────────────────────
+  var vOk = document.getElementById('v-ok');
+  if (vOk) {
+    var source = document.getElementById('v-source'),
+        blocFixe = document.getElementById('v-bloc-fixe'),
+        blocChamp = document.getElementById('v-bloc-champ');
+
+    function majSource() {
+      var fixe = source.value === 'Valeur fixe';
+      blocFixe.style.display = fixe ? '' : 'none';
+      blocChamp.style.display = fixe ? 'none' : '';
+    }
+    source.addEventListener('change', majSource);
+    majSource();
+
+    vOk.addEventListener('click', function () {
+      var msg = document.getElementById('v-msg'),
+          nom = document.getElementById('v-nom').value.trim().toLowerCase(),
+          libelle = document.getElementById('v-libelle').value.trim();
+      if (!nom || !libelle) { afficher(msg, 'Le nom et le libellé sont obligatoires.', 'ko'); return; }
+      envoyer(vOk, msg, 'contract_te.api.creer_variable', {
+        variable: nom, libelle: libelle, source: source.value,
+        champ: document.getElementById('v-champ').value,
+        valeur_fixe: document.getElementById('v-fixe').value,
+        exemple: document.getElementById('v-exemple').value
+      }, function (r) { return 'Variable « ' + r.name + ' » ajoutée.'; });
+    });
+  }
+})();
+</script>
+{% endblock %}

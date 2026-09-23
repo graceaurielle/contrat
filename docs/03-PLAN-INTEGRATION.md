@@ -17,6 +17,16 @@ ordonnées**, dans la continuité des phases 1 à 8 déjà livrées.
   `rule_engine.py`.
 - **Tout texte visible en français**, et **Frappe-natif d'abord** (workflows, permissions,
   scheduler, Notification Log) avant tout mécanisme maison.
+- **L'intégration est à sens unique depuis la Phase 16** : `contract_te` *lit* `due_diligence` pour
+  s'en éclairer (dossiers clôturés d'un cocontractant), et rien de plus — plus de création de
+  `DD Request`, plus d'étape ni de verrou de due diligence dans le cycle contractuel
+  (cf. divergence **D1** dans [02-CONFORMITE-CAHIER-DE-CHARGE.md](02-CONFORMITE-CAHIER-DE-CHARGE.md)).
+  Toute phase ultérieure qui voudrait recâbler un déclenchement doit d'abord faire trancher D1.
+- **Les deux apps doivent s'installer séparément** : tout appel à `due_diligence` est gardé par
+  `is_available()` et se replie sur une liste vide / `None`. Aucun écran, workflow ou règle de
+  `contract_te` ne peut dépendre de l'existence d'un dossier de conformité — c'est aussi pourquoi le
+  référentiel des cocontractants du portail s'appuie sur le rôle `CT Client` (`contract_te/clients.py`)
+  et non sur `DD Client`.
 - Le portail doit rester **dissociable** : si `contract_te` tourne sans `due_diligence`, les liens
   de navigation disparaissent proprement. *(Réserve connue et documentée en
   [`WORKFLOW.md:218`](../WORKFLOW.md) : les gabarits de style `v_base_style` / `v_sidebar` /

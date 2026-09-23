@@ -1,0 +1,106 @@
+{% extends "templates/web.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block page_content %}
+{% include "due_diligence/www/v_base_style.html" %}
+{% include "contract_te/templates/includes/ct_client_style.html" %}
+
+<div class="vdb-layout">
+  {% include "due_diligence/www/v_sidebar.html" %}
+  <div class="vdb-main">
+    <header class="vdb-header">
+      <button class="vdb-hamburger" id="ct-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <h2>Espace de signature</h2>
+      <div class="vdb-header-right">
+        <div class="vdb-user-chip">
+          <div class="vdb-user-avatar">{{ user_initials }}</div>
+          <span>{{ user_full_name }}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="vdb-content">
+      <h1 class="ctc-titre">Vos contrats</h1>
+      <p class="ctc-sous">
+        Cet espace regroupe les contrats que {{ nous.raison_sociale }} vous a transmis. Ouvrez un
+        contrat pour le lire, télécharger le document, puis déposer l'exemplaire signé.
+      </p>
+
+      {% if a_signer %}
+        <div class="ctc-section">À signer</div>
+        {% for c in a_signer %}
+          <div class="ctc-carte action">
+            <h3>{{ c.intitule_officiel or c.name }}</h3>
+            <div class="ctc-ref">{{ c.name }}{% if c.categorie_contrat %} · {{ c.categorie_contrat }}{% endif %}</div>
+            <div class="ctc-meta">
+              {% if c.montant_fmt %}<span>Montant : <b>{{ c.montant_fmt }}</b></span>{% endif %}
+              {% if c.date_prise_effet %}<span>Prise d'effet : <b>{{ frappe.utils.formatdate(c.date_prise_effet, "dd/MM/yyyy") }}</b></span>{% endif %}
+              {% if c.date_expiration %}<span>Échéance : <b>{{ frappe.utils.formatdate(c.date_expiration, "dd/MM/yyyy") }}</b></span>{% endif %}
+              {% if c.date_transmission_signature %}<span>Transmis le <b>{{ frappe.utils.formatdate(c.date_transmission_signature, "dd/MM/yyyy") }}</b></span>{% endif %}
+            </div>
+            <div class="ctc-carte-pied">
+              {% if c.retourne %}
+                <span class="ctc-pill signe">Contrat signé des deux parties disponible</span>
+                <a class="ctc-btn primaire" href="/signature-contrat?name={{ c.name }}">Télécharger</a>
+              {% elif c.en_attente_verif %}
+                <span class="ctc-pill recu">Exemplaire signé reçu — en cours de vérification</span>
+                <a class="ctc-btn neutre" href="/signature-contrat?name={{ c.name }}">Voir le contrat</a>
+              {% else %}
+                <span class="ctc-pill attente">En attente de votre signature</span>
+                <a class="ctc-btn primaire" href="/signature-contrat?name={{ c.name }}">Lire et signer</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if historique %}
+        <div class="ctc-section">Contrats conclus</div>
+        {% for c in historique %}
+          <div class="ctc-carte">
+            <h3>{{ c.intitule_officiel or c.name }}</h3>
+            <div class="ctc-ref">{{ c.name }}{% if c.categorie_contrat %} · {{ c.categorie_contrat }}{% endif %}</div>
+            <div class="ctc-meta">
+              {% if c.date_signature %}<span>Signé le <b>{{ frappe.utils.formatdate(c.date_signature, "dd/MM/yyyy") }}</b></span>{% endif %}
+              {% if c.montant_fmt %}<span>Montant : <b>{{ c.montant_fmt }}</b></span>{% endif %}
+              {% if c.date_expiration %}<span>Échéance : <b>{{ frappe.utils.formatdate(c.date_expiration, "dd/MM/yyyy") }}</b></span>{% endif %}
+            </div>
+            <div class="ctc-carte-pied">
+              <span class="ctc-pill {{ 'signe' if c.statut in ('Signé', 'En cours d\'exécution') else 'autre' }}">{{ c.statut }}</span>
+              {% if c.retourne %}
+                <span class="ctc-pill signe">Signé des deux parties</span>
+                <a class="ctc-btn primaire" href="/signature-contrat?name={{ c.name }}">Télécharger</a>
+              {% else %}
+                <a class="ctc-btn neutre" href="/signature-contrat?name={{ c.name }}">Consulter</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if not a_signer and not historique %}
+        <div class="ctc-vide">
+          Aucun contrat ne vous a encore été transmis.<br>
+          Vous recevrez un message dès qu'un document vous attendra ici.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="vdb-sidebar-overlay" id="ct-sidebar-overlay"></div>
+
+<script>
+(function () {
+  var burger = document.getElementById('ct-hamburger'),
+      sidebar = document.getElementById('vdb-sidebar'),
+      overlay = document.getElementById('ct-sidebar-overlay');
+  function toggle() { if (!sidebar) return; sidebar.classList.toggle('open'); if (overlay) overlay.classList.toggle('open'); }
+  if (burger) burger.addEventListener('click', toggle);
+  if (overlay) overlay.addEventListener('click', toggle);
+})();
+</script>
+{% endblock %}
