@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "creation": "2026-08-24 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "date_remarque",
+  "auteur",
+  "partie",
+  "remarque",
+  "version_document",
+  "statut",
+  "reponse",
+  "repondu_par",
+  "date_reponse"
+ ],
+ "fields": [
+  {
+   "fieldname": "date_remarque",
+   "fieldtype": "Datetime",
+   "label": "Émise le",
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "auteur",
+   "fieldtype": "Link",
+   "label": "Auteur",
+   "options": "User",
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "partie",
+   "fieldtype": "Select",
+   "label": "Partie",
+   "options": "\nCocontractant\nNotre entreprise",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarque",
+   "fieldtype": "Small Text",
+   "label": "Remarque",
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "version_document",
+   "fieldtype": "Data",
+   "label": "Empreinte du document commenté",
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "description": "Empreinte du PDF sur lequel la remarque a été faite : elle dit si la remarque porte encore sur la version en cours."
+  },
+  {
+   "fieldname": "statut",
+   "fieldtype": "Select",
+   "label": "Suite donnée",
+   "options": "Ouverte\nPrise en compte\nÉcartée",
+   "default": "Ouverte",
+   "allow_on_submit": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reponse",
+   "fieldtype": "Small Text",
+   "label": "Réponse",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "repondu_par",
+   "fieldtype": "Link",
+   "label": "Répondu par",
+   "options": "User",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_reponse",
+   "fieldtype": "Datetime",
+   "label": "Répondu le",
+   "allow_on_submit": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-24 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Remarque",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

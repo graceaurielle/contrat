@@ -1,0 +1,2483 @@
+[
+ {
+  "doctype": "Contract Template",
+  "name": "SaaS - Simplifié",
+  "nom": "SaaS - Simplifié",
+  "categorie_contrat": "SaaS",
+  "description": "Abonnement logiciel de faible enjeu, sans donnée personnelle sensible ni engagement pluriannuel. À écarter dès que le service héberge des données de clients ou de salariés.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-DONNEES-PERSO",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CYBER-SECURITE-BASE",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 110,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "SaaS - Standard",
+  "nom": "SaaS - Standard",
+  "categorie_contrat": "SaaS",
+  "description": "Trame de référence pour un abonnement SaaS courant : engagement de service, localisation des données et réversibilité y sont traités. C'est le point de départ par défaut de toute souscription SaaS.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-RECONDUCTION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-NIVEAU-SERVICE",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-REVERSIBILITE",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-DONNEES-PERSO",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-LOCALISATION",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CYBER-SECURITE-BASE",
+    "ordre": 120,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "SaaS - Renforcé",
+  "nom": "SaaS - Renforcé",
+  "categorie_contrat": "SaaS",
+  "description": "Pour un SaaS traitant des données personnelles hébergées hors UEMOA ou classé critique : DPA, transferts internationaux et surveillance cyber y sont contractualisés. C'est la trame appelée par la règle « SaaS données personnelles hors UEMOA ».",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-NIVEAU-SERVICE",
+    "ordre": 50,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-REVERSIBILITE",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DPA",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "TRANSFERT-INTL",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GARANTIES-SECU",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CYBERSECURITE-RENFORCEE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESILIATION-RENFORCEE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Prestation de services - Simplifié",
+  "nom": "Prestation de services - Simplifié",
+  "categorie_contrat": "Prestation de services",
+  "description": "Intervention ponctuelle, périmètre fermé et montant limité. Convient à une mission courte dont les livrables ne créent pas de droits à céder.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-OBLIGATIONS-PRESTATAIRE",
+    "ordre": 50,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 100,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Prestation de services - Standard",
+  "nom": "Prestation de services - Standard",
+  "categorie_contrat": "Prestation de services",
+  "description": "Trame de référence pour une prestation récurrente ou pluriannuelle : obligations réciproques, avenants, cession et assurance y sont traités.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-MODIFICATION",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-CESSION",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-FACTURATION",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-OBLIGATIONS-PRESTATAIRE",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-OBLIGATIONS-CLIENT",
+    "ordre": 90,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-ASSURANCE",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Prestation de services - Renforcé",
+  "nom": "Prestation de services - Renforcé",
+  "categorie_contrat": "Prestation de services",
+  "description": "Prestation à enjeu ou confiée à un tiers dont l'évaluation a émis des réserves : conformité sociale, intégrité, droit d'audit et résiliation accélérée y sont ajoutés.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-OBLIGATIONS-PRESTATAIRE",
+    "ordre": 50,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-ASSURANCE",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-ANTICORRUPTION",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-TRAVAIL",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-AUDIT",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESILIATION-RENFORCEE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Fourniture de biens - Simplifié",
+  "nom": "Fourniture de biens - Simplifié",
+  "categorie_contrat": "Fourniture de biens",
+  "description": "Achat ponctuel de fournitures standard. À écarter dès que la livraison conditionne une activité ou qu'un acompte est versé.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-GARANTIE",
+    "ordre": 50,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 100,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Fourniture de biens - Standard",
+  "nom": "Fourniture de biens - Standard",
+  "categorie_contrat": "Fourniture de biens",
+  "description": "Trame de référence pour un marché de fournitures : facturation, pénalités de retard, fiscalité et garantie des biens y sont traitées.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-FACTURATION",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-RETARD",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-TAXES",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-OBLIGATIONS-PRESTATAIRE",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-GARANTIE",
+    "ordre": 90,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 140,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Fourniture de biens - Renforcé",
+  "nom": "Fourniture de biens - Renforcé",
+  "categorie_contrat": "Fourniture de biens",
+  "description": "Fourniture stratégique, importée ou payée d'avance : garantie de paiement, assurance, exigences RSE et droit d'audit sur la chaîne d'approvisionnement y sont ajoutés.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-RETARD",
+    "ordre": 50,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-GARANTIE-PAIEMENT",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-GARANTIE",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-ASSURANCE",
+    "ordre": 90,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-ETHIQUE-FOURNISSEUR",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-AUDIT",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Sous-traitance - Simplifié",
+  "nom": "Sous-traitance - Simplifié",
+  "categorie_contrat": "Sous-traitance",
+  "description": "Sous-traitance d'appoint, sans mise à disposition de personnel sur site. La conformité sociale y figure malgré tout : c'est le risque propre à toute sous-traitance.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-CESSION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-TRAVAIL",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 110,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Sous-traitance - Standard",
+  "nom": "Sous-traitance - Standard",
+  "categorie_contrat": "Sous-traitance",
+  "description": "Trame de référence pour une sous-traitance suivie : encadrement de la chaîne de sous-traitance, conformité sociale, intégrité et droit d'audit.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-CESSION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-OBLIGATIONS-PRESTATAIRE",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-ASSURANCE",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-ANTICORRUPTION",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-TRAVAIL",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-AUDIT",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Sous-traitance - Renforcé",
+  "nom": "Sous-traitance - Renforcé",
+  "categorie_contrat": "Sous-traitance",
+  "description": "Sous-traitance critique ou tiers sous surveillance renforcée : reporting de conformité trimestriel, audit renforcé et cas de résiliation immédiate.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-CESSION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-ASSURANCE",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-ANTICORRUPTION",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-TRAVAIL",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONFORMITE-RENFORCEE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "AUDIT-RENFORCE",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESILIATION-RENFORCEE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Partenariat - Simplifié",
+  "nom": "Partenariat - Simplifié",
+  "categorie_contrat": "Partenariat",
+  "description": "Accord de coopération léger, sans flux financier significatif ni production commune. L'indépendance des parties y est affirmée pour écarter toute requalification en société de fait.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-INDEPENDANCE",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 100,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Partenariat - Standard",
+  "nom": "Partenariat - Standard",
+  "categorie_contrat": "Partenariat",
+  "description": "Trame de référence pour un partenariat opérationnel : propriété des productions communes, communication publique, force majeure et sortie pour convenance.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-CESSION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-INDEPENDANCE",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-FORCE-MAJEURE",
+    "ordre": 50,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-PROPRIETE-LIVRABLES",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-REFERENCE",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-CONVENANCE",
+    "ordre": 130,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Partenariat - Renforcé",
+  "nom": "Partenariat - Renforcé",
+  "categorie_contrat": "Partenariat",
+  "description": "Partenariat structurant ou transfrontalier : garantie d'éviction, prévention des conflits d'intérêts et arbitrage OHADA en lieu et place de la compétence judiciaire.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-CESSION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-INDEPENDANCE",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-ANTICORRUPTION",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-CONFLIT-INTERETS",
+    "ordre": 90,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-PROPRIETE-LIVRABLES",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-GARANTIE-EVICTION",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-ARBITRAGE",
+    "ordre": 140,
+    "obligatoire": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Bail immobilier - Simplifié",
+  "nom": "Bail immobilier - Simplifié",
+  "categorie_contrat": "Bail immobilier",
+  "description": "Location de courte durée ou de faible loyer. À écarter dès qu'un dépôt de garantie ou une reconduction tacite est prévu.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-NOTIFICATIONS",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 100,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Bail immobilier - Standard",
+  "nom": "Bail immobilier - Standard",
+  "categorie_contrat": "Bail immobilier",
+  "description": "Trame de référence pour un bail professionnel : reconduction et préavis, révision du loyer, pénalités de retard et assurance des locaux.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-RECONDUCTION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-NOTIFICATIONS",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-RETARD",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-REVISION-PRIX",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-ASSURANCE",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 140,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Bail immobilier - Renforcé",
+  "nom": "Bail immobilier - Renforcé",
+  "categorie_contrat": "Bail immobilier",
+  "description": "Bail à enjeu — siège, site d'exploitation, engagement long : garantie de paiement, révision encadrée et règlement des comptes de sortie.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-RECONDUCTION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-NOTIFICATIONS",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-REVISION-PRIX",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-GARANTIE-PAIEMENT",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-ASSURANCE",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-EFFETS",
+    "ordre": 130,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Consultant - Simplifié",
+  "nom": "Consultant - Simplifié",
+  "categorie_contrat": "Consultant",
+  "description": "Mission d'expertise courte, sans livrable à exploiter dans la durée. L'indépendance y est affirmée pour écarter tout risque de requalification en contrat de travail.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-INDEPENDANCE",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 100,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Consultant - Standard",
+  "nom": "Consultant - Standard",
+  "categorie_contrat": "Consultant",
+  "description": "Trame de référence pour une mission de conseil : cession des droits sur les livrables, déclaration de conflits d'intérêts et sortie pour convenance.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-INDEPENDANCE",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-OBLIGATIONS-PRESTATAIRE",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-CONFLIT-INTERETS",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-PROPRIETE-LIVRABLES",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-CONVENANCE",
+    "ordre": 120,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 140,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Consultant - Renforcé",
+  "nom": "Consultant - Renforcé",
+  "categorie_contrat": "Consultant",
+  "description": "Mission sensible — accès aux données, sujets d'intégrité, intervention sur site : conflits d'intérêts, intégrité, conformité sociale et protection des données personnelles.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-INDEPENDANCE",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-ANTICORRUPTION",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-CONFLIT-INTERETS",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-TRAVAIL",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-DONNEES-PERSO",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-PROPRIETE-LIVRABLES",
+    "ordre": 120,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Licence logicielle - Simplifié",
+  "nom": "Licence logicielle - Simplifié",
+  "categorie_contrat": "Licence logicielle",
+  "description": "Licence unitaire d'un outil non critique. À écarter dès que l'éditeur se réserve un droit d'audit ou que la métrique de licence est volumétrique.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-LICENCE",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 100,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Licence logicielle - Standard",
+  "nom": "Licence logicielle - Standard",
+  "categorie_contrat": "Licence logicielle",
+  "description": "Trame de référence pour une licence d'éditeur : périmètre d'usage, garantie d'éviction, garantie de conformité et plafond de responsabilité.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-RECONDUCTION",
+    "ordre": 30,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-GARANTIE",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-PLAFOND",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-LICENCE",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-GARANTIE-EVICTION",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 140,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Licence logicielle - Renforcé",
+  "nom": "Licence logicielle - Renforcé",
+  "categorie_contrat": "Licence logicielle",
+  "description": "Licence structurante ou déployée sur un système critique : réversibilité, socle de sécurité et droit d'audit s'ajoutent au périmètre d'usage.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-PLAFOND",
+    "ordre": 60,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-REVERSIBILITE",
+    "ordre": 70,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-AUDIT",
+    "ordre": 80,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CYBER-SECURITE-BASE",
+    "ordre": 100,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-LICENCE",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "PI-GARANTIE-EVICTION",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Autre - Simplifié",
+  "nom": "Autre - Simplifié",
+  "categorie_contrat": "Autre",
+  "description": "Socle minimal utilisable quand aucune catégorie ne correspond. À compléter systématiquement par les articles propres à l'opération.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-MODIFICATION",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 40,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 100,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Autre - Standard",
+  "nom": "Autre - Standard",
+  "categorie_contrat": "Autre",
+  "description": "Socle générique pour un contrat sans catégorie dédiée : avenants, notifications, force majeure et effets de la fin du contrat.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-MODIFICATION",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-NOTIFICATIONS",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-FORCE-MAJEURE",
+    "ordre": 50,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 90,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-EFFETS",
+    "ordre": 110,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 130,
+    "obligatoire": 1
+   }
+  ]
+ },
+ {
+  "doctype": "Contract Template",
+  "name": "Autre - Renforcé",
+  "nom": "Autre - Renforcé",
+  "categorie_contrat": "Autre",
+  "description": "Socle générique pour un contrat hors catégorie présentant un enjeu de conformité : intégrité, droit d'audit, reporting renforcé et résiliation accélérée.",
+  "statut": "Validée",
+  "version": "1.0",
+  "statut_reglementaire": "Trame de travail produite par l'outil. Elle n'a pas encore été visée : le juriste référent doit la valider et l'adapter à l'opération avant tout usage contractuel.",
+  "juridictions": "OHADA — Côte d'Ivoire",
+  "clauses": [
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-OBJET",
+    "ordre": 10,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-DUREE",
+    "ordre": 20,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-MODIFICATION",
+    "ordre": 30,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "GEN-FORCE-MAJEURE",
+    "ordre": 40,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PRIX",
+    "ordre": 50,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "FIN-PAIEMENT",
+    "ordre": 60,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESP-RESPONSABILITE",
+    "ordre": 70,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-ANTICORRUPTION",
+    "ordre": 80,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONF-AUDIT",
+    "ordre": 90,
+    "obligatoire": 0
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "CONFORMITE-RENFORCEE",
+    "ordre": 100,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "DON-CONFIDENTIALITE",
+    "ordre": 110,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RES-FAUTE",
+    "ordre": 120,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "RESILIATION-RENFORCEE",
+    "ordre": 130,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-DROIT-APPLICABLE",
+    "ordre": 140,
+    "obligatoire": 1
+   },
+   {
+    "doctype": "Contract Template Clause",
+    "clause": "LIT-JURIDICTION",
+    "ordre": 150,
+    "obligatoire": 1
+   }
+  ]
+ }
+]

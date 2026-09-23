@@ -19,12 +19,6 @@
   ],
   "actions": [
    {
-    "type_action": "Déclencher DD",
-    "cible_doctype": "DD Type",
-    "cible": "Protection des données",
-    "valeur": "Renforcée"
-   },
-   {
     "type_action": "Insérer clause",
     "cible_doctype": "Contract Clause",
     "cible": "DPA"
@@ -52,66 +46,6 @@
    {
     "type_action": "Afficher alerte",
     "valeur": "Risque élevé : transferts internationaux de données personnelles hors UEMOA"
-   }
-  ]
- },
- {
-  "doctype": "Contract Rule",
-  "name": "DD - Montant d'engagement ≥ 50M FCFA",
-  "nom_regle": "DD - Montant d'engagement ≥ 50M FCFA",
-  "actif": 1,
-  "priorite": 2,
-  "conditions": [
-   {
-    "champ": "montant_total_engagement",
-    "operateur": "≥",
-    "valeur": "50000000"
-   }
-  ],
-  "actions": [
-   {
-    "type_action": "Déclencher DD",
-    "valeur": "Standard"
-   }
-  ]
- },
- {
-  "doctype": "Contract Rule",
-  "name": "DD - Tiers nouveau",
-  "nom_regle": "DD - Tiers nouveau",
-  "actif": 1,
-  "priorite": 3,
-  "conditions": [
-   {
-    "champ": "tiers_nouveau",
-    "operateur": "=",
-    "valeur": "1"
-   }
-  ],
-  "actions": [
-   {
-    "type_action": "Déclencher DD",
-    "valeur": "Standard"
-   }
-  ]
- },
- {
-  "doctype": "Contract Rule",
-  "name": "DD - Durée supérieure à 5 ans",
-  "nom_regle": "DD - Durée supérieure à 5 ans",
-  "actif": 1,
-  "priorite": 4,
-  "conditions": [
-   {
-    "champ": "duree_mois",
-    "operateur": ">",
-    "valeur": "60"
-   }
-  ],
-  "actions": [
-   {
-    "type_action": "Déclencher DD",
-    "valeur": "Standard"
    }
   ]
  },

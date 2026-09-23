@@ -1,8 +1,16 @@
 """Adaptateur d'intégration avec l'app due_diligence (lecture seule — cf. CLAUDE.md).
 
-Seul fichier de contract_te autorisé à référencer due_diligence. Aucune logique de scoring, de
-questionnaire ou de workflow DD n'est dupliquée ici : ce module se contente de déclencher des
-missions DD (sens 1, §5.3) et de consommer leur résultat (sens 2, §5.4).
+Seul fichier de contract_te autorisé à référencer due_diligence.
+
+**L'intégration ne va plus que dans un sens : contract_te LIT due_diligence.** Le contrat ne
+déclenche plus de mission, n'attend plus de verdict et ne comporte plus d'étape « En Due
+Diligence » : on ne fait pas d'analyse due diligence dans un contrat. Ce que le juridique a besoin
+de savoir, c'est si le cocontractant qu'on lui présente a **déjà** été instruit ailleurs — et avec
+quel résultat. C'est le rôle de `dd_cloturees_pour_tiers()` : un éclairage, jamais un verrou.
+
+Dissociabilité : chaque fonction commence par `is_available()`. Installée seule, contract_te ne
+perd aucune fonction — elle n'affiche simplement aucun éclairage, et son cycle de vie contractuel
+est complet sans lui.
 """
 
 import functools
@@ -10,10 +18,10 @@ import functools
 import frappe
 from frappe import _
 
-# Sens 2 — états terminaux du workflow natif « Due Diligence Workflow »
-# (due_diligence/fixtures/workflow.json) et décision contract_te correspondante. workflow_state
-# est la source fiable : decision_finale n'est jamais renseigné automatiquement par le workflow
-# et son option list ne peut représenter ni « Rejeté » ni « Sous surveillance continue ».
+# États terminaux du workflow natif « Due Diligence Workflow » (due_diligence/fixtures/workflow.json)
+# et décision lisible correspondante. workflow_state est la source fiable : decision_finale n'est
+# jamais renseigné automatiquement par le workflow et son option list ne peut représenter ni
+# « Rejeté » ni « Sous surveillance continue ».
 _ETATS_DD_TERMINAUX = {
 	"Clôturé — GO": "GO",
 	"Clôturé — NO GO": "NO GO",
@@ -22,13 +30,19 @@ _ETATS_DD_TERMINAUX = {
 	"Rejeté": "NO GO",  # arbitrage validé : traité comme NO GO (tiers bloqué tôt dans le circuit)
 }
 
+_ETAT_DEMANDE_SOUMISE = "Soumise au Juridique"
+
+# Rôles prévenus qu'un cocontractant a déjà un dossier de due diligence clôturé. Le juridique, et
+# lui seul : c'est une aide à l'instruction, pas une alerte de conformité.
+_DESTINATAIRES_ECLAIRAGE = ["CT Juriste Senior", "CT Manager Juridique"]
+
 
 def is_available():
 	return "due_diligence" in frappe.get_installed_apps()
 
 
 # ------------------------------------------------------------------
-# Sens 1 bis : atterrissage après la connexion partagée /vconnexion
+# Atterrissage après la connexion partagée /vconnexion
 # ------------------------------------------------------------------
 # /vconnexion ne décide pas de la destination : après authentification le navigateur passe par
 # /vpost-connexion, qui délègue à due_diligence.www.vconnexion.default_landing_page(). Cette
@@ -39,25 +53,32 @@ def is_available():
 # la fonction au moment du démarrage de la requête (hook before_request). L'enveloppe est passive —
 # elle ne remplace QUE le repli « /app », et laisse intacte toute destination DD (un profil mixte
 # DD+CT continue d'arriver sur son portail DD, où le hook update_website_context lui affiche déjà
-# l'entrée « Passer aux contrats »).
+# l'entrée « Passer aux contrats » ou, pour un cocontractant, l'onglet « Contrats »).
 #
 # Dissociabilité : ce correctif vit entièrement dans contract_te et n'est enregistré que par son
 # hooks.py. Si contract_te n'est pas installée, aucune enveloppe n'existe et /vconnexion se comporte
 # exactement comme avant. Symétriquement, si due_diligence est absente, install_landing_page_patch()
 # ne fait rien.
 _ATTERRISSAGE_CT = "/contrats"
+_ATTERRISSAGE_CLIENT = "/signature-accueil"
 _REPLI_DD = "/app"
 
 
 def _atterrissage_contractuel(user):
-	"""Destination portail contractuel pour `user`, ou None s'il n'a aucun rôle CT.
+	"""Destination contractuelle pour `user`, ou None s'il n'a aucun rôle contract_te.
 
-	Volontairement limité aux rôles CT_ROLES : ni « System Manager » ni « Administrator » ne sont
-	détournés du Desk, qui reste leur point d'entrée naturel."""
-	from contract_te.portal_common import CT_ROLES
+	Le cocontractant passe en premier : `CT Client` est un Website User sans accès Desk, et il n'a
+	rien à faire sur le portefeuille — son espace, c'est la signature. Volontairement limité aux
+	rôles contract_te : ni « System Manager » ni « Administrator » ne sont détournés du Desk, qui
+	reste leur point d'entrée naturel."""
+	from contract_te.portal_common import CT_ROLES, ROLE_CLIENT
 
 	roles = set(frappe.get_roles(user))
-	return _ATTERRISSAGE_CT if roles.intersection(CT_ROLES) else None
+	if roles.intersection(CT_ROLES):
+		return _ATTERRISSAGE_CT
+	if ROLE_CLIENT in roles:
+		return _ATTERRISSAGE_CLIENT
+	return None
 
 
 def install_landing_page_patch():
@@ -87,172 +108,148 @@ def install_landing_page_patch():
 
 
 # ------------------------------------------------------------------
-# Sens 2 bis : clients déjà connus de due_diligence (lecture seule)
+# Éclairage : les due diligences déjà clôturées sur un cocontractant
 # ------------------------------------------------------------------
-# due_diligence ne possède aucun référentiel de tiers : les champs tiers_* d'une DD Request
-# décrivent la contrepartie *examinée* par ce dossier, pas le client. Le client, lui, est un
-# utilisateur porteur du rôle DD Client (DD Request.client_user) et s'affiche partout côté DD par
-# son nom — User.full_name, cf. due_diligence/www/cidentification.py. C'est ce nom que le portail
-# contractuel propose ; l'utilisateur ne devient un Tiers qu'à la sélection (api.importer_tiers_dd).
-_ROLE_CLIENT_DD = "DD Client"
+# due_diligence n'a pas de référentiel de tiers : la contrepartie examinée par un dossier est
+# décrite en clair (DD Request.tiers_nom). contract_te, lui, a un `Tiers` nommé par sa raison
+# sociale. Le rapprochement se fait donc sur ces deux clés — le Custom Field `DD Request.tiers`
+# (posé par contract_te, renseigné quand quelqu'un rattache explicitement un dossier à un tiers)
+# quand il existe, la raison sociale sinon.
+_CHAMPS_DD = [
+	"name", "workflow_state", "dd_type", "categorie_risque", "score_residuel",
+	"reserves", "date_decision", "tiers_nom", "modified",
+]
 
 
-def clients_connus():
-	"""Clients de due_diligence : [{nom, email}], triés par nom, dédoublonnés par nom.
+def dd_cloturees_pour_tiers(tiers):
+	"""Due diligences **clôturées** connues pour ce Tiers, les plus récentes d'abord.
 
-	L'e-mail est la clé stable transmise par le portail ; le nom (full_name, à défaut l'e-mail) est
-	ce qui s'affiche et ce qui deviendra la raison sociale du Tiers.
-	Renvoie [] si due_diligence n'est pas installée (les deux apps restent dissociables)."""
-	if not is_available():
+	Lecture pure : aucune écriture, aucun déclenchement, aucun verrou. Renvoie [] si due_diligence
+	n'est pas installée — c'est le cas nominal d'une installation contract_te seule."""
+	if not is_available() or not tiers:
 		return []
 
-	emails = frappe.get_all("Has Role", filters={"role": _ROLE_CLIENT_DD, "parenttype": "User"},
-						   pluck="parent")
-	if not emails:
-		return []
+	raison = frappe.db.get_value("Tiers", tiers, "raison_sociale") or tiers
 
-	clients, vus = [], set()
-	for u in frappe.get_all("User", filters={"name": ["in", emails], "enabled": 1},
-							fields=["name", "full_name"], order_by="full_name asc, name asc"):
-		nom = (u.full_name or "").strip() or u.name
-		# Tiers est nommé par sa raison sociale : deux homonymes ne pourraient donner qu'un seul
-		# Tiers, on n'affiche donc pas deux fois la même entrée.
-		if nom in vus:
-			continue
-		vus.add(nom)
-		clients.append({"nom": nom, "email": u.name})
-	return clients
+	or_filters = {"tiers_nom": raison}
+	if frappe.db.has_column("DD Request", "tiers"):
+		or_filters["tiers"] = tiers
 
-
-def clients_dd_non_materialises():
-	"""Clients DD pour lesquels aucun Tiers ne porte encore ce nom.
-
-	Tiers est nommé par `field:raison_sociale` : le nom du document EST la raison sociale."""
-	deja = set(frappe.get_all("Tiers", pluck="name"))
-	return [c for c in clients_connus() if c["nom"] not in deja]
-
-
-def fiche_client_dd(email):
-	"""Fiche d'un client DD à partir de son e-mail, ou None. Source unique de l'import : le
-	navigateur n'envoie que l'e-mail, jamais le nom qu'il affiche."""
-	email = (email or "").strip()
-	return next((c for c in clients_connus() if c["email"] == email), None)
-
-
-# ------------------------------------------------------------------
-# Sens 1 : contract_te -> due_diligence (déclenchement, §5.3)
-# ------------------------------------------------------------------
-def _resoudre_declenchement_dd(contract_request):
-	"""Un seul passage sur les Contract Rule actives dont les conditions sont satisfaites.
-
-	Aucun critère de déclenchement n'est codé en dur : tout vient des actions « Déclencher DD »
-	paramétrées en Contract Rule (fixtures/contract_rule.json). Renvoie (motifs, niveau, dd_type_cible)."""
-	from contract_te.contract_te import rule_engine
-
-	motifs = []
-	niveau = "Standard"
-	dd_type_cible = None
-	for rule in rule_engine.get_matching_rules(contract_request):
-		for action in rule.actions:
-			if action.type_action != "Déclencher DD":
-				continue
-			motifs.append(rule.name)
-			if action.valeur == "Renforcée":
-				niveau = "Renforcée"
-			if not dd_type_cible and action.cible_doctype == "DD Type" and action.cible:
-				dd_type_cible = action.cible
-	return motifs, niveau, dd_type_cible
-
-
-def should_trigger_dd(contract_request):
-	"""§5.3 : (déclenchement, motifs, niveau Standard/Renforcée)."""
-	motifs, niveau, _dd_type_cible = _resoudre_declenchement_dd(contract_request)
-	return (bool(motifs), motifs, niveau)
-
-
-def _has_personal_data(contract_request):
-	return 1 if contract_request.get("categories_donnees") else 0
-
-
-def _contexte_contractuel(contract_request, niveau):
-	parties = [contract_request.objet]
-	if contract_request.montant_total_engagement:
-		parties.append(frappe.utils.fmt_money(
-			contract_request.montant_total_engagement, currency=contract_request.devise))
-	if contract_request.duree_mois:
-		parties.append(_("{0} mois").format(contract_request.duree_mois))
-	if contract_request.pays_hebergement:
-		parties.append(contract_request.pays_hebergement)
-	if contract_request.tiers:
-		parties.append(contract_request.tiers)
-	parties.append(_("Niveau demandé : {0}").format(niveau))
-	return " | ".join(str(p) for p in parties if p)
-
-
-def create_dd_mission(contract_request):
-	"""Idempotent : ne recrée jamais de mission si contract_request.dd_request est déjà renseigné."""
-	if not is_available():
-		frappe.log_error("due_diligence non installée", "contract_te")
-		return None
-	if contract_request.get("dd_request"):
-		return contract_request.dd_request
-
-	motifs, niveau, dd_type_cible = _resoudre_declenchement_dd(contract_request)
-	dd_type = dd_type_cible or frappe.db.get_value(
-		"Contract DD Mapping", {"categorie_contrat": contract_request.categorie_contrat}, "dd_type"
-	)
-	if not dd_type:
-		frappe.log_error(
-			"Aucun DD Type résolu (ni Contract Rule, ni Contract DD Mapping) pour {0}".format(
-				contract_request.name),
-			"contract_te.integrations.due_diligence",
+	try:
+		lignes = frappe.get_all(
+			"DD Request",
+			filters={"workflow_state": ["in", list(_ETATS_DD_TERMINAUX)]},
+			or_filters=or_filters,
+			fields=_CHAMPS_DD,
+			order_by="date_decision desc, modified desc",
+			ignore_permissions=True,
 		)
+	except Exception:
+		# Une évolution de schéma côté due_diligence ne doit pas faire tomber l'écran qui affiche
+		# l'éclairage : sans dossier lisible, on n'en affiche aucun.
+		frappe.log_error(frappe.get_traceback(), "contract_te — éclairage DD")
+		return []
+
+	for l in lignes:
+		l["decision"] = _ETATS_DD_TERMINAUX.get(l.workflow_state)
+	return lignes
+
+
+def resume_eclairage(tiers):
+	"""Résumé d'un mot pour un bandeau : {nb, decision, dossier, date} ou None.
+
+	La décision retenue est la plus défavorable rencontrée — c'est celle qui doit sauter aux yeux du
+	juriste, pas la plus récente."""
+	dossiers = dd_cloturees_pour_tiers(tiers)
+	if not dossiers:
 		return None
 
-	contexte = _contexte_contractuel(contract_request, niveau)
+	ordre = {"NO GO": 0, "GO sous réserve": 1, "GO": 2}
+	pire = min(dossiers, key=lambda d: ordre.get(d.get("decision"), 3))
+	return {
+		"nb": len(dossiers),
+		"decision": pire.get("decision"),
+		"dossier": pire.get("name"),
+		"date": pire.get("date_decision"),
+		"categorie_risque": pire.get("categorie_risque"),
+		"score_residuel": pire.get("score_residuel"),
+	}
 
-	dd = frappe.new_doc("DD Request")
-	dd.dd_type = dd_type
-	dd.tiers = contract_request.tiers
-	dd.tiers_montant_contrat = contract_request.montant_total_engagement
-	dd.donnees_personnelles = _has_personal_data(contract_request)
-	dd.contrat_lie = contract_request.name
-	dd.source_module = "Gestion Contractuelle"
-	dd.contexte_contractuel = contexte
-	# Champs obligatoires du questionnaire DD Request natif, non couverts par le squelette de la
-	# fiche de cadrage : la mission étant déclenchée automatiquement (aucune saisie humaine côté DD
-	# Client), on renseigne des valeurs par défaut prudentes plutôt que d'inventer une caractérisation
-	# stratégique/urgente que rien dans Contract Request ne permet d'établir (cf. rapport de phase).
-	dd.demandeur_nom = frappe.utils.get_fullname(contract_request.demandeur) or contract_request.demandeur
-	dd.relation_description = contexte
-	dd.relation_objectif_metier = contract_request.objet
-	dd.relation_justification_choix = _(
-		"Mission créée automatiquement depuis le module Gestion Contractuelle, à l'entrée en Due "
-		"Diligence de la demande {0}."
-	).format(contract_request.name)
-	dd.relation_strategique = "Non"
-	dd.relation_urgence = "Non"
-	dd.insert(ignore_permissions=True)
 
-	contract_request.db_set("dd_request", dd.name)
-	return dd.name
+def notifier_eclairage_dd(demande):
+	"""Prévient le juridique qu'un cocontractant présenté à l'instruction a déjà un dossier de due
+	diligence clôturé. Best-effort : l'échec d'une notification ne bloque pas la demande.
+
+	Le message est délibérément posé **hors du contrat** : c'est une information sur le tiers, pas
+	une étape du dossier contractuel."""
+	if not is_available() or not demande.get("tiers"):
+		return
+
+	resume = resume_eclairage(demande.tiers)
+	if not resume:
+		return
+
+	from contract_te.contract_te.approval_circuit import _active_users_of_role, _cloche
+
+	destinataires = []
+	for role in _DESTINATAIRES_ECLAIRAGE:
+		destinataires.extend(_active_users_of_role(role))
+	if not destinataires:
+		return
+
+	url = frappe.utils.get_url()
+	sujet = _("[Contrats] Le tiers {0} a déjà une due diligence clôturée").format(demande.tiers)
+	corps = (
+		"<p>La demande <b>{demande}</b> ({objet}) porte sur un cocontractant déjà instruit par la "
+		"conformité. C'est une information d'instruction : elle n'ouvre aucune étape dans le "
+		"contrat et ne conditionne pas sa progression.</p>"
+		"<table style='border-collapse:collapse;width:100%;margin:8px 0;font-size:14px;'>"
+		"<tr><td style='padding:6px 10px;font-weight:600;color:#64748b;width:38%;'>Tiers</td>"
+		"<td style='padding:6px 10px;'>{tiers}</td></tr>"
+		"<tr><td style='padding:6px 10px;font-weight:600;color:#64748b;'>Dossiers clôturés</td>"
+		"<td style='padding:6px 10px;'>{nb}</td></tr>"
+		"<tr><td style='padding:6px 10px;font-weight:600;color:#64748b;'>Décision la plus "
+		"défavorable</td><td style='padding:6px 10px;font-weight:600;'>{decision}</td></tr>"
+		"<tr><td style='padding:6px 10px;font-weight:600;color:#64748b;'>Catégorie de risque</td>"
+		"<td style='padding:6px 10px;'>{risque}</td></tr>"
+		"</table>"
+		"<p><a href='{url}/demande?name={demande}' "
+		"style='background:#0d1b2a;color:#fff;padding:9px 18px;border-radius:6px;"
+		"text-decoration:none;font-weight:600;'>Ouvrir la demande →</a></p>"
+	).format(
+		demande=demande.name, objet=demande.get("objet") or "—", tiers=demande.tiers,
+		nb=resume["nb"], decision=resume["decision"] or "—",
+		risque=resume["categorie_risque"] or "—", url=url,
+	)
+	_cloche(destinataires, sujet, corps, "Contract Request", demande.name)
+
+
+def maybe_notifier_eclairage(demande):
+	"""Appelé depuis ContractRequest : notifie une seule fois, à l'entrée en « Soumise au
+	Juridique ». Le doublon est évité par comparaison avec l'état d'avant l'enregistrement."""
+	if demande.get("workflow_state") != _ETAT_DEMANDE_SOUMISE:
+		return
+	avant = demande.get_doc_before_save()
+	if avant is not None and avant.get("workflow_state") == _ETAT_DEMANDE_SOUMISE:
+		return
+	try:
+		notifier_eclairage_dd(demande)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "contract_te — notification éclairage DD")
 
 
 # ------------------------------------------------------------------
-# Sens 2 : due_diligence -> contract_te (retour du résultat, §5.4)
+# Report d'un résultat DD sur un contrat explicitement rattaché
 # ------------------------------------------------------------------
+# Il n'existe plus de déclenchement automatique : `DD Request.contrat_lie` n'est renseigné que si
+# quelqu'un rattache lui-même un dossier à un contrat. Quand c'est le cas, la clôture du dossier est
+# recopiée sur le contrat — toujours en lecture de due_diligence — pour que les Contract Rule
+# conditionnées sur `dd_decision` (clauses renforcées sur un « GO sous réserve ») s'appliquent.
 def est_dd_cloturee(dd_request_name):
 	if not dd_request_name:
 		return False
 	workflow_state = frappe.db.get_value("DD Request", dd_request_name, "workflow_state")
 	return workflow_state in _ETATS_DD_TERMINAUX
-
-
-def has_active_derogation(contract_request_name):
-	return bool(frappe.db.exists("Contract Derogation", {
-		"contract_request": contract_request_name,
-		"statut": "Active",
-	}))
 
 
 def on_dd_updated(doc, method):
@@ -265,39 +262,42 @@ def on_dd_updated(doc, method):
 	sync_dd_result(doc)
 
 
-def _set_sync_fields(contract_request, **fields):
+def _set_sync_fields(doc, **fields):
 	for fieldname, value in fields.items():
-		contract_request.db_set(fieldname, value, update_modified=False)
+		doc.db_set(fieldname, value, update_modified=False)
 
 
 def sync_dd_result(dd_doc):
-	"""Reporte le résultat clôturé sur la Contract Request liée, applique les clauses renforcées
-	paramétrées via Contract Rule (ch.1, table des conséquences) et relance le moteur de risque
-	contractuel (point d'ancrage Phase 4/5)."""
-	contract_request = frappe.get_doc("Contract Request", dd_doc.contrat_lie)
+	"""Reporte le résultat clôturé sur le Contract lié, applique les clauses renforcées paramétrées
+	via Contract Rule (ch.1, table des conséquences) et relance le moteur de risque contractuel.
 
-	_set_sync_fields(
-		contract_request,
-		dd_score=dd_doc.score_residuel,
-		dd_categorie_risque=dd_doc.categorie_risque,
-		dd_decision=_ETATS_DD_TERMINAUX.get(dd_doc.workflow_state),
-		dd_reserves=dd_doc.reserves,
-		dd_date_cloture=frappe.utils.now_datetime(),
-	)
-	contract_request.reload()
-	contract_request.append_clauses_imposees_depuis_regles()
-	_relancer_moteur_risques(contract_request)
-	return contract_request
+	Le résultat est aussi recopié sur la demande d'origine. Ce n'est pas une seconde vérité : c'est
+	l'écho dont les Contract Rule ont besoin — leurs conditions s'évaluent sur la demande
+	(`rule_engine.evaluate_condition` refuse tout champ absent de son schéma)."""
+	if not frappe.db.exists("Contract", dd_doc.contrat_lie):
+		return None
+	contrat = frappe.get_doc("Contract", dd_doc.contrat_lie)
+
+	resultat = {
+		"dd_score": dd_doc.score_residuel,
+		"dd_categorie_risque": dd_doc.categorie_risque,
+		"dd_decision": _ETATS_DD_TERMINAUX.get(dd_doc.workflow_state),
+		"dd_reserves": dd_doc.reserves,
+		"dd_date_cloture": frappe.utils.now_datetime(),
+	}
+	_set_sync_fields(contrat, **resultat)
+	if contrat.contract_request:
+		demande = frappe.get_doc("Contract Request", contrat.contract_request)
+		_set_sync_fields(demande, dd_request=dd_doc.name, **resultat)
+
+	contrat.reload()
+	contrat.append_clauses_imposees_depuis_regles()
+	_relancer_moteur_risques(contrat)
+	return contrat
 
 
-def _relancer_moteur_risques(contract_request):
-	"""Déclencheur « Mise à jour DD » du moteur de risques (Phase 5).
-
-	La Due Diligence se clôture souvent AVANT qu'un Contract existe (la demande est encore dans son
-	circuit). On ne recalcule donc le risque que si un Contract est déjà rattaché à la demande ;
-	sinon la première évaluation aura lieu au déclencheur « Création » du Contract."""
+def _relancer_moteur_risques(contrat):
+	"""Déclencheur « Mise à jour DD » du moteur de risques (Phase 5)."""
 	from contract_te.contract_te import risk_engine
 
-	contrats = frappe.get_all("Contract", filters={"contract_request": contract_request.name}, pluck="name")
-	for name in contrats:
-		risk_engine._safe_evaluer(frappe.get_doc("Contract", name), "Mise à jour DD")
+	risk_engine._safe_evaluer(contrat, "Mise à jour DD")

@@ -194,6 +194,14 @@
    "read": 1,
    "report": 1,
    "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Analyste",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "doctype": "DocPerm"
   }
  ],
  "sort_field": "modified",

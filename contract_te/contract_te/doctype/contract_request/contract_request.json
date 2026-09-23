@@ -58,7 +58,6 @@
   "detail_criticite",
   "cb_moteurs",
   "score_risque_global",
-  "dd_requise",
   "dd_request",
   "sb_dd_sync",
   "dd_score",
@@ -67,9 +66,7 @@
   "dd_decision",
   "dd_date_cloture",
   "dd_reserves",
-  "juriste_assigne",
-  "sb_clauses_imposees",
-  "clauses_imposees"
+  "juriste_assigne"
  ],
  "fields": [
   {
@@ -98,6 +95,7 @@
   },
   {
    "fieldname": "direction_metier",
+   "allow_on_submit": 1,
    "fieldtype": "Data",
    "label": "Direction / Service métier"
   },
@@ -107,6 +105,7 @@
   },
   {
    "fieldname": "centre_de_cout",
+   "allow_on_submit": 1,
    "fieldtype": "Data",
    "label": "Centre de coût"
   },
@@ -117,6 +116,7 @@
   },
   {
    "fieldname": "objet",
+   "allow_on_submit": 1,
    "fieldtype": "Data",
    "label": "Objet",
    "reqd": 1,
@@ -124,6 +124,7 @@
   },
   {
    "fieldname": "description_besoin",
+   "allow_on_submit": 1,
    "fieldtype": "Text Editor",
    "label": "Description du besoin"
   },
@@ -143,6 +144,7 @@
   },
   {
    "fieldname": "tiers",
+   "allow_on_submit": 1,
    "fieldtype": "Link",
    "label": "Tiers",
    "options": "Tiers",
@@ -150,6 +152,7 @@
   },
   {
    "fieldname": "tiers_nouveau",
+   "allow_on_submit": 1,
    "fieldtype": "Check",
    "label": "Tiers nouveau (jamais contractualisé)"
   },
@@ -160,6 +163,7 @@
   },
   {
    "fieldname": "montant_estime",
+   "allow_on_submit": 1,
    "fieldtype": "Currency",
    "label": "Montant estimé",
    "options": "devise",
@@ -167,6 +171,7 @@
   },
   {
    "fieldname": "devise",
+   "allow_on_submit": 1,
    "fieldtype": "Link",
    "label": "Devise",
    "options": "Currency",
@@ -178,11 +183,13 @@
   },
   {
    "fieldname": "budget_disponible",
+   "allow_on_submit": 1,
    "fieldtype": "Check",
    "label": "Budget disponible"
   },
   {
    "fieldname": "montant_total_engagement",
+   "allow_on_submit": 1,
    "fieldtype": "Currency",
    "label": "Montant total d'engagement",
    "options": "devise",
@@ -196,11 +203,13 @@
   },
   {
    "fieldname": "date_debut_souhaitee",
+   "allow_on_submit": 1,
    "fieldtype": "Date",
    "label": "Date de début souhaitée"
   },
   {
    "fieldname": "date_fin_souhaitee",
+   "allow_on_submit": 1,
    "fieldtype": "Date",
    "label": "Date de fin souhaitée"
   },
@@ -210,16 +219,19 @@
   },
   {
    "fieldname": "duree_mois",
+   "allow_on_submit": 1,
    "fieldtype": "Int",
    "label": "Durée (mois)"
   },
   {
    "fieldname": "renouvellement_tacite",
+   "allow_on_submit": 1,
    "fieldtype": "Check",
    "label": "Renouvellement tacite"
   },
   {
    "fieldname": "preavis_jours",
+   "allow_on_submit": 1,
    "fieldtype": "Int",
    "label": "Préavis (jours)"
   },
@@ -230,12 +242,14 @@
   },
   {
    "fieldname": "niveau_urgence",
+   "allow_on_submit": 1,
    "fieldtype": "Select",
    "label": "Niveau d'urgence",
    "options": "\nFaible\nNormale\nPrioritaire\nUrgente\nCritique"
   },
   {
    "fieldname": "criticite_metier",
+   "allow_on_submit": 1,
    "fieldtype": "Select",
    "label": "Criticité métier",
    "options": "\nNon critique\nImportante\nCritique\nVitale"
@@ -246,12 +260,14 @@
   },
   {
    "fieldname": "impact_operationnel",
+   "allow_on_submit": 1,
    "fieldtype": "Select",
    "label": "Impact opérationnel si non signé",
    "options": "\nFaible\nMoyen\nÉlevé\nCritique"
   },
   {
    "fieldname": "impacts_si_non_signe",
+   "allow_on_submit": 1,
    "fieldtype": "Small Text",
    "label": "Impacts si non signé"
   },
@@ -262,12 +278,15 @@
   },
   {
    "fieldname": "categories_donnees",
+   "allow_on_submit": 1,
    "fieldtype": "Table MultiSelect",
    "label": "Catégories de données",
-   "options": "Contract Data Category Link"
+   "options": "Contract Data Category Link",
+   "mandatory_depends_on": "eval:doc.transferts_internationaux || doc.pays_hebergement"
   },
   {
    "fieldname": "pays_hebergement",
+   "allow_on_submit": 1,
    "fieldtype": "Link",
    "label": "Pays d'hébergement",
    "options": "Country"
@@ -278,16 +297,19 @@
   },
   {
    "fieldname": "transferts_internationaux",
+   "allow_on_submit": 1,
    "fieldtype": "Check",
    "label": "Transferts internationaux"
   },
   {
    "fieldname": "nombre_personnes_concernees",
+   "allow_on_submit": 1,
    "fieldtype": "Int",
    "label": "Nombre de personnes concernées"
   },
   {
    "fieldname": "sous_traitants_ulterieurs",
+   "allow_on_submit": 1,
    "fieldtype": "Check",
    "label": "Recours à des sous-traitants ultérieurs"
   },
@@ -298,9 +320,11 @@
   },
   {
    "fieldname": "reglementations",
+   "allow_on_submit": 1,
    "fieldtype": "Table MultiSelect",
    "label": "Réglementations",
-   "options": "Contract Regulation Link"
+   "options": "Contract Regulation Link",
+   "mandatory_depends_on": "eval:doc.transferts_internationaux || doc.pays_hebergement"
   },
   {
    "fieldname": "sb_qualif_dyn",
@@ -310,6 +334,7 @@
   },
   {
    "fieldname": "reponses_qualification",
+   "allow_on_submit": 1,
    "fieldtype": "Table",
    "label": "Réponses",
    "options": "Contract Qualification Answer"
@@ -382,13 +407,6 @@
    "allow_on_submit": 1
   },
   {
-   "fieldname": "dd_requise",
-   "fieldtype": "Check",
-   "label": "Due Diligence requise",
-   "read_only": 1,
-   "allow_on_submit": 1
-  },
-  {
    "fieldname": "dd_request",
    "fieldtype": "Link",
    "label": "Dossier de Due Diligence",
@@ -401,7 +419,8 @@
    "fieldtype": "Section Break",
    "label": "Résultat de la Due Diligence",
    "collapsible": 1,
-   "depends_on": "eval:doc.dd_requise"
+   "description": "Report en lecture seule d'un dossier de due diligence explicitement rattaché. Aucune étape du contrat n'en dépend.",
+   "depends_on": "eval:doc.dd_request"
   },
   {
    "fieldname": "dd_score",
@@ -459,20 +478,6 @@
    "label": "Juriste assigné",
    "options": "User",
    "allow_on_submit": 1
-  },
-  {
-   "fieldname": "sb_clauses_imposees",
-   "fieldtype": "Section Break",
-   "label": "Clauses imposées",
-   "collapsible": 1
-  },
-  {
-   "fieldname": "clauses_imposees",
-   "fieldtype": "Table",
-   "label": "Clauses imposées",
-   "options": "Contract Imposed Clause",
-   "allow_on_submit": 1,
-   "description": "Alimenté automatiquement par les Contract Rule (« Insérer clause » / « Rendre clause obligatoire ») ; à reporter sur le Contract lors de sa création."
   }
  ],
  "links": [],
@@ -539,9 +544,11 @@
    "doctype": "DocPerm"
   },
   {
-   "role": "DD Analyste",
+   "role": "CT Analyste",
    "read": 1,
    "report": 1,
+   "export": 1,
+   "print": 1,
    "doctype": "DocPerm"
   }
  ],

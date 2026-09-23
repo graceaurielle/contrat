@@ -19,6 +19,12 @@
   "statut_strategique",
   "statut_unique",
   "date_premiere_relation",
+  "sb_tiers_contact",
+  "contact_nom",
+  "contact_fonction",
+  "cb_tiers_contact",
+  "contact_email",
+  "contact_telephone",
   "sb_tiers_3",
   "erpnext_supplier"
  ],
@@ -98,6 +104,38 @@
    "description": "Renseignée automatiquement à la première Contract Request ou DD Request liée"
   },
   {
+   "fieldname": "sb_tiers_contact",
+   "fieldtype": "Section Break",
+   "label": "Contact signataire"
+  },
+  {
+   "fieldname": "contact_nom",
+   "fieldtype": "Data",
+   "label": "Nom du contact",
+   "description": "Personne qui reçoit le contrat à signer côté cocontractant."
+  },
+  {
+   "fieldname": "contact_fonction",
+   "fieldtype": "Data",
+   "label": "Fonction du contact"
+  },
+  {
+   "fieldname": "cb_tiers_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "E-mail du contact",
+   "options": "Email",
+   "description": "Adresse du compte d'espace client ouvert à la transmission pour signature. Sans elle, aucun accès client n'est créé — le contrat s'envoie alors hors plateforme."
+  },
+  {
+   "fieldname": "contact_telephone",
+   "fieldtype": "Data",
+   "label": "Téléphone du contact"
+  },
+  {
    "fieldname": "sb_tiers_3",
    "fieldtype": "Section Break",
    "label": "Référentiel externe",
@@ -169,6 +207,14 @@
    "read": 1,
    "report": 1,
    "role": "CT Demandeur Métier"
+  },
+  {
+   "role": "CT Analyste",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "doctype": "DocPerm"
   }
  ],
  "sort_field": "modified",

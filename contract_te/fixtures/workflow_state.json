@@ -12,20 +12,26 @@
  },
  {
   "doctype": "Workflow State",
-  "name": "En cours d'analyse",
-  "workflow_state_name": "En cours d'analyse",
+  "name": "Prise en charge",
+  "workflow_state_name": "Prise en charge",
+  "style": "Success"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Rejetée",
+  "workflow_state_name": "Rejetée",
+  "style": "Danger"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "En instruction",
+  "workflow_state_name": "En instruction",
   "style": "Info"
  },
  {
   "doctype": "Workflow State",
   "name": "Informations complémentaires demandées",
   "workflow_state_name": "Informations complémentaires demandées",
-  "style": "Warning"
- },
- {
-  "doctype": "Workflow State",
-  "name": "En Due Diligence",
-  "workflow_state_name": "En Due Diligence",
   "style": "Warning"
  },
  {
@@ -42,32 +48,15 @@
  },
  {
   "doctype": "Workflow State",
-  "name": "À signer",
-  "workflow_state_name": "À signer",
+  "name": "En attente de signature",
+  "workflow_state_name": "En attente de signature",
   "style": "Success"
  },
  {
   "doctype": "Workflow State",
-  "name": "Signée",
-  "workflow_state_name": "Signée",
+  "name": "Signé",
+  "workflow_state_name": "Signé",
   "style": "Success"
- },
- {
-  "doctype": "Workflow State",
-  "name": "Clôturée",
-  "workflow_state_name": "Clôturée",
-  "style": "Success"
- },
- {
-  "doctype": "Workflow State",
-  "name": "Rejetée",
-  "workflow_state_name": "Rejetée",
-  "style": "Danger"
- },
- {
-  "doctype": "Workflow State",
-  "name": "En préparation",
-  "workflow_state_name": "En préparation"
  },
  {
   "doctype": "Workflow State",
@@ -104,5 +93,11 @@
   "name": "Archivé",
   "workflow_state_name": "Archivé",
   "style": "Inverse"
+ },
+ {
+  "doctype": "Workflow State",
+  "name": "Rejeté",
+  "workflow_state_name": "Rejeté",
+  "style": "Danger"
  }
 ]

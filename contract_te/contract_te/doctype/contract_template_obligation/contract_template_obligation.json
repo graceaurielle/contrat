@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "creation": "2026-09-21 18:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "libelle",
+  "partie",
+  "clause_source",
+  "frequence",
+  "criticite",
+  "delai_jours",
+  "preuves_attendues",
+  "consequences_non_respect"
+ ],
+ "fields": [
+  {
+   "fieldname": "libelle",
+   "fieldtype": "Data",
+   "label": "Libellé",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "partie",
+   "fieldtype": "Select",
+   "label": "Partie tenue",
+   "options": "Notre entreprise\nCocontractant",
+   "default": "Cocontractant",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "clause_source",
+   "fieldtype": "Link",
+   "label": "Clause source",
+   "options": "Contract Clause",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "frequence",
+   "fieldtype": "Select",
+   "label": "Fréquence",
+   "options": "Ponctuelle\nMensuelle\nTrimestrielle\nSemestrielle\nAnnuelle",
+   "default": "Ponctuelle",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "criticite",
+   "fieldtype": "Select",
+   "label": "Criticité",
+   "options": "Faible\nModérée\nÉlevée\nCritique",
+   "default": "Faible",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "delai_jours",
+   "fieldtype": "Int",
+   "label": "Délai (jours après la prise d'effet)",
+   "default": "30",
+   "description": "Fixe la date d'exécution de la première occurrence sur chaque contrat activé depuis ce modèle."
+  },
+  {
+   "fieldname": "preuves_attendues",
+   "fieldtype": "Small Text",
+   "label": "Preuves attendues"
+  },
+  {
+   "fieldname": "consequences_non_respect",
+   "fieldtype": "Text",
+   "label": "Conséquences du non-respect"
+  }
+ ],
+ "links": [],
+ "modified": "2026-09-21 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Template Obligation",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "istable": 1
+}

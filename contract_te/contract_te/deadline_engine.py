@@ -93,12 +93,12 @@ def _traiter_une_echeance(name, aujourd):
 
 def _destinataires_echeance(deadline):
 	users = list(_active_users_of_role("CT Contract Manager"))
-	cr_name = frappe.db.get_value("Contract", deadline.contrat, "contract_request")
-	if cr_name:
-		juriste = frappe.db.get_value("Contract Request", cr_name, "juriste_assigne")
-		if juriste:
-			users.append(juriste)
-	niveau = frappe.db.get_value("Contract", deadline.contrat, "niveau_risque_courant")
+	# Depuis la Phase 12 le juriste en charge est porté par le contrat lui-même : plus besoin de
+	# repasser par la demande, et un contrat sans demande d'origine est couvert lui aussi.
+	juriste, niveau = frappe.db.get_value(
+		"Contract", deadline.contrat, ["juriste_assigne", "niveau_risque_courant"])
+	if juriste:
+		users.append(juriste)
 	if niveau in _NIVEAUX_RISQUE_ESCALADE:
 		users += _active_users_of_role("CT Manager Juridique")
 	return users

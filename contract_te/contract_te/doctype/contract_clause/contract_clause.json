@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "autoname": "field:code",
  "creation": "2026-07-14 10:00:00.000000",
  "doctype": "DocType",
  "document_type": "Document",
@@ -32,24 +33,24 @@
   {
    "fieldname": "titre",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Titre",
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 1
   },
   {
    "fieldname": "code",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Code",
    "reqd": 1,
-   "unique": 1,
-   "in_list_view": 1
+   "unique": 1
   },
   {
    "fieldname": "categorie",
    "fieldtype": "Select",
-   "label": "Catégorie",
    "in_list_view": 1,
    "in_standard_filter": 1,
+   "label": "Catégorie",
    "options": "\nGénérale\nFinancière\nResponsabilité\nConformité\nDonnées\nCyber\nPI\nRésiliation\nLitiges"
   },
   {
@@ -68,10 +69,10 @@
    "label": "Texte de la clause"
   },
   {
+   "description": "À quoi sert cette clause, quel risque elle couvre, conséquence de son absence",
    "fieldname": "description_fonctionnelle",
    "fieldtype": "Text",
-   "label": "Description fonctionnelle",
-   "description": "À quoi sert cette clause, quel risque elle couvre, conséquence de son absence"
+   "label": "Description fonctionnelle"
   },
   {
    "fieldname": "sb_clause_gouvernance",
@@ -95,18 +96,18 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "Brouillon",
    "fieldname": "statut",
    "fieldtype": "Select",
-   "label": "Statut",
    "in_list_view": 1,
-   "options": "Brouillon\nEn validation\nValidée\nObsolète\nArchivée",
-   "default": "Brouillon"
+   "label": "Statut",
+   "options": "Brouillon\nEn validation\nValidée\nObsolète\nArchivée"
   },
   {
+   "default": "1.0",
    "fieldname": "version",
    "fieldtype": "Data",
    "label": "Version",
-   "default": "1.0",
    "read_only": 1
   },
   {
@@ -141,10 +142,10 @@
    "label": "Date de prochaine revue"
   },
   {
+   "collapsible": 1,
    "fieldname": "sb_clause_incompat",
    "fieldtype": "Section Break",
-   "label": "Incompatibilités",
-   "collapsible": 1
+   "label": "Incompatibilités"
   },
   {
    "fieldname": "clauses_incompatibles",
@@ -205,13 +206,19 @@
    "print": 1,
    "read": 1,
    "role": "CT Demandeur Métier"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Analyste"
   }
  ],
+ "search_fields": "titre,code",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1,
- "autoname": "field:code",
  "title_field": "titre",
- "search_fields": "titre,code"
+ "track_changes": 1
 }

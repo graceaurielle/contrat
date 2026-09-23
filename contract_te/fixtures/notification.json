@@ -7,86 +7,53 @@
   "document_type": "Contract Request",
   "event": "Value Change",
   "value_changed": "workflow_state",
+  "condition_type": "Python",
   "condition": "doc.workflow_state == \"Soumise au Juridique\"",
   "subject": "[Contrats] Nouvelle demande à instruire — {{ doc.name }}",
-  "message": "<p>Une nouvelle demande contractuelle vient d'être soumise au service juridique.</p><p><b>Objet :</b> {{ doc.objet or '—' }}<br><b>Catégorie :</b> {{ doc.categorie_contrat or '—' }}<br><b>Criticité :</b> {{ doc.categorie_criticite or '—' }}</p><p><a href=\"/app/contract-request/{{ doc.name }}\">Ouvrir la demande →</a></p>",
+  "message": "<p>Une nouvelle demande contractuelle vient d'être soumise au service juridique et attend une prise en charge.</p><p><b>Objet :</b> {{ doc.objet or '—' }}<br><b>Catégorie :</b> {{ doc.categorie_contrat or '—' }}<br><b>Criticité :</b> {{ doc.categorie_criticite or '—' }}</p><p><a href=\"/contrats-demandes\">Ouvrir la file du juridique →</a></p>",
   "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_role": "CT Juriste Senior"}
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_role": "CT Juriste Senior"
+   }
   ]
  },
  {
   "doctype": "Notification",
-  "name": "CT - Informations complémentaires demandées",
+  "name": "CT - Demande prise en charge",
   "channel": "System Notification",
   "enabled": 1,
   "document_type": "Contract Request",
   "event": "Value Change",
   "value_changed": "workflow_state",
+  "condition_type": "Python",
+  "condition": "doc.workflow_state == \"Prise en charge\"",
+  "subject": "[Contrats] Votre demande est prise en charge — {{ doc.name }}",
+  "message": "<p>Le service juridique a pris en charge votre demande <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}). Un contrat a été ouvert : c'est lui qui portera désormais l'instruction, la validation et la signature.</p><p><a href=\"/demande?name={{ doc.name }}\">Suivre le dossier →</a></p>",
+  "recipients": [
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_document_field": "demandeur"
+   }
+  ]
+ },
+ {
+  "doctype": "Notification",
+  "name": "CT - Demande — informations complémentaires",
+  "channel": "System Notification",
+  "enabled": 1,
+  "document_type": "Contract Request",
+  "event": "Value Change",
+  "value_changed": "workflow_state",
+  "condition_type": "Python",
   "condition": "doc.workflow_state == \"Informations complémentaires demandées\"",
-  "subject": "[Contrats] Informations complémentaires requises — {{ doc.name }}",
-  "message": "<p>Le service juridique demande des informations complémentaires sur votre demande <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}).</p><p>Merci de compléter votre dossier puis de le renvoyer.</p><p><a href=\"/app/contract-request/{{ doc.name }}\">Compléter ma demande →</a></p>",
+  "subject": "[Contrats] Votre demande doit être complétée — {{ doc.name }}",
+  "message": "<p>Le service juridique ne peut pas instruire votre demande <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}) en l'état et attend des informations complémentaires.</p><p>Le détail de ce qui manque figure sur la fiche. Une fois la demande complétée, resoumettez-la au juridique.</p><p><a href=\"/demande?name={{ doc.name }}\">Compléter la demande →</a></p>",
   "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_document_field": "demandeur"}
-  ]
- },
- {
-  "doctype": "Notification",
-  "name": "CT - Passage en Due Diligence",
-  "channel": "System Notification",
-  "enabled": 1,
-  "document_type": "Contract Request",
-  "event": "Value Change",
-  "value_changed": "workflow_state",
-  "condition": "doc.workflow_state == \"En Due Diligence\"",
-  "subject": "[Contrats] Demande orientée en Due Diligence — {{ doc.name }}",
-  "message": "<p>La demande contractuelle <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}) requiert une Due Diligence et vous est adressée pour instruction.</p><p><a href=\"/app/contract-request/{{ doc.name }}\">Consulter le contexte contractuel →</a></p>",
-  "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_role": "DD Analyste"}
-  ]
- },
- {
-  "doctype": "Notification",
-  "name": "CT - Demande en rédaction",
-  "channel": "System Notification",
-  "enabled": 1,
-  "document_type": "Contract Request",
-  "event": "Value Change",
-  "value_changed": "workflow_state",
-  "condition": "doc.workflow_state == \"En rédaction\"",
-  "subject": "[Contrats] Demande prête pour rédaction — {{ doc.name }}",
-  "message": "<p>La demande <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}) est prête pour la rédaction du contrat.</p><p><a href=\"/app/contract-request/{{ doc.name }}\">Rédiger le contrat →</a></p>",
-  "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_role": "CT Juriste Senior"}
-  ]
- },
- {
-  "doctype": "Notification",
-  "name": "CT - Demande à signer",
-  "channel": "System Notification",
-  "enabled": 1,
-  "document_type": "Contract Request",
-  "event": "Value Change",
-  "value_changed": "workflow_state",
-  "condition": "doc.workflow_state == \"À signer\"",
-  "subject": "[Contrats] Circuit validé — demande à signer — {{ doc.name }}",
-  "message": "<p>Le circuit de validation de la demande <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}) est terminé. Le contrat peut être transmis à la signature.</p><p><a href=\"/app/contract-request/{{ doc.name }}\">Préparer la signature →</a></p>",
-  "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_role": "CT Contract Manager"}
-  ]
- },
- {
-  "doctype": "Notification",
-  "name": "CT - Demande signée",
-  "channel": "System Notification",
-  "enabled": 1,
-  "document_type": "Contract Request",
-  "event": "Value Change",
-  "value_changed": "workflow_state",
-  "condition": "doc.workflow_state == \"Signée\"",
-  "subject": "[Contrats] Votre contrat est signé — {{ doc.name }}",
-  "message": "<p>Bonne nouvelle : le contrat issu de votre demande <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}) est signé.</p><p><a href=\"/app/contract-request/{{ doc.name }}\">Consulter →</a></p>",
-  "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_document_field": "demandeur"}
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_document_field": "demandeur"
+   }
   ]
  },
  {
@@ -97,11 +64,91 @@
   "document_type": "Contract Request",
   "event": "Value Change",
   "value_changed": "workflow_state",
+  "condition_type": "Python",
   "condition": "doc.workflow_state == \"Rejetée\"",
   "subject": "[Contrats] Demande rejetée — {{ doc.name }}",
-  "message": "<p>Votre demande contractuelle <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}) a été rejetée à l'issue de son instruction.</p><p><a href=\"/app/contract-request/{{ doc.name }}\">Voir le détail →</a></p>",
+  "message": "<p>Votre demande contractuelle <b>{{ doc.name }}</b> ({{ doc.objet or '—' }}) a été rejetée par le service juridique : aucun contrat ne sera ouvert.</p><p><a href=\"/demande?name={{ doc.name }}\">Voir le détail →</a></p>",
   "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_document_field": "demandeur"}
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_document_field": "demandeur"
+   }
+  ]
+ },
+ {
+  "doctype": "Notification",
+  "name": "CT - Informations complémentaires demandées",
+  "channel": "System Notification",
+  "enabled": 1,
+  "document_type": "Contract",
+  "event": "Value Change",
+  "value_changed": "statut",
+  "condition_type": "Python",
+  "condition": "doc.statut == \"Informations complémentaires demandées\"",
+  "subject": "[Contrats] Informations complémentaires requises — {{ doc.name }}",
+  "message": "<p>Le service juridique demande des informations complémentaires sur le contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}).</p><p>Merci de compléter le dossier pour que l'instruction puisse reprendre.</p><p><a href=\"/contrat?name={{ doc.name }}\">Compléter le dossier →</a></p>",
+  "recipients": [
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_document_field": "demandeur"
+   }
+  ]
+ },
+ {
+  "doctype": "Notification",
+  "name": "CT - Contrat en rédaction",
+  "channel": "System Notification",
+  "enabled": 1,
+  "document_type": "Contract",
+  "event": "Value Change",
+  "value_changed": "statut",
+  "condition_type": "Python",
+  "condition": "doc.statut == \"En rédaction\"",
+  "subject": "[Contrats] Contrat prêt pour rédaction — {{ doc.name }}",
+  "message": "<p>Le contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}) peut être rédigé : dates, montant, signataires et clauses sont à composer avant transmission pour validation.</p><p><a href=\"/contrat?name={{ doc.name }}\">Rédiger le contrat →</a></p>",
+  "recipients": [
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_document_field": "juriste_assigne"
+   }
+  ]
+ },
+ {
+  "doctype": "Notification",
+  "name": "CT - Contrat à signer",
+  "channel": "System Notification",
+  "enabled": 1,
+  "document_type": "Contract",
+  "event": "Value Change",
+  "value_changed": "statut",
+  "condition_type": "Python",
+  "condition": "doc.statut == \"En attente de signature\"",
+  "subject": "[Contrats] Circuit validé — contrat à signer — {{ doc.name }}",
+  "message": "<p>Le circuit de validation du contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}) est terminé. Le contrat peut être transmis à la signature.</p><p><a href=\"/contrat?name={{ doc.name }}\">Préparer la signature →</a></p>",
+  "recipients": [
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_role": "CT Contract Manager"
+   }
+  ]
+ },
+ {
+  "doctype": "Notification",
+  "name": "CT - Contrat signé",
+  "channel": "System Notification",
+  "enabled": 1,
+  "document_type": "Contract",
+  "event": "Value Change",
+  "value_changed": "statut",
+  "condition_type": "Python",
+  "condition": "doc.statut == \"Signé\"",
+  "subject": "[Contrats] Votre contrat est signé — {{ doc.name }}",
+  "message": "<p>Bonne nouvelle : le contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}) issu de votre demande est signé.</p><p><a href=\"/contrat?name={{ doc.name }}\">Consulter →</a></p>",
+  "recipients": [
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_document_field": "demandeur"
+   }
   ]
  },
  {
@@ -112,11 +159,15 @@
   "document_type": "Contract",
   "event": "Value Change",
   "value_changed": "statut",
+  "condition_type": "Python",
   "condition": "doc.statut == \"Résilié\"",
   "subject": "[Contrats] Contrat résilié — {{ doc.name }}",
-  "message": "<p>Le contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}) a été résilié.</p><p><a href=\"/app/contract/{{ doc.name }}\">Ouvrir le contrat →</a></p>",
+  "message": "<p>Le contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}) a été résilié.</p><p><a href=\"/contrat?name={{ doc.name }}\">Ouvrir le contrat →</a></p>",
   "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_role": "CT Manager Juridique"}
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_role": "CT Manager Juridique"
+   }
   ]
  },
  {
@@ -127,11 +178,15 @@
   "document_type": "Contract",
   "event": "Value Change",
   "value_changed": "statut",
+  "condition_type": "Python",
   "condition": "doc.statut == \"Expiré\"",
   "subject": "[Contrats] Contrat expiré — {{ doc.name }}",
-  "message": "<p>Le contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}) est arrivé à expiration.</p><p><a href=\"/app/contract/{{ doc.name }}\">Ouvrir le contrat →</a></p>",
+  "message": "<p>Le contrat <b>{{ doc.name }}</b> ({{ doc.intitule_officiel or '—' }}) est arrivé à expiration.</p><p><a href=\"/contrat?name={{ doc.name }}\">Ouvrir le contrat →</a></p>",
   "recipients": [
-   {"doctype": "Notification Recipient", "receiver_by_role": "CT Contract Manager"}
+   {
+    "doctype": "Notification Recipient",
+    "receiver_by_role": "CT Contract Manager"
+   }
   ]
  }
 ]

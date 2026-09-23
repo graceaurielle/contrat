@@ -6,6 +6,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "contrat",
   "contract_request",
   "dd_request",
   "cb_derogation_cible",
@@ -19,13 +20,23 @@
  ],
  "fields": [
   {
-   "fieldname": "contract_request",
+   "fieldname": "contrat",
    "fieldtype": "Link",
-   "label": "Demande de contrat",
-   "options": "Contract Request",
+   "label": "Contrat",
+   "options": "Contract",
    "reqd": 1,
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "description": "Le contrat que cette dérogation débloque. C'est sur lui que porte le verrou de Due Diligence depuis la Phase 12."
+  },
+  {
+   "fieldname": "contract_request",
+   "fieldtype": "Link",
+   "label": "Demande d'origine",
+   "options": "Contract Request",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Le besoin exprimé à l'origine du contrat. Conservé pour l'historique."
   },
   {
    "fieldname": "dd_request",
@@ -130,6 +141,6 @@
  "states": [],
  "track_changes": 1,
  "autoname": "DER-.YYYY.-.#####",
- "title_field": "contract_request",
- "search_fields": "contract_request,decideur,statut"
+ "title_field": "contrat",
+ "search_fields": "contrat,decideur,statut"
 }

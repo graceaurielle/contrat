@@ -21,16 +21,6 @@
  },
  {
   "doctype": "Workflow Action Master",
-  "name": "Déclencher la Due Diligence",
-  "workflow_action_name": "Déclencher la Due Diligence"
- },
- {
-  "doctype": "Workflow Action Master",
-  "name": "Due Diligence clôturée — passer en rédaction",
-  "workflow_action_name": "Due Diligence clôturée — passer en rédaction"
- },
- {
-  "doctype": "Workflow Action Master",
   "name": "Passer en rédaction",
   "workflow_action_name": "Passer en rédaction"
  },
@@ -88,11 +78,6 @@
   "doctype": "Workflow Action Master",
   "name": "Résilier",
   "workflow_action_name": "Résilier"
- },
- {
-  "doctype": "Workflow Action Master",
-  "name": "Constater l'expiration",
-  "workflow_action_name": "Constater l'expiration"
  },
  {
   "doctype": "Workflow Action Master",

@@ -1,62 +1,157 @@
+"""Contrôleur de la Contract Request — la fiche de besoin, et rien de plus depuis la Phase 12.
+
+La demande exprime un besoin, le qualifie, et s'arrête là : quatre états (Brouillon → Soumise au
+Juridique → Prise en charge / Rejetée). Tout ce qui suit — analyse, rédaction,
+validation, signature — se joue sur le Contract créé à la prise en charge, seul document qui puisse
+porter des clauses, un circuit de validation et une signature (cf. docs/04-PLAN-REFONTE.md §12).
+
+Ce qui reste ici, et pourquoi : la qualification des données et la criticité se calculent à partir
+de champs qui n'existent que sur la demande (montant estimé, catégories de données traitées,
+réglementations, pays d'hébergement, transferts internationaux). Les recalculer sur le contrat
+aurait supposé de les y recopier, donc d'entretenir deux vérités. Le contrat en reçoit le résultat
+à sa création et rejoue les Contract Rule sur la demande source (cf. Contract.demande()).
+
+La due diligence, elle, ne se joue nulle part dans le parcours contractuel : elle est instruite par
+l'app due_diligence, séparément. Ce qui remonte ici est un simple **éclairage** — si le
+cocontractant présenté a déjà un dossier clôturé, le juridique en est averti à la soumission
+(integrations.due_diligence.maybe_notifier_eclairage) et le voit sur la fiche de la demande. Aucun
+verrou, aucune étape, et rien de tout cela quand due_diligence n'est pas installée.
+"""
+
 import frappe
+from dateutil.relativedelta import relativedelta
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import getdate
 
-from contract_te.contract_te import (
-	approval_circuit,
-	contract_lifecycle_engine,
-	criticality_engine,
-	rule_engine,
-)
+from contract_te.contract_te import contract_lifecycle_engine, criticality_engine
 from contract_te.integrations import due_diligence as dd_integration
-
-# États au-delà desquels une DD requise mais non clôturée doit bloquer la progression.
-# (Verrou métier ch. 1 — vérification fine de l'état terminal DD branchée en Phase 3.)
-_ETATS_BLOQUES_SI_DD_OUVERTE = {"En rédaction", "En validation", "À signer", "Signée", "Clôturée"}
-
-# État d'entrée en Due Diligence (Contract Request Workflow, fixtures/workflow.json) : la
-# création de la mission et l'insertion des clauses paramétrées se déclenchent à cette étape.
-_ETAT_EN_DD = "En Due Diligence"
-
-# État d'entrée à la signature : verrouillé par le circuit de validation (cf. _verrou_circuit_validation).
-_ETAT_A_SIGNER = "À signer"
-
-# État d'entrée dans le cycle du contrat (Phase 9) : déclenche la génération automatique du
-# Contract. cf. contract_lifecycle_engine — « Clôturée » reste accessible en génération manuelle
-# uniquement (contract_te.api.generer_contrat), pour ne pas créer un contrat au seul classement
-# administratif d'une demande.
-_ETAT_SIGNEE = "Signée"
 
 
 class ContractRequest(Document):
 	def validate(self):
+		self._verrou_calendrier()
+		self._verrou_qualification_donnees()
 		self._recalculer_criticite()
-		self._recalculer_dd_requise()
-		self._verrou_due_diligence()
-		self._verrou_circuit_validation()
 
-	# La demande est soumise (docstatus 1) dès l'état « Soumise au Juridique » ; l'entrée
-	# en « En validation » se fait donc par une mise à jour après soumission. On câble les
-	# deux hooks pour couvrir les deux cas ; la génération reste idempotente (circuit_exists).
+	# La demande est soumise (docstatus 1) dès « Soumise au Juridique » : la prise en charge se fait
+	# donc par une mise à jour après soumission. On câble les deux hooks pour couvrir les deux voies ;
+	# la génération du contrat reste idempotente (contrat_lie).
 	def on_update(self):
-		self._maybe_build_circuit()
-		self._maybe_creer_mission_dd()
 		self._maybe_generer_contrat()
+		dd_integration.maybe_notifier_eclairage(self)
 
 	def on_update_after_submit(self):
-		self._maybe_build_circuit()
-		self._maybe_creer_mission_dd()
 		self._maybe_generer_contrat()
+		dd_integration.maybe_notifier_eclairage(self)
 
 	def before_update_after_submit(self):
 		# validate() n'est pas rejoué une fois docstatus=1 (Frappe : run_before_save_methods()
-		# n'appelle "validate" que pour les actions save/submit, jamais update_after_submit) :
-		# criticité et verrou doivent donc aussi être (re)joués ici pour s'appliquer aux transitions
-		# de workflow post-soumission (apply_workflow, dès la sortie de « Brouillon »). La criticité
-		# doit notamment être fraîche AVANT la génération du circuit à « En validation » (on_update).
+		# n'appelle « validate » que pour save/submit, jamais pour update_after_submit). La criticité
+		# doit être fraîche AVANT d'être reportée sur le contrat à la prise en charge (on_update).
+		# Le verrou de qualification, lui, ne se rejoue que si la qualification a bougé (Phase 17).
+		if self._calendrier_modifie():
+			self._verrou_calendrier()
+		if self._qualification_modifiee():
+			self._verrou_qualification_donnees()
 		self._recalculer_criticite()
-		self._verrou_due_diligence()
-		self._verrou_circuit_validation()
+
+	def _qualification_modifiee(self):
+		"""Vrai si cette mise à jour touche l'un des quatre champs de qualification des données.
+
+		Depuis la Phase 17 ces champs sont `allow_on_submit` : le contract manager et le manager
+		juridique peuvent reprendre une demande déjà soumise. Le verrou doit donc les suivre — sinon
+		il suffirait de soumettre puis de retirer les réglementations pour le contourner. Mais il ne
+		doit s'appliquer qu'à ce qui change *maintenant* : les demandes soumises avant la Phase 10
+		sans qualification (cf. DEM-2026-00002) resteraient sinon bloquées à chaque enregistrement,
+		prise en charge comprise, pour un manquement qu'aucune modification ne cherche à créer."""
+		avant = self.get_doc_before_save()
+		if not avant:
+			return True
+		if bool(self.get("transferts_internationaux")) != bool(avant.get("transferts_internationaux")):
+			return True
+		if (self.get("pays_hebergement") or None) != (avant.get("pays_hebergement") or None):
+			return True
+		# Tables enfants : `has_value_changed` comparerait des objets Document (donc toujours
+		# différents). C'est le contenu déclaré qui compte, pas l'identité des lignes.
+		for table, champ in (("reglementations", "reglementation"), ("categories_donnees", "categorie")):
+			actuel = {r.get(champ) for r in (self.get(table) or [])}
+			precedent = {r.get(champ) for r in (avant.get(table) or [])}
+			if actuel != precedent:
+				return True
+		return False
+
+	# ------------------------------------------------------------------
+	# Qualification des données personnelles (Phase 10)
+	# ------------------------------------------------------------------
+	# ------------------------------------------------------------------
+	# Calendrier souhaité
+	# ------------------------------------------------------------------
+	CHAMPS_CALENDRIER = ("date_debut_souhaitee", "date_fin_souhaitee", "duree_mois")
+
+	def _calendrier_modifie(self):
+		"""Vrai si cette mise à jour après soumission touche les dates ou la durée — même prudence
+		que pour la qualification : ne pas geler une demande soumise avant la règle."""
+		avant = self.get_doc_before_save()
+		if not avant:
+			return True
+		return any(self.get(champ) != avant.get(champ) for champ in self.CHAMPS_CALENDRIER)
+
+	def _verrou_calendrier(self):
+		"""La date de fin souhaitée doit suivre strictement la date de début souhaitée, et la durée
+		en mois se déduit des deux dates dès qu'elles sont toutes deux renseignées.
+
+		L'écran /contrat-nouveau pose les mêmes bornes (min/max croisés) et affiche la durée
+		calculée ; ici c'est ce qui fait foi, pour l'API comme pour le bureau. La durée reste saisie
+		à la main quand une date manque : c'est alors elle, avec la date de début, qui donne la date
+		d'expiration du contrat (contract_lifecycle_engine)."""
+		debut, fin = self.get("date_debut_souhaitee"), self.get("date_fin_souhaitee")
+		if not (debut and fin):
+			return
+		if getdate(fin) <= getdate(debut):
+			frappe.throw(
+				_("La date de fin souhaitée doit être postérieure à la date de début souhaitée."),
+				title=_("Calendrier incohérent"),
+			)
+		self.duree_mois = duree_en_mois(debut, fin)
+
+	def _verrou_qualification_donnees(self):
+		"""Dès que la demande annonce des transferts internationaux OU un pays d'hébergement des
+		données, la qualification doit être complète : réglementations applicables ET catégories de
+		données traitées. Sans elles, ni le moteur de criticité ni la Due Diligence ne peuvent statuer
+		sur un traitement transfrontalier.
+
+		Ce contrôle est le SEUL qui fasse foi : `mandatory_depends_on` (posé sur les deux champs) ne
+		s'évalue que côté navigateur — rien dans frappe/model/ ne le rejoue au serveur. Il ne couvre
+		donc ni le portail, ni l'API, ni un import.
+
+		Joué au `validate()` — donc à docstatus 0 — et, depuis la Phase 17 qui a rendu ces champs
+		`allow_on_submit`, à chaque mise à jour après soumission qui les touche réellement
+		(cf. `_qualification_modifiee`). Le rejouer inconditionnellement gèlerait rétroactivement les
+		demandes déjà soumises sans cette qualification (cf. DEM-2026-00002), qui ne pourraient plus
+		être prises en charge."""
+		if not (self.get("transferts_internationaux") or self.get("pays_hebergement")):
+			return
+		manquants = []
+		if not self.get("reglementations"):
+			manquants.append(_("Réglementations applicables"))
+		if not self.get("categories_donnees"):
+			manquants.append(_("Catégories de données traitées"))
+		if not manquants:
+			return
+		declencheur = (
+			_("des transferts internationaux de données")
+			if self.get("transferts_internationaux")
+			else _("un pays d'hébergement des données")
+		)
+		# Formulation sans accord à porter : « Merci de renseigner : A, B. » reste correcte que la
+		# liste compte un ou deux champs.
+		frappe.throw(
+			_("La demande déclare {0}. Merci de renseigner : {1}.").format(
+				declencheur, ", ".join(manquants)
+			),
+			title=_("Qualification des données incomplète"),
+		)
 
 	# ------------------------------------------------------------------
 	# Moteur de criticité (Phase 4)
@@ -64,125 +159,35 @@ class ContractRequest(Document):
 	def _recalculer_criticite(self):
 		"""Recalcule score_criticite / categorie_criticite / detail_criticite à partir du barème
 		paramétrable (Contract Criticality Rule) et des seuils (Contract Criticality Settings). La
-		catégorie ainsi obtenue alimente le circuit de validation dynamique (approval_circuit)."""
+		catégorie ainsi obtenue est reportée sur le contrat, où elle alimente le circuit de validation
+		dynamique (approval_circuit)."""
 		criticality_engine.apply(self)
 
 	# ------------------------------------------------------------------
-	# Circuit de validation dynamique
-	# ------------------------------------------------------------------
-	def _maybe_build_circuit(self):
-		"""À l'entrée en « En validation », génère le circuit de validation dynamique
-		(idempotent) à partir de la criticité et des Contract Rule."""
-		if self.workflow_state != approval_circuit.ETAT_VALIDATION:
-			return
-		if approval_circuit.circuit_exists(self.name):
-			return
-		approval_circuit.build_circuit(self)
-
-	def _verrou_circuit_validation(self):
-		"""Interdit l'entrée en « À signer » tant que le circuit de validation dynamique n'est pas
-		entièrement favorable (toutes les étapes obligatoires validées, éventuellement sous
-		réserves). Un refus bascule la demande en « Rejetée » (cf. approval_circuit).
-
-		Le contrôle est fait dans le cycle de sauvegarde et non dans un `before_workflow_action` :
-		ce hook-là n'existe que côté navigateur (frappe/public/js/frappe/form/workflow.js passe par
-		script_manager.trigger, qui ne joue que des scripts client), il n'était donc jamais exécuté
-		côté serveur. Ici, le verrou couvre toutes les voies d'accès : Desk, portail
-		(contract_te.api.avancer_demande) et appels programmatiques."""
-		if self.workflow_state != _ETAT_A_SIGNER:
-			return
-		# Ne se joue qu'à l'entrée dans l'état : une fois « À signer » atteint, les sauvegardes
-		# ultérieures ne doivent pas être rejetées si le circuit est retouché.
-		avant = self.get_doc_before_save()
-		if avant and avant.get("workflow_state") == _ETAT_A_SIGNER:
-			return
-		if not approval_circuit.circuit_is_complete(self.name):
-			frappe.throw(
-				_("Le circuit de validation n'est pas terminé : chaque étape obligatoire doit être "
-				  "validée (ou validée sous réserves) avant la transmission à la signature."),
-				title=_("Validation incomplète"),
-			)
-
-	# ------------------------------------------------------------------
-	# Bascule vers le contrat (Phase 9)
+	# Bascule vers le contrat (Phase 12)
 	# ------------------------------------------------------------------
 	def _maybe_generer_contrat(self):
-		"""À l'entrée en « Signée », génère automatiquement le Contract (idempotent) — cf.
-		contract_lifecycle_engine.creer_contrat_depuis_demande. Les demandes déjà « Signée » avant
-		l'existence de ce moteur, ou passées directement en « Clôturée », restent accessibles à la
-		génération manuelle depuis le portail (contract_te.api.generer_contrat)."""
-		if self.workflow_state != _ETAT_SIGNEE:
+		"""À l'entrée en « Prise en charge », crée le Contract (idempotent) — cf.
+		contract_lifecycle_engine.creer_contrat_depuis_demande."""
+		if self.workflow_state != contract_lifecycle_engine.ETAT_PRISE_EN_CHARGE:
 			return
 		if contract_lifecycle_engine.contrat_lie(self.name):
 			return
 		contract_lifecycle_engine.creer_contrat_depuis_demande(self)
 
-	# ------------------------------------------------------------------
-	# Due Diligence — déclenchement (sens 1, §5.3)
-	# ------------------------------------------------------------------
-	def _recalculer_dd_requise(self):
-		"""Recalculé à partir des Contract Rule actives (aucun critère codé en dur ici) ; conditionne
-		le bouton de workflow « Déclencher la Due Diligence ». Ne redescend jamais à 0 une fois déjà
-		à 1 (ou une mission créée), pour ne jamais neutraliser rétroactivement le verrou ci-dessous."""
-		if self.dd_request or self.get("dd_requise"):
-			return
-		requise, _motifs, _niveau = dd_integration.should_trigger_dd(self)
-		self.dd_requise = 1 if requise else 0
 
-	def _maybe_creer_mission_dd(self):
-		"""À l'entrée en « En Due Diligence », crée la mission (idempotent) et applique les
-		clauses éventuellement imposées dès le déclenchement (ex. DPA sur un SaaS avec transferts
-		internationaux) — indépendamment du résultat futur de la mission."""
-		if self.workflow_state != _ETAT_EN_DD:
-			return
-		if not self.dd_request:
-			dd_integration.create_dd_mission(self)
-		self.append_clauses_imposees_depuis_regles()
-
-	def append_clauses_imposees_depuis_regles(self):
-		"""Dispatch des actions Contract Rule « Insérer clause » / « Rendre clause obligatoire »
-		dont les conditions sont actuellement satisfaites (ex. dd_decision = « GO sous réserve »).
-		Idempotent ; ne sauvegarde que si une nouvelle clause a été ajoutée — appelable aussi bien au
-		déclenchement de la DD qu'à la réception de son résultat (cf. integrations/due_diligence.py)."""
-		deja = {row.clause for row in (self.get("clauses_imposees") or [])}
-		ajoutees = []
-		for type_action in ("Insérer clause", "Rendre clause obligatoire"):
-			for action in rule_engine.get_actions(self, type_action):
-				if action.cible_doctype != "Contract Clause" or not action.cible or action.cible in deja:
-					continue
-				self.append("clauses_imposees", {
-					"clause": action.cible,
-					"obligatoire": 1,
-					"origine": "Règle",
-					"regle_source": action.parent,
-				})
-				deja.add(action.cible)
-				ajoutees.append(action.cible)
-		if ajoutees:
-			self.save(ignore_permissions=True)
-		return ajoutees
-
-	# ------------------------------------------------------------------
-	# Due Diligence — verrou de progression (sens 2, §5.4)
-	# ------------------------------------------------------------------
-	def _verrou_due_diligence(self):
-		"""Si une DD est requise et non clôturée, la demande ne doit pas progresser au-delà
-		de « En Due Diligence » (exigence ch. 1 : ne pas rédiger un contrat sur un tiers à risque).
-		Un NO GO bloque définitivement, sauf dérogation motivée et tracée (Contract Derogation)."""
-		if not self.get("dd_requise"):
-			return
-		if self.workflow_state not in _ETATS_BLOQUES_SI_DD_OUVERTE:
-			return
-		if not self.dd_request or not dd_integration.est_dd_cloturee(self.dd_request):
-			frappe.throw(
-				_("La mission de Due Diligence liée n'est pas encore clôturée : la demande ne peut "
-				  "pas progresser au-delà de « En Due Diligence »."),
-				title=_("Due Diligence en cours"),
-			)
-		if self.get("dd_decision") == "NO GO" and not dd_integration.has_active_derogation(self.name):
-			frappe.throw(
-				_("La mission de Due Diligence a conclu à un NO GO : la demande ne peut pas "
-				  "progresser. Seule une dérogation motivée et tracée (Contract Derogation), "
-				  "validée par la Direction Générale, permet de poursuivre."),
-				title=_("Due Diligence défavorable"),
-			)
+def duree_en_mois(debut, fin):
+	"""Nombre de mois entre deux dates, au plus près : les mois entiers, plus un si le reliquat
+	dépasse la moitié du mois entamé (10/02 → 26/08 : 6 mois et 16 jours → 7 ; 10/02 → 10/08 → 6).
+	Même calcul que `dureeMois` dans contrat-nouveau.html — relativedelta et le JS clampent le jour
+	de la même façon (31 janvier + 1 mois = fin février)."""
+	debut, fin = getdate(debut), getdate(fin)
+	if fin <= debut:
+		return 0
+	ecart = relativedelta(fin, debut)
+	mois = ecart.years * 12 + ecart.months
+	ancre = debut + relativedelta(months=mois)
+	suivant = debut + relativedelta(months=mois + 1)
+	if (fin - ancre) * 2 >= (suivant - ancre):
+		mois += 1
+	return mois

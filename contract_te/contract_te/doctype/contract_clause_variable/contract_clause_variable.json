@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "creation": "2026-08-22 10:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "description": "Variable Jinja utilisable dans le texte d'une clause, au-delà du vocabulaire natif livré avec l'app. Le nom saisi devient {{ nom }} dans les clauses et les trames.",
+ "field_order": [
+  "variable",
+  "libelle",
+  "actif",
+  "cb_def",
+  "source",
+  "champ",
+  "valeur_fixe",
+  "sb_apercu",
+  "exemple"
+ ],
+ "fields": [
+  {
+   "fieldname": "variable",
+   "fieldtype": "Data",
+   "label": "Nom de la variable",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "Sans accolades ni espaces : « delai_paiement » s'écrit {{ delai_paiement }} dans une clause. Lettres minuscules, chiffres et tirets bas."
+  },
+  {
+   "fieldname": "libelle",
+   "fieldtype": "Data",
+   "label": "Libellé affiché",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Ce que le juriste lit dans la bibliothèque, en clair."
+  },
+  {
+   "fieldname": "actif",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {"fieldname": "cb_def", "fieldtype": "Column Break"},
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Origine de la valeur",
+   "options": "Valeur fixe\nContrat\nDemande\nTiers",
+   "default": "Valeur fixe",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "D'où la valeur est lue au moment de rendre le contrat."
+  },
+  {
+   "fieldname": "champ",
+   "fieldtype": "Data",
+   "label": "Champ source",
+   "depends_on": "eval:doc.source && doc.source != 'Valeur fixe'",
+   "mandatory_depends_on": "eval:doc.source && doc.source != 'Valeur fixe'",
+   "description": "Nom technique du champ à lire sur le document d'origine (ex. « montant_engage » sur le contrat)."
+  },
+  {
+   "fieldname": "valeur_fixe",
+   "fieldtype": "Data",
+   "label": "Valeur fixe",
+   "depends_on": "eval:doc.source == 'Valeur fixe'",
+   "description": "Même valeur pour tous les contrats (ex. un lieu de juridiction, une adresse de siège)."
+  },
+  {"fieldname": "sb_apercu", "fieldtype": "Section Break", "label": "Aperçu"},
+  {
+   "fieldname": "exemple",
+   "fieldtype": "Data",
+   "label": "Exemple",
+   "description": "Valeur fictive utilisée par l'aperçu de la bibliothèque, où aucun contrat réel n'est en jeu."
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-22 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Clause Variable",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "System Manager", "share": 1, "write": 1},
+  {"create": 1, "delete": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "CT Juriste Senior", "share": 1, "write": 1},
+  {"create": 1, "delete": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "CT Manager Juridique", "share": 1, "write": 1},
+  {"create": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "CT Contract Manager", "share": 1, "write": 1},
+  {"export": 1, "read": 1, "report": 1, "role": "All"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:variable",
+ "title_field": "libelle"
+}

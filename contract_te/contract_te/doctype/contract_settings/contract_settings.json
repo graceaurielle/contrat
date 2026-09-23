@@ -1,0 +1,196 @@
+{
+ "actions": [],
+ "creation": "2026-08-22 09:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Setup",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "intro",
+  "sb_identite",
+  "raison_sociale",
+  "forme_juridique",
+  "capital_social",
+  "cb_identite",
+  "rccm",
+  "nif",
+  "sb_coordonnees",
+  "siege_social",
+  "ville",
+  "pays",
+  "cb_coordonnees",
+  "telephone",
+  "email",
+  "site_web",
+  "sb_document",
+  "logo",
+  "mentions_pied",
+  "sb_signature",
+  "signataire_nom",
+  "signataire_fonction",
+  "cb_signature",
+  "lieu_signature"
+ ],
+ "fields": [
+  {
+   "fieldname": "intro",
+   "fieldtype": "HTML",
+   "label": "Intro",
+   "options": "<p>Identité de <b>notre entité</b> : ce qui figure en en-tête du <b>PDF du contrat</b> et ce que résout la variable <code>{{ entreprise }}</code> des clauses. Sans paramétrage, le PDF se replie sur <i>Website Settings</i> puis sur la constante du code — et l'en-tête reste incomplet.</p>"
+  },
+  {
+   "fieldname": "sb_identite",
+   "fieldtype": "Section Break",
+   "label": "Identité juridique"
+  },
+  {
+   "fieldname": "raison_sociale",
+   "fieldtype": "Data",
+   "label": "Raison sociale",
+   "description": "Nom sous lequel notre entité contracte. Résout la variable {{ entreprise }} des clauses."
+  },
+  {
+   "fieldname": "forme_juridique",
+   "fieldtype": "Data",
+   "label": "Forme juridique"
+  },
+  {
+   "fieldname": "capital_social",
+   "fieldtype": "Data",
+   "label": "Capital social"
+  },
+  {
+   "fieldname": "cb_identite",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rccm",
+   "fieldtype": "Data",
+   "label": "RCCM / Registre de commerce"
+  },
+  {
+   "fieldname": "nif",
+   "fieldtype": "Data",
+   "label": "Numéro d'identification fiscale (NIF)"
+  },
+  {
+   "fieldname": "sb_coordonnees",
+   "fieldtype": "Section Break",
+   "label": "Coordonnées"
+  },
+  {
+   "fieldname": "siege_social",
+   "fieldtype": "Small Text",
+   "label": "Siège social"
+  },
+  {
+   "fieldname": "ville",
+   "fieldtype": "Data",
+   "label": "Ville"
+  },
+  {
+   "fieldname": "pays",
+   "fieldtype": "Link",
+   "label": "Pays",
+   "options": "Country"
+  },
+  {
+   "fieldname": "cb_coordonnees",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "telephone",
+   "fieldtype": "Data",
+   "label": "Téléphone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "E-mail de contact",
+   "options": "Email"
+  },
+  {
+   "fieldname": "site_web",
+   "fieldtype": "Data",
+   "label": "Site web"
+  },
+  {
+   "fieldname": "sb_document",
+   "fieldtype": "Section Break",
+   "label": "Document contractuel"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo",
+   "description": "En-tête du PDF. À défaut, le logo de Website Settings est utilisé."
+  },
+  {
+   "fieldname": "mentions_pied",
+   "fieldtype": "Small Text",
+   "label": "Mentions de pied de page",
+   "description": "Ligne libre imprimée au bas de chaque page du contrat (immatriculations, mentions légales)."
+  },
+  {
+   "fieldname": "sb_signature",
+   "fieldtype": "Section Break",
+   "label": "Signature par défaut"
+  },
+  {
+   "fieldname": "signataire_nom",
+   "fieldtype": "Data",
+   "label": "Signataire par défaut — nom",
+   "description": "Proposé dans le bloc signatures du PDF quand le contrat ne porte aucun signataire côté « Notre entreprise »."
+  },
+  {
+   "fieldname": "signataire_fonction",
+   "fieldtype": "Data",
+   "label": "Signataire par défaut — fonction"
+  },
+  {
+   "fieldname": "cb_signature",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lieu_signature",
+   "fieldtype": "Data",
+   "label": "Lieu de signature",
+   "description": "Ex. Abidjan. Imprimé dans la formule « Fait à …, le … »."
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-08-22 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Te",
+ "name": "Contract Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "role": "CT Manager Juridique",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

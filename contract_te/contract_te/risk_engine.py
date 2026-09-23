@@ -75,16 +75,25 @@ class _Contexte:
 	def cr_get(self, field):
 		return self.cr.get(field) if self.cr else None
 
+	def dd_get(self, field):
+		"""Résultat de Due Diligence. Le contrat en est la source depuis la Phase 12 : c'est lui que
+		la mission verrouille. La demande n'en garde qu'un écho, utile au moteur de règles — on ne
+		s'y replie que pour les dossiers antérieurs à la bascule."""
+		return self.contract.get(field) or self.cr_get(field)
+
 
 # ----------------------------------------------------------------------
 # Dimensions : chaque fonction renvoie (score_0_100, [facteurs])
 # ----------------------------------------------------------------------
 def _dim_juridique(ctx):
 	facteurs = []
-	score = _ECHELLE_CATEGORIE_CRIT.get(ctx.cr_get("categorie_criticite"), 0)
+	# Criticité et dérogations se lisent sur le contrat : depuis la Phase 12 c'est lui qui les
+	# porte, et un contrat sans demande d'origine doit être évalué comme les autres.
+	criticite = ctx.contract.get("categorie_criticite")
+	score = _ECHELLE_CATEGORIE_CRIT.get(criticite, 0)
 	if score:
-		facteurs.append(f"Criticité contractuelle : {ctx.cr_get('categorie_criticite')}")
-	if ctx.cr and frappe.db.exists("Contract Derogation", {"contract_request": ctx.cr.name, "statut": "Active"}):
+		facteurs.append(f"Criticité contractuelle : {criticite}")
+	if frappe.db.exists("Contract Derogation", {"contrat": ctx.contract.name, "statut": "Active"}):
 		score = max(score, 80)
 		facteurs.append("Dérogation active (passage outre un signal défavorable)")
 	return _clip(score), facteurs
@@ -162,9 +171,9 @@ def _dim_aml_compliance(ctx):
 	if inter:
 		base = 50
 		facteurs.append("Réglementations AML/Compliance : " + ", ".join(sorted(inter)))
-	s_dd = _ECHELLE_DD.get(ctx.cr_get("dd_decision"), 0)
+	s_dd = _ECHELLE_DD.get(ctx.dd_get("dd_decision"), 0)
 	if s_dd:
-		facteurs.append(f"Décision Due Diligence : {ctx.cr_get('dd_decision')}")
+		facteurs.append(f"Décision Due Diligence : {ctx.dd_get('dd_decision')}")
 	return _clip(max(base, s_dd)), facteurs
 
 
@@ -176,9 +185,9 @@ def _dim_esg(ctx):
 
 def _dim_reputationnel(ctx):
 	facteurs = []
-	s_dd = _ECHELLE_DD.get(ctx.cr_get("dd_decision"), 0)
+	s_dd = _ECHELLE_DD.get(ctx.dd_get("dd_decision"), 0)
 	if s_dd:
-		facteurs.append(f"Décision Due Diligence : {ctx.cr_get('dd_decision')}")
+		facteurs.append(f"Décision Due Diligence : {ctx.dd_get('dd_decision')}")
 	if ctx.gravite_max:
 		facteurs.append(f"{ctx.nb_incidents} incident(s), gravité max notée {ctx.gravite_max}/100")
 	return _clip(max(s_dd, ctx.gravite_max)), facteurs

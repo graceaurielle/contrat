@@ -17,6 +17,11 @@ app_license = "mit"
 fixtures = [
 	{"dt": "Role", "filters": [["name", "in", [
 		"CT Demandeur Métier", "CT Juriste Senior", "CT Manager Juridique", "CT Contract Manager",
+		"CT Analyste",
+		# Phase 15 — le cocontractant. `desk_access = 0` : il n'existe que sur le portail, et il est
+		# délibérément distinct de `DD Client` pour qu'un cocontractant purement contractuel
+		# n'hérite jamais d'un accès due diligence.
+		"CT Client",
 	]]]},
 	{"dt": "Contract Category", "filters": []},
 	{"dt": "Contract Data Category", "filters": []},
@@ -27,25 +32,32 @@ fixtures = [
 	{"dt": "Contract Criticality Rule", "filters": []},
 	{"dt": "Contract Criticality Settings"},
 	{"dt": "Contract Clause", "filters": []},
+	# Contract Template APRÈS Contract Clause : chaque ligne de trame pointe une clause par Link.
+	{"dt": "Contract Template", "filters": []},
 	{"dt": "Contract DD Mapping", "filters": []},
 	# Workflow State / Workflow Action Master AVANT Workflow : les lignes d'un Workflow pointent
 	# vers ces deux DocTypes par Link (Workflow Document State.state, Workflow Transition.action).
 	# Sans les enregistrements cibles, le Desk affiche « Workflow State ... not found » sur la fiche.
 	{"dt": "Workflow State", "filters": [["workflow_state_name", "in", [
-		"Brouillon", "Soumise au Juridique", "En cours d'analyse",
-		"Informations complémentaires demandées", "En Due Diligence", "En rédaction",
-		"En validation", "À signer", "Signée", "Clôturée", "Rejetée",
-		"En préparation", "En cours d'exécution", "Suspendu", "En renouvellement",
-		"Résilié", "Expiré", "Archivé",
+		# Demande (4 états depuis la Phase 12 ; « Informations complémentaires demandées » est
+		# partagé avec le contrat et figure plus bas — une seule fiche Workflow State pour les deux)
+		"Brouillon", "Soumise au Juridique", "Prise en charge", "Rejetée",
+		# Contrat : c'est lui qui porte désormais le cycle de vie complet
+		"En instruction", "Informations complémentaires demandées",
+		"En rédaction", "En validation", "En attente de signature", "Signé",
+		"En cours d'exécution", "Suspendu", "En renouvellement", "Résilié", "Expiré",
+		"Archivé", "Rejeté",
 	]]]},
 	{"dt": "Workflow Action Master", "filters": [["workflow_action_name", "in", [
-		"Soumettre au juridique", "Prendre en charge",
-		"Demander des informations complémentaires", "Compléter et renvoyer au juriste",
-		"Déclencher la Due Diligence", "Due Diligence clôturée — passer en rédaction",
-		"Passer en rédaction", "Rejeter la demande", "Transmettre pour validation",
-		"Transmettre à la signature", "Marquer comme signée", "Clôturer la demande",
-		"Activer le contrat", "Suspendre", "Reprendre", "Mettre en renouvellement",
-		"Reconduire", "Résilier", "Constater l'expiration", "Archiver",
+		# Demande (« Demander des informations complémentaires » lui sert aussi, cf. le contrat)
+		"Soumettre au juridique", "Prendre en charge", "Rejeter la demande",
+		# Contrat
+		"Demander des informations complémentaires",
+		"Informations reçues — reprendre l'instruction",
+		"Passer en rédaction", "Transmettre pour validation", "Rejeter le contrat",
+		"Transmettre à la signature", "Marquer comme signé", "Activer le contrat",
+		"Suspendre", "Reprendre", "Mettre en renouvellement", "Reconduire", "Résilier",
+		"Archiver",
 	]]]},
 	{"dt": "Workflow", "filters": [["name", "in", [
 		"Contract Request Workflow", "Contract Lifecycle Workflow",
@@ -63,17 +75,18 @@ fixtures = [
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# Tuile d'application sur l'écran /apps : au clic, redirige vers le workspace « Contract Te »
-# (route Desk /app/contract-te dérivée du nom du Workspace). La visibilité est filtrée par rôle.
-add_to_apps_screen = [
-	{
-		"name": "contract_te",
-		"logo": "/assets/contract_te/images/logo.svg",
-		"title": "Gestion Contractuelle",
-		"route": "/app/contract-te",
-		"has_permission": "contract_te.apps_screen.has_app_permission",
-	}
-]
+# NB : comme due_diligence, contract_te n'utilise PAS l'écran /apps — sa présence dans le Desk
+# passe uniquement par son Workspace « Contract Te » (barre latérale de /app), identique au
+# fonctionnement de due_diligence.
+# add_to_apps_screen = [
+# 	{
+# 		"name": "contract_te",
+# 		"logo": "/assets/contract_te/logo.png",
+# 		"title": "Contract Te",
+# 		"route": "/contract_te",
+# 		"has_permission": "contract_te.api.permission.has_app_permission"
+# 	}
+# ]
 
 # Portail web (Phase 7)
 # ------------------
@@ -125,9 +138,12 @@ before_request = ["contract_te.integrations.due_diligence.install_landing_page_p
 # home_page = "login"
 
 # website user home page (by Role)
-# role_home_page = {
-# 	"Role": "home_page"
-# }
+# Le cocontractant (Website User, sans accès Desk) atterrit sur son espace de signature — sans quoi
+# une connexion depuis /update-password ou depuis la racine le renverrait vers /app, qui lui est
+# fermé (Phase 15).
+role_home_page = {
+	"CT Client": "signature-accueil",
+}
 
 # Generators
 # ----------
@@ -230,6 +246,8 @@ doc_events = {
 scheduler_events = {
 	"daily": [
 		"contract_te.contract_te.deadline_engine.run_daily",
+		# Contrats arrivés à leur date d'expiration sans reconduction -> « Expiré » d'office.
+		"contract_te.contract_te.contract_lifecycle_engine.expirer_contrats_echus",
 	],
 }
 

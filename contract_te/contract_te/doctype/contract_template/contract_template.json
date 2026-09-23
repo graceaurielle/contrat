@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "autoname": "field:nom",
  "creation": "2026-07-14 10:00:00.000000",
  "doctype": "DocType",
  "document_type": "Document",
@@ -8,6 +9,7 @@
  "field_order": [
   "nom",
   "categorie_contrat",
+  "description",
   "sb_tpl_gouvernance",
   "proprietaire",
   "juriste_referent",
@@ -20,6 +22,8 @@
   "juridictions",
   "sb_tpl_clauses",
   "clauses",
+  "sb_tpl_obligations",
+  "obligations",
   "sb_tpl_statut",
   "statut",
   "version"
@@ -28,17 +32,23 @@
   {
    "fieldname": "nom",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Nom du modèle",
    "reqd": 1,
-   "unique": 1,
-   "in_list_view": 1
+   "unique": 1
   },
   {
    "fieldname": "categorie_contrat",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Catégorie de contrat",
-   "options": "Contract Category",
-   "in_list_view": 1
+   "options": "Contract Category"
+  },
+  {
+   "description": "Cas d'usage de la trame : dans quelle situation la choisir plutôt qu'une autre variante de la même catégorie.",
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "À quoi sert cette trame"
   },
   {
    "fieldname": "sb_tpl_gouvernance",
@@ -104,28 +114,40 @@
    "options": "Contract Template Clause"
   },
   {
+   "fieldname": "sb_tpl_obligations",
+   "fieldtype": "Section Break",
+   "label": "Obligations du modèle"
+  },
+  {
+   "fieldname": "obligations",
+   "fieldtype": "Table",
+   "label": "Obligations",
+   "options": "Contract Template Obligation",
+   "description": "Obligations d'exécution créées d'office sur chaque contrat activé depuis ce modèle (cf. Contract._maybe_generer_obligations_modele)."
+  },
+  {
    "fieldname": "sb_tpl_statut",
    "fieldtype": "Section Break",
    "label": "Statut"
   },
   {
+   "default": "Brouillon",
    "fieldname": "statut",
    "fieldtype": "Select",
-   "label": "Statut",
    "in_list_view": 1,
-   "options": "Brouillon\nEn validation\nValidée\nObsolète\nArchivée",
-   "default": "Brouillon"
+   "label": "Statut",
+   "options": "Brouillon\nEn validation\nValidée\nObsolète\nArchivée"
   },
   {
+   "default": "1.0",
    "fieldname": "version",
    "fieldtype": "Data",
    "label": "Version",
-   "default": "1.0",
    "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-07-14 10:00:00.000000",
+ "modified": "2026-09-21 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Contract Te",
  "name": "Contract Template",
@@ -171,12 +193,23 @@
    "read": 1,
    "report": 1,
    "role": "CT Contract Manager"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "CT Analyste"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "role": "CT Demandeur Métier"
   }
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1,
- "autoname": "field:nom",
- "title_field": "nom"
+ "title_field": "nom",
+ "track_changes": 1
 }

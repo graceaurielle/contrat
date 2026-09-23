@@ -13,6 +13,21 @@
   "cb_ctr_origine",
   "tiers",
   "categorie_contrat",
+  "sb_ctr_instruction",
+  "demandeur",
+  "juriste_assigne",
+  "score_criticite",
+  "cb_ctr_instruction",
+  "categorie_criticite",
+  "detail_criticite",
+  "sb_ctr_dd",
+  "dd_request",
+  "dd_decision",
+  "cb_ctr_dd",
+  "dd_score",
+  "dd_categorie_risque",
+  "dd_date_cloture",
+  "dd_reserves",
   "sb_ctr_dates",
   "date_signature",
   "date_prise_effet",
@@ -26,8 +41,23 @@
   "reste_a_engager",
   "sb_ctr_signataires",
   "signataires",
+  "sb_ctr_document",
+  "document_pdf",
+  "date_transmission_signature",
+  "client_utilisateur",
+  "cb_ctr_document",
+  "document_signe",
+  "date_depot_signature",
+  "depose_par",
+  "document_contresigne",
+  "date_contresignature",
+  "contresigne_par",
+  "sb_ctr_remarques",
+  "remarques",
   "sb_ctr_clauses",
+  "modele_source",
   "clauses",
+  "clauses_imposees",
   "sb_ctr_risques",
   "score_risque_courant",
   "niveau_risque_courant",
@@ -93,6 +123,121 @@
    "read_only": 1
   },
   {
+   "fieldname": "sb_ctr_instruction",
+   "fieldtype": "Section Break",
+   "label": "Instruction"
+  },
+  {
+   "fieldname": "demandeur",
+   "fieldtype": "Link",
+   "label": "Demandeur",
+   "options": "User",
+   "fetch_from": "contract_request.demandeur",
+   "read_only": 1,
+   "description": "Reporté de la demande à la prise en charge : c'est lui qui répond quand le juriste demande des informations complémentaires."
+  },
+  {
+   "fieldname": "juriste_assigne",
+   "fieldtype": "Link",
+   "label": "Juriste assigné",
+   "options": "User",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "score_criticite",
+   "fieldtype": "Int",
+   "label": "Score de criticité",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1,
+   "description": "Calculé sur la demande (ses champs de qualification y vivent) puis reporté ici à la prise en charge. Il détermine le circuit de validation."
+  },
+  {
+   "fieldname": "cb_ctr_instruction",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "categorie_criticite",
+   "fieldtype": "Select",
+   "label": "Catégorie de criticité",
+   "options": "\nFaible\nModérée\nÉlevée\nCritique",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "detail_criticite",
+   "fieldtype": "Long Text",
+   "label": "Détail du calcul de criticité",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Contribution de chaque critère au score (explicabilité), reportée telle quelle depuis la demande."
+  },
+  {
+   "fieldname": "sb_ctr_dd",
+   "fieldtype": "Section Break",
+   "label": "Due Diligence",
+   "collapsible": 1,
+   "depends_on": "eval:doc.dd_request",
+   "description": "Report en lecture seule d'un dossier de due diligence explicitement rattaché. Aucune étape du contrat n'en dépend."
+  },
+  {
+   "fieldname": "dd_request",
+   "fieldtype": "Link",
+   "label": "Dossier de Due Diligence",
+   "options": "DD Request",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "dd_decision",
+   "fieldtype": "Select",
+   "label": "Décision DD",
+   "options": "\nGO\nNO GO\nGO sous réserve",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb_ctr_dd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dd_score",
+   "fieldtype": "Int",
+   "label": "Score résiduel DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "Synchronisé depuis DD Request.score_residuel (0-100, croissant = plus risqué)."
+  },
+  {
+   "fieldname": "dd_categorie_risque",
+   "fieldtype": "Data",
+   "label": "Catégorie de risque DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "dd_date_cloture",
+   "fieldtype": "Datetime",
+   "label": "Date de clôture DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "dd_reserves",
+   "fieldtype": "Small Text",
+   "label": "Réserves DD",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "sb_ctr_dates",
    "fieldtype": "Section Break",
    "label": "Dates"
@@ -100,12 +245,14 @@
   {
    "fieldname": "date_signature",
    "fieldtype": "Date",
-   "label": "Date de signature"
+   "label": "Date de signature",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "date_prise_effet",
    "fieldtype": "Date",
-   "label": "Date de prise d'effet"
+   "label": "Date de prise d'effet",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "cb_ctr_dates",
@@ -115,7 +262,8 @@
    "fieldname": "date_expiration",
    "fieldtype": "Date",
    "label": "Date d'expiration",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "statut",
@@ -123,8 +271,8 @@
    "label": "Statut",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "options": "En préparation\nEn cours d'exécution\nSuspendu\nEn renouvellement\nRésilié\nExpiré\nArchivé",
-   "default": "En préparation",
+   "options": "En instruction\nInformations complémentaires demandées\nEn rédaction\nEn validation\nEn attente de signature\nSigné\nEn cours d'exécution\nSuspendu\nEn renouvellement\nRésilié\nExpiré\nArchivé\nRejeté",
+   "default": "En instruction",
    "allow_on_submit": 1,
    "read_only": 1,
    "no_copy": 1
@@ -137,7 +285,8 @@
   {
    "fieldname": "montant_engage",
    "fieldtype": "Currency",
-   "label": "Montant engagé"
+   "label": "Montant engagé",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "montant_consomme",
@@ -164,7 +313,99 @@
    "fieldname": "signataires",
    "fieldtype": "Table",
    "label": "Signataires",
-   "options": "Contract Signataire"
+   "options": "Contract Signataire",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sb_ctr_document",
+   "fieldtype": "Section Break",
+   "label": "Document contractuel"
+  },
+  {
+   "fieldname": "document_pdf",
+   "fieldtype": "Attach",
+   "label": "PDF du contrat",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "description": "Généré et figé à la transmission pour signature. Son empreinte SHA-256 est enregistrée dans « Empreinte du document »."
+  },
+  {
+   "fieldname": "date_transmission_signature",
+   "fieldtype": "Datetime",
+   "label": "Transmis pour signature le",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "client_utilisateur",
+   "fieldtype": "Link",
+   "label": "Accès client",
+   "options": "User",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "description": "Compte « CT Client » ouvert au contact du tiers pour consulter et retourner le contrat signé."
+  },
+  {
+   "fieldname": "cb_ctr_document",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "document_signe",
+   "fieldtype": "Attach",
+   "label": "Contrat signé (retour)",
+   "allow_on_submit": 1,
+   "description": "Exemplaire signé déposé par le cocontractant, ou versé à la main par le Contract Manager."
+  },
+  {
+   "fieldname": "date_depot_signature",
+   "fieldtype": "Datetime",
+   "label": "Déposé le",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "depose_par",
+   "fieldtype": "Link",
+   "label": "Déposé par",
+   "options": "User",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "document_contresigne",
+   "fieldtype": "Attach",
+   "label": "Contrat signé des deux parties (retour au cocontractant)",
+   "allow_on_submit": 1,
+   "description": "Exemplaire portant les deux signatures, retourné au cocontractant : il le trouve dans son espace de signature."
+  },
+  {
+   "fieldname": "date_contresignature",
+   "fieldtype": "Datetime",
+   "label": "Retourné au cocontractant le",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "contresigne_par",
+   "fieldtype": "Link",
+   "label": "Retourné par",
+   "options": "User",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "sb_ctr_remarques",
+   "fieldtype": "Section Break",
+   "label": "Remarques des parties",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "remarques",
+   "fieldtype": "Table",
+   "label": "Remarques",
+   "options": "Contract Remarque",
+   "allow_on_submit": 1,
+   "description": "Remarques du cocontractant sur le projet transmis, et suites qui leur ont été données."
   },
   {
    "fieldname": "sb_ctr_clauses",
@@ -173,10 +414,30 @@
    "collapsible": 1
   },
   {
+   "fieldname": "modele_source",
+   "fieldtype": "Link",
+   "label": "Modèle d'origine",
+   "options": "Contract Template",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "description": "Trame de la bibliothèque dont le contrat a été composé à la prise en charge. Vide si le contrat a été composé clause à clause."
+  },
+  {
    "fieldname": "clauses",
    "fieldtype": "Table",
    "label": "Clauses",
-   "options": "Contract Clause Instance"
+   "options": "Contract Clause Instance",
+   "allow_on_submit": 1,
+   "description": "Le corps du contrat. Modifiable par tous les rédacteurs tant que le contrat est en instruction ou en rédaction ; au-delà (contrat soumis), seuls le contract manager et le manager juridique peuvent encore le reprendre, chaque reprise étant consignée au dossier (contract_te.api.contrat_modifiable)."
+  },
+  {
+   "fieldname": "clauses_imposees",
+   "fieldtype": "Table",
+   "label": "Clauses imposées",
+   "options": "Contract Imposed Clause",
+   "allow_on_submit": 1,
+   "read_only": 1,
+   "description": "Alimenté automatiquement par les Contract Rule (« Insérer clause » / « Rendre clause obligatoire ») au déclenchement de la Due Diligence et à la réception de son résultat. Ces clauses doivent figurer au contrat : elles ne se négocient pas."
   },
   {
    "fieldname": "sb_ctr_risques",
@@ -235,7 +496,9 @@
    "fieldname": "hash_document",
    "fieldtype": "Data",
    "label": "Empreinte du document (hash)",
-   "read_only": 1
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "description": "SHA-256 du PDF figé à la transmission : ce qui a été envoyé au cocontractant et ce qu'on relit plus tard sont prouvablement le même document."
   },
   {
    "fieldname": "date_archivage",
@@ -244,7 +507,7 @@
   }
  ],
  "links": [],
- "modified": "2026-07-14 10:00:00.000000",
+ "modified": "2026-09-21 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Contract Te",
  "name": "Contract",
@@ -281,8 +544,12 @@
    "role": "CT Juriste Senior",
    "read": 1,
    "write": 1,
+   "create": 1,
+   "submit": 1,
    "report": 1,
+   "export": 1,
    "print": 1,
+   "email": 1,
    "doctype": "DocPerm"
   },
   {
@@ -298,6 +565,19 @@
    "role": "CT Demandeur Métier",
    "read": 1,
    "report": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Analyste",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "doctype": "DocPerm"
+  },
+  {
+   "role": "CT Client",
+   "read": 1,
    "doctype": "DocPerm"
   }
  ],

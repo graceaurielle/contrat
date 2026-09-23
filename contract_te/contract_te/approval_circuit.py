@@ -1,9 +1,17 @@
-"""Circuit de validation dynamique des demandes contractuelles (ch. 2, Acteur 4).
+"""Circuit de validation dynamique des contrats (ch. 2, Acteur 4).
 
-Le circuit n'est PAS un Workflow figé à N états : il DÉCOULE du score / de la
-catégorie de criticité de la demande ET des Contract Rule « Imposer validation ».
-Il est matérialisé par des documents `Contract Approval` (un par étape), générés
-à l'entrée de la demande en « En validation », puis parcourus séquentiellement.
+Le circuit n'est PAS un Workflow figé à N états : il DÉCOULE de la catégorie de criticité ET des
+Contract Rule « Imposer validation ». Il est matérialisé par des documents `Contract Approval` (un
+par étape), générés à l'entrée du **contrat** en « En validation », puis parcourus séquentiellement.
+
+Depuis la Phase 12 le circuit porte sur le Contract et non plus sur la Contract Request : on valide
+un texte contractuel rédigé, pas un besoin exprimé. La demande, elle, s'arrête à « Prise en charge »
+(cf. docs/04-PLAN-REFONTE.md §12.3). Chaque étape conserve un lien `contract_request` — la demande
+d'origine reste l'entrée d'historique du dossier — mais c'est `contrat` qui identifie le circuit.
+
+Les critères qui *façonnent* le circuit (criticité, données personnelles, règles) restent lus sur la
+demande source pour ceux qui n'existent que là : le contrat ne porte que le résultat de la criticité,
+pas les champs de qualification qui l'ont produite (cf. Contract._contexte_regles).
 
 Décisions du valideur : Valider / Valider sous réserves / Refuser — horodatées et
 signées nominativement (champ `decideur`).
@@ -15,14 +23,13 @@ best-effort. Chaque acteur est notifié quand le dossier arrive à son niveau.
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
 
 from contract_te.contract_te import rule_engine
 
-# États de la demande manipulés par le circuit.
+# États du contrat manipulés par le circuit (Contract Lifecycle Workflow).
 ETAT_VALIDATION = "En validation"
-ETAT_A_SIGNER = "À signer"
-ETAT_REJETEE = "Rejetée"
+ETAT_A_SIGNER = "En attente de signature"
+ETAT_REJETE = "Rejeté"
 
 # Circuit de base par catégorie de criticité (ch. 4 : seuil Critique ≥ 75).
 # Chaque étape = (rôle valideur, libellé). L'ordre de la liste = l'ordre du circuit.
@@ -60,28 +67,43 @@ _STATUTS_FAVORABLES = {"Validé", "Validé sous réserves"}
 # ----------------------------------------------------------------------
 # Construction du circuit
 # ----------------------------------------------------------------------
-def _implique_donnees_ou_si(cr):
-	"""Vrai si la demande touche des données personnelles / des SI (déclenche l'étape RSSI)."""
-	if cr.get("categories_donnees"):
-		return True
-	if cr.get("reglementations"):
-		return True
-	return bool(cr.get("transferts_internationaux"))
+def _qualification(contrat):
+	"""Document sur lequel s'évaluent les critères de qualification (demande source, augmentée des
+	`dd_*` du contrat). None si le contrat n'a pas de demande — le circuit se réduit alors au socle
+	dicté par la criticité, sans étape RSSI ni étape imposée par règle."""
+	if hasattr(contrat, "_contexte_regles"):
+		return contrat._contexte_regles()
+	if not contrat.get("contract_request"):
+		return None
+	return frappe.get_doc("Contract Request", contrat.contract_request)
 
 
-def _etapes_pour_criticite(cr):
-	categorie = cr.get("categorie_criticite") or "Faible"
+def _implique_donnees_ou_si(qualif):
+	"""Vrai si le dossier touche des données personnelles / des SI (déclenche l'étape RSSI)."""
+	if qualif is None:
+		return False
+	if qualif.get("categories_donnees"):
+		return True
+	if qualif.get("reglementations"):
+		return True
+	return bool(qualif.get("transferts_internationaux"))
+
+
+def _etapes_pour_criticite(contrat, qualif):
+	categorie = contrat.get("categorie_criticite") or "Faible"
 	etapes = list(_CIRCUITS.get(categorie, _CIRCUITS["Faible"]))
-	if categorie == "Critique" and _implique_donnees_ou_si(cr):
+	if categorie == "Critique" and _implique_donnees_ou_si(qualif):
 		etapes.insert(len(etapes) - 1, _ETAPE_RSSI)  # avant la DG
 	return etapes
 
 
-def _etapes_imposees_par_regles(cr):
+def _etapes_imposees_par_regles(qualif):
 	"""Étapes de validation supplémentaires issues des Contract Rule « Imposer validation »."""
 	etapes = []
+	if qualif is None:
+		return etapes
 	try:
-		for rule in rule_engine.get_matching_rules(cr):
+		for rule in rule_engine.get_matching_rules(qualif):
 			for action in (rule.actions or []):
 				if (
 					action.type_action == "Imposer validation"
@@ -94,15 +116,16 @@ def _etapes_imposees_par_regles(cr):
 	return etapes
 
 
-def build_circuit(cr, force=False):
-	"""Génère les `Contract Approval` de la demande `cr`. Idempotent (ne régénère pas si déjà présent).
+def build_circuit(contrat, force=False):
+	"""Génère les `Contract Approval` du contrat `contrat`. Idempotent (ne régénère pas si déjà présent).
 
 	Retourne la liste des noms créés (vide si le circuit existait déjà)."""
-	existants = frappe.get_all("Contract Approval", filters={"contract_request": cr.name}, pluck="name")
+	existants = frappe.get_all("Contract Approval", filters={"contrat": contrat.name}, pluck="name")
 	if existants and not force:
 		return []
 
-	etapes = _etapes_pour_criticite(cr) + _etapes_imposees_par_regles(cr)
+	qualif = _qualification(contrat)
+	etapes = _etapes_pour_criticite(contrat, qualif) + _etapes_imposees_par_regles(qualif)
 
 	# Déduplication par rôle en conservant l'ordre d'apparition.
 	vus, ordonnees = set(), []
@@ -119,7 +142,8 @@ def build_circuit(cr, force=False):
 	for i, (role, libelle) in enumerate(ordonnees, start=1):
 		appr = frappe.get_doc({
 			"doctype": "Contract Approval",
-			"contract_request": cr.name,
+			"contrat": contrat.name,
+			"contract_request": contrat.get("contract_request"),
 			"ordre": i,
 			"etape": libelle,
 			"role": role,
@@ -140,23 +164,23 @@ def build_circuit(cr, force=False):
 # ----------------------------------------------------------------------
 def advance_circuit(approval):
 	"""Fait avancer le circuit après la décision rendue sur `approval`."""
-	cr_name = approval.contract_request
+	contrat_name = approval.contrat
 
 	if approval.statut == "Refusé":
-		# Refus → toutes les étapes restantes deviennent « Ignoré », la demande passe en Rejetée.
+		# Refus → toutes les étapes restantes deviennent « Ignoré », le contrat passe en Rejeté.
 		restantes = frappe.get_all(
 			"Contract Approval",
-			filters={"contract_request": cr_name, "statut": ["in", ["En attente", "En cours"]]},
+			filters={"contrat": contrat_name, "statut": ["in", ["En attente", "En cours"]]},
 			pluck="name",
 		)
 		for name in restantes:
 			if name != approval.name:
 				frappe.db.set_value("Contract Approval", name, "statut", "Ignoré")
-		_set_demande_state(
-			cr_name, ETAT_REJETEE,
-			_("Demande rejetée par {0} à l'étape « {1} ».").format(approval.decideur, approval.etape),
+		_set_contrat_state(
+			contrat_name, ETAT_REJETE,
+			_("Contrat rejeté par {0} à l'étape « {1} ».").format(approval.decideur, approval.etape),
 		)
-		_notifier_demandeur_rejet(cr_name, approval)
+		_notifier_demandeur_rejet(contrat_name, approval)
 		return
 
 	if approval.statut not in _STATUTS_FAVORABLES:
@@ -165,21 +189,21 @@ def advance_circuit(approval):
 	# Activer la prochaine étape « En attente » (plus petit ordre) et notifier son rôle.
 	suivant = frappe.get_all(
 		"Contract Approval",
-		filters={"contract_request": cr_name, "statut": "En attente"},
+		filters={"contrat": contrat_name, "statut": "En attente"},
 		fields=["name"], order_by="ordre asc", limit=1,
 	)
 	if suivant:
 		frappe.db.set_value("Contract Approval", suivant[0].name, "statut", "En cours")
 		notify_validateur(frappe.get_doc("Contract Approval", suivant[0].name))
 	else:
-		_notifier_circuit_complet(cr_name)
+		_notifier_circuit_complet(contrat_name)
 
 
-def circuit_is_complete(cr_name):
+def circuit_is_complete(contrat_name):
 	"""Vrai si toutes les étapes obligatoires ont une décision favorable (aucune en attente / refusée)."""
 	steps = frappe.get_all(
 		"Contract Approval",
-		filters={"contract_request": cr_name, "obligatoire": 1},
+		filters={"contrat": contrat_name, "obligatoire": 1},
 		fields=["statut"],
 	)
 	if not steps:
@@ -187,16 +211,19 @@ def circuit_is_complete(cr_name):
 	return all(s.statut in _STATUTS_FAVORABLES for s in steps)
 
 
-def circuit_exists(cr_name):
-	return bool(frappe.db.exists("Contract Approval", {"contract_request": cr_name}))
+def circuit_exists(contrat_name):
+	return bool(frappe.db.exists("Contract Approval", {"contrat": contrat_name}))
 
 
 # ----------------------------------------------------------------------
 # Helpers état + notifications (canaux identiques à due_diligence)
 # ----------------------------------------------------------------------
-def _set_demande_state(cr_name, state, message):
-	frappe.db.set_value("Contract Request", cr_name, "workflow_state", state)
-	frappe.get_doc("Contract Request", cr_name).add_comment("Workflow", message)
+def _set_contrat_state(contrat_name, state, message):
+	"""Bascule d'état décidée par le circuit lui-même — un refus ne passe pas par une transition de
+	workflow, personne ne « clique » dessus. On écrit donc `statut` directement, comme le faisait la
+	version demande de ce module."""
+	frappe.db.set_value("Contract", contrat_name, "statut", state)
+	frappe.get_doc("Contract", contrat_name).add_comment("Workflow", message)
 
 
 def _active_users_of_role(role):
@@ -242,11 +269,11 @@ def notify_validateur(approval):
 	if not destinataires:
 		return
 
-	cr = frappe.get_doc("Contract Request", approval.contract_request)
+	ctr = frappe.get_doc("Contract", approval.contrat)
 	url = frappe.utils.get_url()
-	sujet = _("Validation requise — Demande {0} · {1}").format(cr.name, approval.etape)
+	sujet = _("Validation requise — Contrat {0} · {1}").format(ctr.name, approval.etape)
 	corps = (
-		"<p>La demande contractuelle ci-dessous requiert votre décision "
+		"<p>Le contrat ci-dessous requiert votre décision "
 		"(rôle&nbsp;: <b>{role}</b>).</p>"
 		"<table style='border-collapse:collapse;width:100%;margin:8px 0;font-size:14px;'>"
 		"<tr><td style='padding:6px 10px;font-weight:600;color:#64748b;width:38%;'>Référence</td>"
@@ -258,43 +285,45 @@ def notify_validateur(approval):
 		"<tr><td style='padding:6px 10px;font-weight:600;color:#64748b;'>Étape</td>"
 		"<td style='padding:6px 10px;font-weight:600;color:#0d1b2a;'>{etape} (n°{ordre})</td></tr>"
 		"</table>"
-		"<p><a href='{url}/app/contract-approval/{appr}' "
+		"<p><a href='{url}/contrats-validations' "
 		"style='background:#0d1b2a;color:#fff;padding:9px 18px;border-radius:6px;"
 		"text-decoration:none;font-weight:600;'>Rendre ma décision →</a></p>"
 	).format(
-		role=approval.role, name=cr.name, objet=cr.objet or "—",
-		crit=cr.categorie_criticite or "—", score=cr.score_criticite or 0,
-		etape=approval.etape, ordre=approval.ordre, url=url, appr=approval.name,
+		role=approval.role, name=ctr.name, objet=ctr.intitule_officiel or "—",
+		crit=ctr.categorie_criticite or "—", score=ctr.score_criticite or 0,
+		etape=approval.etape, ordre=approval.ordre, url=url,
 	)
 	_cloche(destinataires, sujet, corps, "Contract Approval", approval.name)
 
 
-def _notifier_circuit_complet(cr_name):
-	cr = frappe.get_doc("Contract Request", cr_name)
+def _notifier_circuit_complet(contrat_name):
+	ctr = frappe.get_doc("Contract", contrat_name)
 	users = _active_users_of_role("CT Manager Juridique") + _active_users_of_role("CT Juriste Senior")
-	if cr.juriste_assigne:
-		users.append(cr.juriste_assigne)
+	if ctr.juriste_assigne:
+		users.append(ctr.juriste_assigne)
 	_cloche(
 		users,
-		_("Circuit de validation terminé — Demande {0}").format(cr.name),
-		_("<p>Toutes les validations de la demande <b>{0}</b> sont favorables. "
-		  "Elle peut être transmise à la signature.</p>").format(cr.name),
-		"Contract Request", cr.name,
+		_("Circuit de validation terminé — Contrat {0}").format(ctr.name),
+		_("<p>Toutes les validations du contrat <b>{0}</b> sont favorables. "
+		  "Il peut être transmis à la signature.</p>").format(ctr.name),
+		"Contract", ctr.name,
 	)
 
 
-def _notifier_demandeur_rejet(cr_name, approval):
-	cr = frappe.get_doc("Contract Request", cr_name)
+def _notifier_demandeur_rejet(contrat_name, approval):
+	ctr = frappe.get_doc("Contract", contrat_name)
 	users = set(_active_users_of_role("CT Juriste Senior"))
-	if cr.demandeur:
-		users.add(cr.demandeur)
-	if cr.owner:
-		users.add(cr.owner)
+	if ctr.demandeur:
+		users.add(ctr.demandeur)
+	if ctr.juriste_assigne:
+		users.add(ctr.juriste_assigne)
+	if ctr.owner:
+		users.add(ctr.owner)
 	_cloche(
 		users,
-		_("Demande rejetée — {0}").format(cr.name),
-		_("<p>La demande <b>{0}</b> a été <b>rejetée</b> à l'étape « {1} » par {2}.</p>"
+		_("Contrat rejeté — {0}").format(ctr.name),
+		_("<p>Le contrat <b>{0}</b> a été <b>rejeté</b> à l'étape « {1} » par {2}.</p>"
 		  "<p><b>Motivation :</b> {3}</p>").format(
-			cr.name, approval.etape, approval.decideur, approval.argumentaire or "—"),
-		"Contract Request", cr.name,
+			ctr.name, approval.etape, approval.decideur, approval.argumentaire or "—"),
+		"Contract", ctr.name,
 	)

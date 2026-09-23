@@ -15,7 +15,7 @@
   "dt": "DD Request",
   "fieldname": "contrat_lie",
   "fieldtype": "Link",
-  "options": "Contract Request",
+  "options": "Contract",
   "label": "Contrat lié",
   "insert_after": "sb_contract_te",
   "read_only": 1,
